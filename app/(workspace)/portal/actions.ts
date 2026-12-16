@@ -1,0 +1,90 @@
+"use server";
+import { requireRole } from "@/lib/access";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+const nameSchema = z.object({ full_name: z.string().trim().max(120) });
+const concernSchema = z.object({
+  subject: z.string().trim().min(1).max(200),
+  category: z.string().trim().max(120).optional(),
+  description: z.string().trim().max(4000).optional(),
+});
+const docSchema = z.object({
+  doc_type: z.enum(["resume", "visa", "id", "offer", "other"]),
+  file_name: z.string().trim().min(1).max(300),
+  file_url: z.string().trim().url().max(2000),
+});
+const messageSchema = z.object({ body: z.string().trim().min(1).max(4000) });
+const taskDoneSchema = z.object({ id: z.string().uuid(), status: z.enum(["open", "in_progress", "done"]) });
+
+export async function setMyName(form: FormData) {
+  const { db } = await requireRole(["user"]);
+  const input = nameSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/profile?status=error");
+  const { error } = await db.rpc("set_my_name", { p_name: input.data.full_name });
+  if (error) redirect("/portal/profile?status=error");
+  revalidatePath("/portal/profile");
+  revalidatePath("/portal");
+  redirect("/portal/profile?status=saved");
+}
+
+export async function raiseConcern(form: FormData) {
+  const { db, profile } = await requireRole(["user"]);
+  const input = concernSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/concerns?status=error");
+  const d = input.data;
+  const { error } = await db.from("concerns").insert({
+    profile_id: profile.id,
+    subject: d.subject,
+    category: d.category || null,
+    description: d.description || null,
+  });
+  if (error) redirect("/portal/concerns?status=error");
+  revalidatePath("/portal/concerns");
+  redirect("/portal/concerns?status=raised");
+}
+
+export async function addDocument(form: FormData) {
+  const { db, profile } = await requireRole(["user"]);
+  const input = docSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/documents?status=error");
+  const d = input.data;
+  const { error } = await db.from("candidate_documents").insert({
+    owner_profile: profile.id,
+    uploaded_by: profile.id,
+    doc_type: d.doc_type,
+    file_name: d.file_name,
+    file_url: d.file_url,
+  });
+  if (error) redirect("/portal/documents?status=error");
+  revalidatePath("/portal/documents");
+  redirect("/portal/documents?status=added");
+}
+
+export async function sendMessage(form: FormData) {
+  const { db, profile } = await requireRole(["user"]);
+  const input = messageSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/messages?status=error");
+  const { error } = await db.from("messages").insert({
+    candidate_id: profile.id,
+    sender_id: profile.id,
+    body: input.data.body,
+  });
+  if (error) redirect("/portal/messages?status=error");
+  revalidatePath("/portal/messages");
+  redirect("/portal/messages?status=sent");
+}
+
+export async function updateTaskStatus(form: FormData) {
+  const { db } = await requireRole(["user"]);
+  const input = taskDoneSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/tasks?status=error");
+  const { error } = await db
+    .from("tasks")
+    .update({ status: input.data.status })
+    .eq("id", input.data.id);
+  if (error) redirect("/portal/tasks?status=error");
+  revalidatePath("/portal/tasks");
+  redirect("/portal/tasks?status=updated");
+}

@@ -1,0 +1,217 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { Role } from "@/lib/access";
+import { signOut } from "@/app/login/actions";
+import {
+  Home,
+  Chat,
+  Plus,
+  BarChart,
+  Target,
+  UserPlus,
+  IdCard,
+  Building,
+  User,
+  TrendingUp,
+  AlertCircle,
+  LogOut,
+  Chevron,
+  Buildings,
+  Briefcase,
+  Send,
+  Award,
+  PieChart,
+  Settings,
+} from "@/components/crm/icons";
+import { Inbox, Book, Users, Shield } from "@/components/icons";
+
+const icons = {
+  Home,
+  Chat,
+  Inbox,
+  Plus,
+  BarChart,
+  Target,
+  UserPlus,
+  IdCard,
+  Building,
+  User,
+  TrendingUp,
+  AlertCircle,
+  Book,
+  Users,
+  Shield,
+  Buildings,
+  Briefcase,
+  Send,
+  Award,
+  PieChart,
+  Settings,
+} as const;
+type IconName = keyof typeof icons;
+
+type Item = { href: string; label: string; icon: IconName; badge?: number; super?: boolean };
+type Group = { section?: string; items: Item[] };
+
+const groups: Group[] = [
+  {
+    items: [
+      { href: "/crm/home", label: "Home", icon: "Home" },
+      { href: "/crm/messages", label: "Messages", icon: "Chat" },
+      { href: "/crm/inbox", label: "Inbox", icon: "Inbox" },
+      { href: "/crm/tasks/new", label: "Create Task", icon: "Plus" },
+    ],
+  },
+  {
+    section: "My Department",
+    items: [{ href: "/crm", label: "Sales", icon: "BarChart" }],
+  },
+  {
+    section: "Quick Actions",
+    items: [
+      { href: "/crm/leads", label: "Lead Generation", icon: "Target" },
+      { href: "/crm/candidates/enroll", label: "Enroll Candidate", icon: "UserPlus" },
+      { href: "/crm/candidates", label: "Candidates", icon: "IdCard" },
+      { href: "/crm/hrms", label: "HRMS", icon: "Building" },
+    ],
+  },
+  {
+    section: "Pipeline",
+    items: [
+      { href: "/crm/clients", label: "Clients", icon: "Buildings" },
+      { href: "/crm/jobs", label: "Job Orders", icon: "Briefcase" },
+      { href: "/crm/submissions", label: "Submissions", icon: "Send" },
+      { href: "/crm/placements", label: "Placements", icon: "Award" },
+    ],
+  },
+  {
+    section: "Me",
+    items: [
+      { href: "/crm/profile", label: "My Profile", icon: "User" },
+      { href: "/crm/performance", label: "My Performance", icon: "TrendingUp" },
+      { href: "/crm/concerns", label: "My Concerns", icon: "AlertCircle" },
+    ],
+  },
+  {
+    section: "Admin",
+    items: [
+      { href: "/crm/enrollments", label: "Enrollments", icon: "Book" },
+      { href: "/crm/reports", label: "Reports", icon: "PieChart" },
+      { href: "/crm/content", label: "Services", icon: "Book", super: true },
+      { href: "/crm/users", label: "Users & Roles", icon: "Users", super: true },
+      { href: "/crm/audit", label: "Audit Log", icon: "Shield", super: true },
+      { href: "/crm/settings", label: "Settings", icon: "Settings", super: true },
+    ],
+  },
+];
+
+function useActiveHref(allHrefs: string[]) {
+  const pathname = usePathname();
+  // Longest matching prefix wins, so /crm/candidates/enroll beats /crm/candidates.
+  let best = "";
+  for (const href of allHrefs) {
+    const match = href === "/crm" ? pathname === "/crm" : pathname === href || pathname.startsWith(href + "/");
+    if (match && href.length > best.length) best = href;
+  }
+  return best;
+}
+
+export function WorkspaceSidebar({
+  role,
+  name,
+  employeeId,
+  unread = 0,
+  collapsed = false,
+  onToggleCollapse,
+}: {
+  role: Role;
+  name?: string | null;
+  employeeId?: string | null;
+  unread?: number;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+}) {
+  const roleLabel = role === "super_admin" ? "Super Admin" : role === "admin" ? "Admin" : "Candidate";
+
+  const visibleGroups: Group[] =
+    role === "user"
+      ? [
+          {
+            items: [
+              { href: "/portal", label: "My Services", icon: "IdCard" },
+              { href: "/portal/tasks", label: "My Tasks", icon: "Plus" },
+              { href: "/portal/documents", label: "Documents", icon: "Book" },
+              { href: "/portal/messages", label: "Messages", icon: "Chat" },
+              { href: "/portal/concerns", label: "Raise a Concern", icon: "AlertCircle" },
+              { href: "/portal/profile", label: "My Profile", icon: "User" },
+            ],
+          },
+        ]
+      : groups.map((g) => ({ section: g.section, items: g.items.filter((i) => !i.super || role === "super_admin") }));
+
+  // Live badge: Inbox for staff, Messages for candidates.
+  const badgeHref = role === "user" ? "/portal/messages" : "/crm/inbox";
+
+  const active = useActiveHref(visibleGroups.flatMap((g) => g.items.map((i) => i.href)));
+  const initials = (name || "User").trim().slice(0, 1).toUpperCase() || "U";
+  const empId = employeeId ? `EMP-${employeeId.replace(/-/g, "").slice(0, 6).toUpperCase()}` : "—";
+
+  return (
+    <aside className="ws-side">
+      <Link className="ws-logo" href={role === "user" ? "/portal" : "/crm/home"} aria-label="Aurevia CRM">
+        <span className="mk">A</span>
+        <span>
+          <b>Aurevia</b>
+          <span>Recruitment CRM</span>
+        </span>
+      </Link>
+      <span className="role-chip ws-rolechip">{roleLabel}</span>
+
+      <nav className="ws-nav">
+        {visibleGroups.map((g, gi) => (
+          <div key={g.section || `g${gi}`} className="ws-group">
+            {g.section && <p className="ws-section">{g.section}</p>}
+            {g.items.map((l) => {
+              const Icon = icons[l.icon];
+              const badge = l.href === badgeHref ? unread : l.badge || 0;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={active === l.href ? "active" : ""}
+                  title={l.label}
+                >
+                  <Icon />
+                  <span className="ws-label">{l.label}</span>
+                  {badge ? <span className="ws-badge">{badge}</span> : null}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <div className="ws-user">
+        <span className="av">{initials}</span>
+        <span className="ws-label" style={{ minWidth: 0 }}>
+          <b style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {name || "Team member"}
+          </b>
+          <span>{empId} · {roleLabel}</span>
+        </span>
+      </div>
+      <form action={signOut}>
+        <button type="submit" className="side-link">
+          <LogOut /> <span className="ws-label">Sign Out</span>
+        </button>
+      </form>
+      {onToggleCollapse && (
+        <button type="button" className="side-link ws-collapse-btn" onClick={onToggleCollapse}>
+          <Chevron style={{ transform: collapsed ? "rotate(180deg)" : undefined }} />
+          <span className="ws-label">Collapse</span>
+        </button>
+      )}
+    </aside>
+  );
+}

@@ -1,0 +1,807 @@
+/* ============================================================
+   Aurevia Recruitment CRM — module styles (AMOHA-style layout)
+   Loaded from app/(workspace)/layout.tsx. Relies on the workspace
+   tokens and base classes (.workspace, .ws-*, .metric, .panel,
+   .seg, .pill, .notice) defined globally in app/style.css.
+   Light + dark both driven by [data-ws-theme] tokens.
+   ============================================================ */
+
+/* ---------- Sidebar additions ---------- */
+.ws-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.ws-label {
+  display: inline-flex;
+  flex-direction: column;
+}
+.role-chip,
+.ws-rolechip {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin: 0.1rem 0.3rem 0.6rem;
+}
+.ws-side .ws-rolechip {
+  background: #ffffff1f;
+  color: #cfe0ff;
+}
+.ws-side .side-link .ws-label {
+  flex-direction: row;
+}
+.ws-collapse-btn svg {
+  transition: transform 0.25s var(--ease);
+}
+
+/* Collapsed rail */
+.ws-shell.ws-collapsed {
+  grid-template-columns: 74px 1fr;
+}
+.ws-shell.ws-collapsed .ws-side .ws-label,
+.ws-shell.ws-collapsed .ws-side .ws-section,
+.ws-shell.ws-collapsed .ws-side .ws-rolechip,
+.ws-shell.ws-collapsed .ws-side .ws-logo span,
+.ws-shell.ws-collapsed .ws-side .ws-badge {
+  display: none;
+}
+.ws-shell.ws-collapsed .ws-side .ws-logo {
+  justify-content: center;
+  padding: 0.6rem;
+}
+.ws-shell.ws-collapsed .ws-nav a,
+.ws-shell.ws-collapsed .ws-side .side-link,
+.ws-shell.ws-collapsed .ws-user {
+  justify-content: center;
+}
+
+/* ---------- Topbar additions ---------- */
+.ws-search {
+  cursor: pointer;
+}
+.ws-kbd {
+  border: 1px solid var(--ws-border);
+  border-radius: 6px;
+  padding: 0 0.35rem;
+  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  color: var(--ws-muted);
+}
+
+/* ---------- Generic helpers ---------- */
+.av {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.ws-btn-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+.ws-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+.ws-toolbar .seg {
+  margin-bottom: 0;
+}
+.ws-search-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ws-search-form input {
+  min-width: min(280px, 60vw);
+}
+.ws-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.3rem;
+  align-items: start;
+}
+
+/* ---------- Home ---------- */
+.ws-stat-panel {
+  text-align: center;
+}
+.ws-bigstat {
+  font-size: 3.4rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  line-height: 1.1;
+  margin: 0.4rem 0;
+}
+.ws-notices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.notice-item {
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+}
+.notice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.notice-item p {
+  margin: 0.4rem 0 0.3rem;
+  font-size: 0.9rem;
+}
+.notice-date {
+  font-size: 0.74rem;
+  color: var(--ws-muted);
+}
+
+/* ---------- Messages ---------- */
+.ws-chat {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.3rem;
+  align-items: stretch;
+  min-height: 460px;
+}
+.ws-chat-list {
+  margin-bottom: 0;
+}
+.ws-conv {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.ws-conv-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+.ws-conv-item:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.ws-conv-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.ws-conv-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ws-conv-time {
+  font-size: 0.72rem;
+  color: var(--ws-muted);
+}
+.ws-conv-last {
+  font-size: 0.82rem;
+  color: var(--ws-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-conv-item .ws-badge {
+  position: static;
+  margin-left: 0;
+}
+.ws-chat-main {
+  margin-bottom: 0;
+  display: grid;
+  place-items: center;
+}
+.ws-empty {
+  text-align: center;
+  color: var(--ws-muted);
+  padding: 2rem;
+}
+.ws-empty-ic {
+  font-size: 2.6rem;
+  margin-bottom: 0.6rem;
+}
+.ws-empty h2 {
+  color: var(--ws-ink);
+  margin-bottom: 0.3rem;
+}
+
+/* ---------- Inbox ---------- */
+.ws-inbox {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.ws-inbox-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 0.6rem;
+  border-bottom: 1px solid var(--ws-border);
+}
+.ws-inbox-item:last-child {
+  border-bottom: 0;
+}
+.ws-inbox-ic {
+  font-size: 1.2rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.ws-inbox-body {
+  flex: 1;
+  display: grid;
+  gap: 0.15rem;
+}
+.ws-inbox-body span {
+  font-size: 0.84rem;
+  color: var(--ws-muted);
+}
+.ws-inbox-time {
+  font-size: 0.74rem;
+  color: var(--ws-muted);
+  white-space: nowrap;
+}
+
+/* ---------- Task form ---------- */
+.ws-toggle {
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ws-toggle legend {
+  font-size: 0.78rem;
+  color: var(--ws-muted);
+  padding: 0 0.4rem;
+}
+.ws-radio,
+.ws-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ws-ink);
+  font-size: 0.9rem;
+}
+.ws-radio input,
+.ws-check input {
+  width: auto;
+}
+
+/* ---------- Modal ---------- */
+.ws-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0b152bd0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+.ws-modal {
+  width: min(680px, 100%);
+  background: var(--ws-card);
+  border: 1px solid var(--ws-border);
+  border-radius: 18px;
+  padding: 1.6rem;
+  box-shadow: 0 40px 80px -30px #000000aa;
+}
+.ws-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.ws-modal-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ws-ink);
+}
+.ws-x {
+  border: 1px solid var(--ws-border);
+  background: var(--ws-card);
+  color: var(--ws-muted);
+  border-radius: 8px;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+}
+.ws-modal-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.ws-modal .ws-check {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Bar chart ---------- */
+.ws-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+  padding-top: 0.5rem;
+}
+.ws-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  justify-content: flex-end;
+}
+.ws-bar-track {
+  width: 100%;
+  max-width: 46px;
+  display: flex;
+  align-items: flex-end;
+}
+.ws-bar-fill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 60%, transparent));
+  transition: height 0.4s var(--ease);
+}
+.ws-bar-label {
+  font-size: 0.72rem;
+  color: var(--ws-muted);
+}
+
+/* ---------- Donut ---------- */
+.ws-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  flex-wrap: wrap;
+}
+.ws-donut-top {
+  font-size: 1.6rem;
+  font-weight: 800;
+  fill: var(--ws-ink);
+}
+.ws-donut-sub {
+  font-size: 0.7rem;
+  fill: var(--ws-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.ws-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ws-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ws-muted);
+}
+.ws-legend .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.ws-legend b {
+  margin-left: auto;
+  color: var(--ws-ink);
+}
+
+/* ---------- Profile ---------- */
+.ws-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+.ws-av-lg {
+  width: 3.4rem;
+  height: 3.4rem;
+  font-size: 1.3rem;
+}
+.ws-deflist {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.ws-deflist > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--ws-border);
+}
+.ws-deflist > div:last-child {
+  border-bottom: 0;
+}
+.ws-deflist dt {
+  color: var(--ws-muted);
+  font-size: 0.82rem;
+}
+.ws-deflist dd {
+  margin: 0;
+  color: var(--ws-ink);
+  font-weight: 600;
+}
+
+/* ---------- Toolbar (filter row) ---------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+.toolbar > .spacer {
+  margin-left: auto;
+}
+.toolbar input,
+.toolbar select {
+  min-width: 160px;
+}
+
+/* ---------- Timeline (activity feed) ---------- */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 1.1rem 1.5rem;
+  border-left: 2px solid var(--ws-border);
+}
+.timeline-item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 0.2rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.timeline-item .timeline-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.timeline-item .timeline-kind {
+  font-weight: 600;
+  color: var(--ws-ink);
+  font-size: 0.88rem;
+}
+.timeline-item .timeline-time {
+  font-size: 0.74rem;
+  color: var(--ws-muted);
+  white-space: nowrap;
+}
+.timeline-item p {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ws-muted);
+}
+
+/* ---------- Document list ---------- */
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.doc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--ws-border);
+}
+.doc-row:last-child {
+  border-bottom: 0;
+}
+.doc-row .doc-ic {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.doc-row .doc-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.doc-row .doc-name {
+  font-size: 0.88rem;
+  color: var(--ws-ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-row .doc-meta {
+  font-size: 0.74rem;
+  color: var(--ws-muted);
+}
+
+/* ---------- Kanban board ---------- */
+.kanban {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 1fr);
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+  align-items: start;
+}
+.kanban-col {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 120px;
+}
+.kanban-col > .kanban-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ws-muted);
+}
+.kanban-col > .kanban-head .kanban-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.72rem;
+}
+.kanban-card {
+  background: var(--ws-card);
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--ws-ink);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .ws-split,
+  .ws-chat {
+    grid-template-columns: 1fr;
+  }
+  .ws-shell.ws-collapsed {
+    grid-template-columns: 1fr;
+  }
+  .kanban {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+}
+
+/* ============================================================
+   Compact / minimalist workspace — tighter density, smaller
+   type, capped field widths. Scoped to .workspace so it wins
+   over the public base rules. Overrides only sizing, no colors.
+   ============================================================ */
+.workspace {
+  font-size: 0.92rem;
+}
+/* Headings */
+.ws-main h1 {
+  font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+  font-weight: 700;
+}
+.ws-head {
+  margin-bottom: 1.1rem;
+}
+.ws-body {
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+}
+.ws-body > p,
+.ws-head p {
+  font-size: 0.85rem;
+}
+/* Inputs — the main "too broad / too big" offenders */
+.workspace input,
+.workspace select,
+.workspace textarea {
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.workspace textarea {
+  min-height: 5rem;
+}
+/* Cap full-width single fields so forms don't stretch edge to edge */
+.workspace form input:not([type="checkbox"]):not([type="radio"]):not([type="date"]),
+.workspace form select {
+  max-width: 440px;
+}
+.workspace form textarea {
+  max-width: 680px;
+}
+.workspace .ws-search-form input,
+.workspace .toolbar input {
+  max-width: 320px;
+}
+/* Metric cards — smaller, flatter */
+.metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+.metric {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+}
+.metric .value {
+  font-size: 1.55rem;
+  margin-top: 0.2rem;
+}
+.metric .label {
+  font-size: 0.66rem;
+}
+.metric .ic {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+.metric .sub {
+  font-size: 0.72rem;
+}
+/* Panels */
+.panel {
+  padding: 1.1rem 1.2rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+.panel > h2 {
+  font-size: 1.02rem;
+  margin-bottom: 0.8rem;
+}
+/* Segmented tabs */
+.seg {
+  margin-bottom: 1rem;
+  padding: 0.2rem;
+}
+.seg a,
+.seg button {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+}
+/* Tables — tighter rows */
+.workspace th {
+  padding: 0.55rem 0.8rem;
+}
+.workspace td {
+  padding: 0.6rem 0.8rem;
+}
+.workspace table {
+  font-size: 0.85rem;
+}
+/* Buttons a touch smaller */
+.workspace .button {
+  padding: 0.55rem 1rem;
+  font-size: 0.88rem;
+}
+/* Topbar */
+.ws-topbar {
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+}
+
+/* Portal — enrollment stage tracker */
+.workspace .ws-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.workspace .ws-step {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--ws-border);
+  color: var(--ws-muted);
+  background: var(--ws-surface);
+}
+.workspace .ws-step.done {
+  color: #fff;
+  background: var(--ws-accent, #6d28d9);
+  border-color: transparent;
+}
+
+/* Chat thread (portal + staff) */
+.workspace .ws-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 0.3rem;
+}
+.workspace .ws-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: 72%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: var(--ws-surface-2, #f1f1f4);
+  align-self: flex-start;
+}
+.workspace .ws-bubble.mine {
+  align-self: flex-end;
+  background: var(--ws-accent, #6d28d9);
+  color: #fff;
+}
+.workspace .ws-bubble-time {
+  font-size: 0.66rem;
+  opacity: 0.7;
+}

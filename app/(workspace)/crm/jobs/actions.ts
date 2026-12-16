@@ -1,0 +1,57 @@
+"use server";
+import { requireRole } from "@/lib/access";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+const idSchema = z.string().uuid();
+const optionalRate = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.coerce.number().min(0).max(99999999),
+).optional();
+
+const newJobSchema = z.object({
+  client_id: idSchema,
+  title: z.string().trim().min(1).max(200),
+  location: z.string().trim().max(160).optional(),
+  employment_type: z.enum(["fulltime", "contract", "contract_to_hire"]).default("fulltime"),
+  openings: z.coerce.number().int().min(0).max(9999).default(1),
+  min_rate: optionalRate,
+  max_rate: optionalRate,
+  priority: z.enum(["low", "medium", "high"]).default("medium"),
+  description: z.string().trim().max(8000).optional(),
+});
+
+export async function createJob(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = newJobSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/jobs?status=job-error");
+  const d = input.data;
+  // Plain insert — RLS + column defaults populate created_by / owner.
+  const { error } = await db.from("job_orders").insert({
+    client_id: d.client_id,
+    title: d.title,
+    location: d.location || null,
+    employment_type: d.employment_type,
+    openings: d.openings,
+    min_rate: d.min_rate ?? null,
+    max_rate: d.max_rate ?? null,
+    priority: d.priority,
+    description: d.description || null,
+  });
+  if (error) redirect("/crm/jobs?status=job-error");
+  revalidatePath("/crm/jobs");
+  redirect("/crm/jobs?status=job-created");
+}
+
+export async function updateJobStatus(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = z
+    .object({ id: idSchema, status: z.enum(["open", "on_hold", "filled", "closed"]) })
+    .safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/jobs?status=error");
+  const { error } = await db.from("job_orders").update({ status: input.data.status }).eq("id", input.data.id);
+  if (error) redirect(`/crm/jobs/${input.data.id}?status=status-error`);
+  revalidatePath(`/crm/jobs/${input.data.id}`);
+  redirect(`/crm/jobs/${input.data.id}?status=status-updated`);
+}

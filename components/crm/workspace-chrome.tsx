@@ -1,0 +1,132 @@
+"use client";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import type { Role } from "@/lib/access";
+import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { Bell, Search, Clock, Sun, Moon } from "@/components/crm/icons";
+
+const TITLES: { prefix: string; title: string }[] = [
+  { prefix: "/crm/home", title: "Home" },
+  { prefix: "/crm/messages", title: "Messages" },
+  { prefix: "/crm/inbox", title: "Inbox" },
+  { prefix: "/crm/tasks/new", title: "Create Task" },
+  { prefix: "/crm/leads", title: "Lead Management" },
+  { prefix: "/crm/candidates/enroll", title: "Quick Candidate Enrollment" },
+  { prefix: "/crm/candidates", title: "Candidate Pipeline" },
+  { prefix: "/crm/hrms", title: "HRMS" },
+  { prefix: "/crm/profile", title: "My Profile" },
+  { prefix: "/crm/performance", title: "My Performance" },
+  { prefix: "/crm/concerns", title: "My Concerns" },
+  { prefix: "/portal/tasks", title: "My Tasks" },
+  { prefix: "/portal/documents", title: "My Documents" },
+  { prefix: "/portal/messages", title: "Messages" },
+  { prefix: "/portal/concerns", title: "Raise a Concern" },
+  { prefix: "/portal/profile", title: "My Profile" },
+  { prefix: "/crm/enrollments", title: "Enrollments" },
+  { prefix: "/crm/content", title: "Services" },
+  { prefix: "/crm/users", title: "Users & Roles" },
+  { prefix: "/crm/audit", title: "Audit Log" },
+  { prefix: "/portal", title: "My Services" },
+  { prefix: "/crm", title: "Sales Overview" },
+];
+
+function titleFor(pathname: string) {
+  // Longest prefix wins.
+  let best = { prefix: "", title: "Workspace" };
+  for (const t of TITLES) {
+    const m = t.prefix === "/crm" ? pathname === "/crm" : pathname === t.prefix || pathname.startsWith(t.prefix);
+    if (m && t.prefix.length > best.prefix.length) best = t;
+  }
+  return best.title;
+}
+
+function Clockwork() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const label = now
+    ? now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    : "--:--:--";
+  return (
+    <span className="ws-chip" suppressHydrationWarning>
+      <Clock /> {label}
+    </span>
+  );
+}
+
+export function WorkspaceChrome({
+  role,
+  name,
+  employeeId,
+  unread = 0,
+  children,
+}: {
+  role: Role;
+  name?: string | null;
+  employeeId?: string | null;
+  unread?: number;
+  children: React.ReactNode;
+}) {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ws-theme");
+      if (saved === "dark" || saved === "light") setTheme(saved);
+    } catch {}
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("ws-theme", next);
+      } catch {}
+      return next;
+    });
+  };
+
+  return (
+    <div className="workspace" data-ws-theme={theme}>
+      <div className={`ws-shell${collapsed ? " ws-collapsed" : ""}`}>
+        <WorkspaceSidebar
+          role={role}
+          name={name}
+          employeeId={employeeId}
+          unread={unread}
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((c) => !c)}
+        />
+        <div className="ws-main">
+          <div className="ws-topbar">
+            <span className="page">{titleFor(pathname)}</span>
+            <div className="right">
+              <Clockwork />
+              <button type="button" className="ws-chip ws-search" aria-label="Search">
+                <Search /> Search <kbd className="ws-kbd">⌘K</kbd>
+              </button>
+              <button
+                type="button"
+                className="ws-iconbtn"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              >
+                {theme === "dark" ? <Sun /> : <Moon />}
+              </button>
+              <button type="button" className="ws-iconbtn" aria-label="Notifications">
+                <Bell />
+                {unread > 0 && <span className="dot">{unread}</span>}
+              </button>
+            </div>
+          </div>
+          <div className="ws-body">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

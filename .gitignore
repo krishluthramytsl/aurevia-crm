@@ -1,0 +1,10 @@
+.next/
+node_modules/
+.env*
+!.env.example
+*.tsbuildinfo
+
+# secrets & local junk
+supabase/TEST_ACCOUNTS.md
+*.log
+*.bak

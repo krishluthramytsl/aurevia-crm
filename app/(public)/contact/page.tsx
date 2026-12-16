@@ -1,0 +1,94 @@
+import { catalog } from "@/lib/catalog";
+import { InquiryForm } from "@/components/inquiry-form";
+import { Reveal, TextReveal } from "@/components/motion";
+import { Mail, Phone, Pin } from "@/components/icons";
+import { site, images } from "@/lib/site";
+
+export const metadata = { title: "Contact Us" };
+
+export default async function Contact({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string; status?: string }>;
+}) {
+  const [{ service, status }, services] = await Promise.all([
+    searchParams,
+    catalog(),
+  ]);
+  return (
+    <main>
+      <section className="page-hero">
+        <img className="hero-bg" src={images.heroContact} alt="" aria-hidden />
+        <div className="wrap">
+          <div className="hero-inner">
+            <Reveal>
+              <p className="hero-eyebrow">Contact</p>
+            </Reveal>
+            <TextReveal as="h1" text="Ready to become our next success story?" />
+            <Reveal delay={0.3}>
+              <p className="lead">
+                Fill out the form to start your service. We respond within about 48
+                hours.
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        {status === "sent" && (
+          <div className="notice ok" role="status">
+            Your inquiry has been received. We&apos;ll be in touch within 48 hours.
+          </div>
+        )}
+        {status === "error" && (
+          <div className="notice err" role="alert">
+            We couldn&apos;t save the inquiry. Check your details and try again
+            later.
+          </div>
+        )}
+        <div className="split">
+          <Reveal>
+            <div className="contact-card">
+              <p className="eyebrow">Start your service</p>
+              <InquiryForm services={services} selected={service} />
+            </div>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <div>
+              <p className="eyebrow">Talk to us directly</p>
+              <TextReveal as="h3" text="We're here to help" />
+              <div className="contact-card" style={{ marginTop: "1.2rem" }}>
+                <div className="row">
+                  <Mail className="text-gold" />
+                  <div>
+                    <div className="k">Email</div>
+                    <a className="v" href={`mailto:${site.email}`}>
+                      {site.email}
+                    </a>
+                  </div>
+                </div>
+                <div className="row">
+                  <Phone className="text-gold" />
+                  <div>
+                    <div className="k">Phone</div>
+                    <a className="v" href={`tel:${site.phoneHref}`}>
+                      {site.phone}
+                    </a>
+                  </div>
+                </div>
+                <div className="row">
+                  <Pin className="text-gold" />
+                  <div>
+                    <div className="k">Location</div>
+                    <span className="v">{site.location}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </main>
+  );
+}
