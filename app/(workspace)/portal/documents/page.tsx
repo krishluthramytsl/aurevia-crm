@@ -1,6 +1,5 @@
 import { requireRole } from "@/lib/access";
-import { Button } from "@/components/ui/button";
-import { addDocument } from "../actions";
+import { DocumentUpload } from "./document-upload";
 
 const TYPE_LABEL: Record<string, string> = {
   resume: "Résumé",
@@ -28,39 +27,30 @@ export default async function MyDocuments({
     .limit(100);
   const rows = data ?? [];
 
+  // file_url is either an external link (legacy) or a Storage path we sign now.
+  const links = new Map<string, string>();
+  await Promise.all(
+    rows.map(async (r) => {
+      const url = r.file_url as string;
+      if (/^https?:\/\//.test(url)) {
+        links.set(r.id as string, url);
+        return;
+      }
+      const { data: signed } = await db.storage.from("documents").createSignedUrl(url, 120);
+      if (signed?.signedUrl) links.set(r.id as string, signed.signedUrl);
+    }),
+  );
+
   return (
     <>
       <h1>My Documents</h1>
-      <p>Share links to your résumé, work-authorization and other documents with your advisor.</p>
+      <p>Upload your résumé, work-authorization and other documents for your advisor.</p>
 
-      {status === "added" && <div className="notice ok" role="status">Document added.</div>}
-      {status === "error" && <div className="notice err" role="alert">Could not add the document. Check the link is a valid URL.</div>}
+      {status === "error" && <div className="notice err" role="alert">Could not save the document. Try again.</div>}
 
       <div className="panel">
-        <h2>Add a document</h2>
-        <form className="form" action={addDocument}>
-          <div className="form two">
-            <label>
-              Type
-              <select name="doc_type" defaultValue="resume">
-                <option value="resume">Résumé</option>
-                <option value="visa">Visa / work authorization</option>
-                <option value="id">ID</option>
-                <option value="offer">Offer letter</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
-            <label>
-              Name
-              <input name="file_name" required maxLength={300} placeholder="Resume_2026.pdf" />
-            </label>
-          </div>
-          <label>
-            Link (URL)
-            <input name="file_url" type="url" required maxLength={2000} placeholder="https://drive.google.com/..." />
-          </label>
-          <div><Button type="submit">Add document</Button></div>
-        </form>
+        <h2>Upload a document</h2>
+        <DocumentUpload profileId={profile.id} />
       </div>
 
       <div className="panel scroll">
@@ -74,7 +64,7 @@ export default async function MyDocuments({
                   <td>{r.file_name}</td>
                   <td>{TYPE_LABEL[r.doc_type] || r.doc_type}</td>
                   <td>{new Date(r.created_at as string).toLocaleDateString()}</td>
-                  <td><a href={r.file_url as string} target="_blank" rel="noreferrer">Open</a></td>
+                  <td>{links.get(r.id as string) ? <a href={links.get(r.id as string)} target="_blank" rel="noreferrer">Open</a> : "—"}</td>
                 </tr>
               ))}
             </tbody>

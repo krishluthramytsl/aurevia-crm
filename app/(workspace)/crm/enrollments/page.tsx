@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/access";
-import { Button } from "@/components/ui/button";
-import { updateEnrollment } from "./actions";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { updateEnrollment, claimEnrollment } from "./actions";
 
 const STATUSES = ["onboarding", "active", "completed", "closed"] as const;
 
@@ -15,7 +15,7 @@ export default async function Enrollments({
   ]);
   const { data, error } = await db
     .from("enrollments")
-    .select("id,title,status,next_action,created_at")
+    .select("id,title,status,next_action,assigned_to,created_at")
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error("Could not load enrollments");
@@ -29,7 +29,8 @@ export default async function Enrollments({
           : "Engagements assigned to you."}
       </p>
       {status === "saved" && <div className="notice ok" role="status">Enrollment updated.</div>}
-      {status === "error" && <div className="notice err" role="alert">The update was rejected.</div>}
+      {status === "claimed" && <div className="notice ok" role="status">Enrollment claimed.</div>}
+      {status === "error" && <div className="notice err" role="alert">The action was rejected.</div>}
 
       {data.length ? (
         data.map((e) => (
@@ -38,6 +39,15 @@ export default async function Enrollments({
               <h2 style={{ margin: 0 }}>{e.title}</h2>
               <span className={`pill ${e.status}`}>{e.status}</span>
             </div>
+            {!e.assigned_to && (
+              <form action={claimEnrollment} style={{ marginTop: "0.8rem" }}>
+                <input type="hidden" name="id" value={e.id} />
+                <span className="notice" style={{ display: "inline-flex", alignItems: "center", gap: "0.8rem", margin: 0 }}>
+                  Unassigned
+                  <SubmitButton pendingLabel="Claiming…">Claim</SubmitButton>
+                </span>
+              </form>
+            )}
             <form className="form" action={updateEnrollment} style={{ marginTop: "1rem" }}>
               <input type="hidden" name="id" value={e.id} />
               <label>
@@ -50,7 +60,7 @@ export default async function Enrollments({
                 Next action for the candidate
                 <textarea name="next_action" rows={2} maxLength={1000} defaultValue={e.next_action || ""} />
               </label>
-              <div><Button type="submit">Save</Button></div>
+              <div><SubmitButton pendingLabel="Saving…">Save</SubmitButton></div>
             </form>
           </div>
         ))

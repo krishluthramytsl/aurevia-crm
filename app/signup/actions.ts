@@ -29,5 +29,5 @@ export async function signUp(form: FormData) {
   await db.rpc("set_my_name", { p_name: full_name });
   if (service) await db.rpc("self_enroll", { p_service: service }); // ignore if unavailable/duplicate
 
-  redirect("/portal");
+  redirect("/");
 }

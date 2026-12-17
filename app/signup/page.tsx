@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { signUp } from "./actions";
 import { site } from "@/lib/site";
 import { catalog } from "@/lib/catalog";
@@ -36,7 +36,7 @@ export default async function Signup({
           <label>Full name<input name="full_name" autoComplete="name" maxLength={120} required /></label>
           <label>Email<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
           <PasswordField label="Password (min 8 characters)" autoComplete="new-password" minLength={8} />
-          <div><Button type="submit">Create account</Button></div>
+          <div><SubmitButton pendingLabel="Creating…">Create account</SubmitButton></div>
         </form>
         <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
           Already have an account? <Link href="/login">Sign in</Link>

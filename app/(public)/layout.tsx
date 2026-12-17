@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SmoothScroll, ScrollProgress } from "@/components/motion";
 import { SiteHeader } from "@/components/site-header";
+import { optionalProfile } from "@/lib/access";
 import { site, nav } from "@/lib/site";
 import {
   Facebook,
@@ -12,15 +13,19 @@ import {
   Pin,
 } from "@/components/icons";
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const profile = await optionalProfile();
+  const account = profile
+    ? { name: profile.full_name, role: profile.role }
+    : null;
   return (
     <SmoothScroll>
       <ScrollProgress />
-      <SiteHeader />
+      <SiteHeader account={account} />
       {children}
       <footer className="site-footer">
         <div className="wrap">

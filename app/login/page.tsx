@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { signIn } from "./actions";
 import { site } from "@/lib/site";
 import { PasswordField } from "./password-field";
@@ -26,7 +26,7 @@ export default async function Login({
         <form className="form" action={signIn} style={{ marginTop: "1rem" }}>
           <label>Email<input type="email" name="email" autoComplete="username" required /></label>
           <PasswordField />
-          <div><Button type="submit">Sign in</Button></div>
+          <div><SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton></div>
         </form>
         <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
           New candidate? <Link href="/signup">Create an account</Link>

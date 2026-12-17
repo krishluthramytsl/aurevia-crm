@@ -5,8 +5,11 @@ import { useEffect, useState } from "react";
 import { nav, site } from "@/lib/site";
 import { Magnetic } from "@/components/motion";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AccountMenu } from "@/components/account-menu";
 
-export function SiteHeader() {
+type Account = { name: string | null; role: "super_admin" | "admin" | "user" } | null;
+
+export function SiteHeader({ account }: { account?: Account }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -49,11 +52,20 @@ export function SiteHeader() {
             </Link>
           ))}
           <ThemeToggle />
-          <Magnetic>
-            <Link className="button" href="/contact">
-              Contact Us
-            </Link>
-          </Magnetic>
+          {account ? (
+            <AccountMenu name={account.name} role={account.role} />
+          ) : (
+            <>
+              <Link className="nav-signin" href="/login">
+                Sign in
+              </Link>
+              <Magnetic>
+                <Link className="button" href="/signup">
+                  Get started
+                </Link>
+              </Magnetic>
+            </>
+          )}
         </nav>
         <button
           className="nav-toggle"

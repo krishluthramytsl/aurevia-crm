@@ -15,6 +15,11 @@ const docSchema = z.object({
   file_name: z.string().trim().min(1).max(300),
   file_url: z.string().trim().url().max(2000),
 });
+const uploadSchema = z.object({
+  doc_type: z.enum(["resume", "visa", "id", "offer", "other"]),
+  file_name: z.string().trim().min(1).max(300),
+  path: z.string().trim().min(1).max(400),
+});
 const messageSchema = z.object({ body: z.string().trim().min(1).max(4000) });
 const taskDoneSchema = z.object({ id: z.string().uuid(), status: z.enum(["open", "in_progress", "done"]) });
 
@@ -75,6 +80,23 @@ export async function addDocument(form: FormData) {
   if (error) redirect("/portal/documents?status=error");
   revalidatePath("/portal/documents");
   redirect("/portal/documents?status=added");
+}
+
+export async function addUploadedDocument(form: FormData) {
+  const { db, profile } = await requireRole(["user"]);
+  const input = uploadSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/documents?status=error");
+  // Path must live under the caller's own folder (matches storage RLS).
+  if (!input.data.path.startsWith(`${profile.id}/`)) redirect("/portal/documents?status=error");
+  const { error } = await db.from("candidate_documents").insert({
+    owner_profile: profile.id,
+    uploaded_by: profile.id,
+    doc_type: input.data.doc_type,
+    file_name: input.data.file_name,
+    file_url: input.data.path,
+  });
+  if (error) redirect("/portal/documents?status=error");
+  revalidatePath("/portal/documents");
 }
 
 export async function sendMessage(form: FormData) {

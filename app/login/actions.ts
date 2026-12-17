@@ -11,6 +11,6 @@ export async function signIn(form:FormData){
  if(error || !data.user) redirect("/login?status=error");
  const {data:profile}=await db.from("profiles").select("active,role").eq("id",data.user.id).maybeSingle();
  if(!profile?.active) redirect("/login?status=access");
- redirect(profile.role==="user"?"/portal":"/crm");
+ redirect("/");
 }
 export async function signOut(){const db=await database();await db.auth.signOut();redirect("/login");}

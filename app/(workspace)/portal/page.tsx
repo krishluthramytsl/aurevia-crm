@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { catalog } from "@/lib/catalog";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { enrollInService } from "./actions";
 
 const STAGES = ["onboarding", "active", "completed"] as const;
@@ -94,7 +94,7 @@ export default async function Portal({
                 ))}
               </select>
             </label>
-            <div><Button type="submit">Enroll</Button></div>
+            <div><SubmitButton pendingLabel="Enrolling…">Enroll</SubmitButton></div>
           </form>
         </section>
       )}

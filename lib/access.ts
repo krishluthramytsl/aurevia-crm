@@ -28,6 +28,13 @@ export async function requireRole(roles: Role[]) {
   return { db, profile };
 }
 
+// Session profile without redirecting — for public pages that adapt to auth.
+// Returns null when signed out or inactive.
+export async function optionalProfile(): Promise<Profile | null> {
+  const { profile } = await loadSession();
+  return profile && profile.active ? profile : null;
+}
+
 // Session profile for layouts (any active role). Redirects to /login otherwise.
 export async function currentProfile() {
   const { db, profile } = await loadSession();

@@ -2355,3 +2355,78 @@ option {
     gap: 0.5rem;
   }
 }
+
+/* Inline button spinner for pending server-action submits. */
+.spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Auth account menu in the site header. */
+.nav-signin { font-weight: 600; }
+.account-menu { position: relative; display: inline-flex; }
+.avatar-btn {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--lux-gold) 16%, var(--canvas));
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.avatar-btn:hover { border-color: var(--lux-gold); }
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--canvas) 96%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px -24px #00000090;
+  z-index: 60;
+}
+.account-dropdown .account-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.7rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.3rem;
+}
+.account-dropdown .account-head span { font-size: 0.78rem; color: var(--muted); }
+.account-dropdown a,
+.account-dropdown .account-signout {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.account-dropdown a::after { display: none; }
+.account-dropdown a:hover,
+.account-dropdown .account-signout:hover {
+  background: color-mix(in srgb, var(--lux-gold) 14%, transparent);
+}
+.account-dropdown form { margin: 0; }
