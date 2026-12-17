@@ -1,16 +1,25 @@
 "use client";
 import { useState } from "react";
 
-export function PasswordField() {
+export function PasswordField({
+  label = "Password",
+  autoComplete = "current-password",
+  minLength,
+}: {
+  label?: string;
+  autoComplete?: string;
+  minLength?: number;
+}) {
   const [show, setShow] = useState(false);
   return (
     <label>
-      Password
+      {label}
       <span style={{ position: "relative", display: "block" }}>
         <input
           type={show ? "text" : "password"}
           name="password"
-          autoComplete="current-password"
+          autoComplete={autoComplete}
+          minLength={minLength}
           required
           style={{ paddingRight: "2.8rem" }}
         />

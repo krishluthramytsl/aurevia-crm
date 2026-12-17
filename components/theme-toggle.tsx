@@ -6,10 +6,10 @@ const ORDER: Theme[] = ["light", "dark", "teal"];
 const NEXT: Record<Theme, Theme> = { light: "dark", dark: "teal", teal: "light" };
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme") as Theme | null;
-    setTheme(attr && ORDER.includes(attr) ? attr : "dark");
+    setTheme(attr && ORDER.includes(attr) ? attr : "light");
   }, []);
   const cycle = () => {
     const next = NEXT[theme];

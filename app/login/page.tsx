@@ -19,14 +19,18 @@ export default async function Login({
           <span className="mark">{site.name.charAt(0)}</span> {site.name}
         </Link>
         <h2 style={{ fontSize: "2rem" }}>Sign in</h2>
-        <p>For invited candidates and staff.</p>
+        <p>For candidates and staff.</p>
         {status === "access" && <div className="notice err" role="alert">Your account does not have access.</div>}
         {status === "error" && <div className="notice err" role="alert">Sign-in could not be verified.</div>}
+        {status === "check" && <div className="notice" role="status">Check your email to confirm your account, then sign in.</div>}
         <form className="form" action={signIn} style={{ marginTop: "1rem" }}>
           <label>Email<input type="email" name="email" autoComplete="username" required /></label>
           <PasswordField />
           <div><Button type="submit">Sign in</Button></div>
         </form>
+        <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+          New candidate? <Link href="/signup">Create an account</Link>
+        </p>
       </div>
     </main>
   );

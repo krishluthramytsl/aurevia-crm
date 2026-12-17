@@ -29,6 +29,21 @@ export async function setMyName(form: FormData) {
   redirect("/portal/profile?status=saved");
 }
 
+const enrollSchema = z.object({ service: z.string().regex(/^[a-z0-9-]+$/).max(70) });
+
+export async function enrollInService(form: FormData) {
+  const { db } = await requireRole(["user"]);
+  const input = enrollSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal?status=error");
+  const { error } = await db.rpc("self_enroll", { p_service: input.data.service });
+  if (error) {
+    const dup = error.message.includes("Already enrolled") || error.code === "23505";
+    redirect(`/portal?status=${dup ? "dup" : "error"}`);
+  }
+  revalidatePath("/portal");
+  redirect("/portal?status=enrolled");
+}
+
 export async function raiseConcern(form: FormData) {
   const { db, profile } = await requireRole(["user"]);
   const input = concernSchema.safeParse(Object.fromEntries(form));

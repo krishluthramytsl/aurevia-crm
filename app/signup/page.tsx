@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { signUp } from "./actions";
+import { site } from "@/lib/site";
+import { catalog } from "@/lib/catalog";
+import { PasswordField } from "../login/password-field";
+
+export const metadata = { title: "Create your account" };
+
+export default async function Signup({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; service?: string }>;
+}) {
+  const { status, service } = await searchParams;
+  const picked = service
+    ? (await catalog()).find((s) => s.slug === service)
+    : undefined;
+
+  return (
+    <main style={{ display: "grid", placeItems: "center", minHeight: "100vh", padding: "2rem" }}>
+      <div className="card" style={{ width: "min(430px, 100%)" }}>
+        <Link href="/" className="brand" style={{ marginBottom: "1.4rem" }}>
+          <span className="mark">{site.name.charAt(0)}</span> {site.name}
+        </Link>
+        <h2 style={{ fontSize: "2rem" }}>Create your account</h2>
+        <p>
+          {picked
+            ? `Get started with ${picked.title}. Track it in your portal.`
+            : "Set up your candidate portal — track your services and next steps."}
+        </p>
+        {status === "taken" && <div className="notice err" role="alert">That email is already registered. <Link href="/login">Sign in</Link> instead.</div>}
+        {status === "error" && <div className="notice err" role="alert">Please check your details and try again.</div>}
+        <form className="form" action={signUp} style={{ marginTop: "1rem" }}>
+          {picked && <input type="hidden" name="service" value={picked.slug} />}
+          <label>Full name<input name="full_name" autoComplete="name" maxLength={120} required /></label>
+          <label>Email<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
+          <PasswordField label="Password (min 8 characters)" autoComplete="new-password" minLength={8} />
+          <div><Button type="submit">Create account</Button></div>
+        </form>
+        <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+          Already have an account? <Link href="/login">Sign in</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

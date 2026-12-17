@@ -208,11 +208,18 @@ export default async function Detail({ params }: Props) {
                 <Magnetic>
                   <Link
                     className="button"
-                    href={"/contact?service=" + encodeURIComponent(row.slug)}
+                    href={"/signup?service=" + encodeURIComponent(row.slug)}
                   >
-                    Request consultation <Arrow />
+                    Create account &amp; apply <Arrow />
                   </Link>
                 </Magnetic>
+                <Link
+                  className="text-link"
+                  href={"/contact?service=" + encodeURIComponent(row.slug)}
+                  style={{ marginTop: "0.9rem", display: "inline-flex" }}
+                >
+                  Or request a consultation <Arrow />
+                </Link>
               </div>
             </Reveal>
 
