@@ -20,6 +20,17 @@ export function SiteHeader() {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
     <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
       <div className="wrap bar">
@@ -55,6 +66,13 @@ export function SiteHeader() {
           <span />
         </button>
       </div>
+      {open && (
+        <div
+          className="nav-backdrop"
+          aria-hidden
+          onClick={() => setOpen(false)}
+        />
+      )}
     </header>
   );
 }
