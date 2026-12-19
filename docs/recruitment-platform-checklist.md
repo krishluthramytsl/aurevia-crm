@@ -50,7 +50,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
 - [ ] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
 - [ ] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
-- [ ] Interview flow (slots/self-schedule, ICS, reminders, prep kit, in-platform/Zoom/Teams, one-way video, rate experience)
+- [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link) done at `/portal/interviews`. Missing: self-schedule/slots, ICS, reminders, prep kit, in-platform/one-way video, rate experience
 - [ ] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
 - [ ] Offer & hire (secure offer page, accept/decline/negotiate, e-sign, pre-employment checklist, right-to-work)
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
@@ -63,7 +63,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, rediscovery, outreach sequences
 - [~] Application review — basic lists; missing side-by-side parsed CV, keyboard shortcuts, bulk actions, reject templates (delayed send), fraud signals, blind-review toggle
 - [~] Pipeline kanban — `submissions`/`stages` schema partial; drag-drop board, SLA colours, collaboration (@mentions, scorecards) [ ]
-- [ ] Interview management (interviewer calendars, slots, interview kit, hidden scorecards, debrief, no-show handling)
+- [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`. Missing: interviewer calendars/slots, interview kit, hidden scorecards, debrief, no-show auto-reschedule
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
 - [ ] Offer & onboarding (offer builder, approval chain, e-sign, references automation, RTW/DBS, payroll handoff, auto-close job)
 - [ ] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
@@ -97,7 +97,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 9. Messaging, notifications, scheduling, video
 - [~] Messaging — basic `messages` table + portal/CRM threads. Missing: per-job threads w/ linked application, credit-gated cold outreach, attachments+virus scan, email reply bridge, templates
-- [~] Notifications — `notifications` table + writes on enroll. Missing: bell UI + read state, full event matrix, preference centre, quiet hours, channel routing (email/SMS/push/WhatsApp)
+- [x] Notifications — bell dropdown + read state + mark-all-read (topbar); `notifications` table, writes on enroll/interview. Missing: full event matrix, preference centre, quiet hours, channel routing (email/SMS/push/WhatsApp)
 - [ ] Scheduling (two-way Google/M365 sync, round-robin/panel, self-schedule page, ICS)
 - [ ] Video (Daily.co/LiveKit/Twilio rooms, consented recording + transcript, one-way video)
 - [ ] SMS/WhatsApp (Twilio/Meta, approved templates, opt-in, STOP keyword)
@@ -149,7 +149,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Agency: `clients`+contacts. Missing: agencies, agency_clients, client_terms, consultants, teams
 - [~] Jobs: `job_orders`. Missing: job_versions, job_skills, screening_questions, job_boosts, hiring_team, job_requests
 - [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
-- [ ] Interviews: interviews, slots, interviewers, calendar_connections, video_rooms, recordings
+- [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
 - [ ] Offers: offers, versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, rtw_checks
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
 - [ ] Network: connections, follows, posts, comments, reactions, groups, events, referrals
