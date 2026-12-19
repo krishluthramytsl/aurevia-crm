@@ -4,6 +4,7 @@ import { signUp } from "./actions";
 import { site } from "@/lib/site";
 import { catalog } from "@/lib/catalog";
 import { PasswordField } from "../login/password-field";
+import { passwordRules } from "@/lib/password";
 
 export const metadata = { title: "Create your account" };
 
@@ -31,12 +32,14 @@ export default async function Signup({
         </p>
         {status === "taken" && <div className="notice err" role="alert">That email is already registered. <Link href="/login">Sign in</Link> instead.</div>}
         {status === "ratelimit" && <div className="notice err" role="alert">Too many sign-up attempts right now. Please try again in a few minutes.</div>}
+        {status === "weak" && <div className="notice err" role="alert">{passwordRules}</div>}
         {status === "error" && <div className="notice err" role="alert">Please check your details and try again.</div>}
         <form className="form" action={signUp} style={{ marginTop: "1rem" }}>
           {picked && <input type="hidden" name="service" value={picked.slug} />}
           <label>Full name<input name="full_name" autoComplete="name" maxLength={120} required /></label>
           <label>Email<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
-          <PasswordField label="Password (min 8 characters)" autoComplete="new-password" minLength={8} />
+          <PasswordField label="Password" autoComplete="new-password" minLength={8} />
+          <p style={{ fontSize: "0.8rem", color: "var(--muted, #666)", marginTop: "-0.4rem" }}>{passwordRules}</p>
           <div><SubmitButton pendingLabel="Creating…">Create account</SubmitButton></div>
         </form>
         <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>

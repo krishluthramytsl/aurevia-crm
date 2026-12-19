@@ -38,7 +38,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [x] Staff invite by super_admin (one-time temp password) → `/crm/users`
 - [ ] Phone OTP (SMS/WhatsApp), Google, LinkedIn, magic link
 - [ ] Limited mode until phone verified
-- [ ] Password rules (10+, breached-password check), optional 2FA (mandatory for admins)
+- [~] Password rules — `lib/password.ts` (min 8 + upper + lower + digit) enforced in signup + reset, hint shown. Missing: breached-password check, 2FA (mandatory for admins)
 - [ ] Bot defence: rate limits, invisible CAPTCHA, disposable-email block
 - [ ] DPDP/GDPR consent screen, separate marketing + "let employers find me" opt-ins
 - [ ] Suspicious-login alert + "this wasn't me" lockdown; session list + remote logout

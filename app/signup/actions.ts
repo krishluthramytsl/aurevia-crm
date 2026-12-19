@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { database, config } from "@/lib/supabase";
 import { createClient } from "@supabase/supabase-js";
+import { isStrongPassword } from "@/lib/password";
 import { z } from "zod";
 
 const schema = z.object({
@@ -15,6 +16,7 @@ export async function signUp(form: FormData) {
   const input = schema.safeParse(Object.fromEntries(form));
   if (!input.success) redirect("/signup?status=error");
   const { full_name, email, password, service } = input.data;
+  if (!isStrongPassword(password)) redirect("/signup?status=weak");
 
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret) redirect("/signup?status=error");
