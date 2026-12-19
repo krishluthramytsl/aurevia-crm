@@ -87,3 +87,19 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - Added side-by-side comparison for active and accepted offers in portal/offers. Expiry dates are inclusive UTC. Migration 018 rejects late decisions. CRM application inbox filters age by 1, 3, 7 or 14 days, oldest first. The 3-day shortcut is a filter, not a contractual SLA.
 - Reconciled six previously unmarked partial flows. 123 total, 10 built, 41 partial, 72 unstarted. See docs/recruitment-platform-checklist.md.
 - Passed project TypeScript, 7 tests using node --test --test-isolation=none and static checks for 18 workspace routes, 16 migrations, 23 RLS declarations and 28 RPC references. SQL and authenticated browser tests still pending. Keep all migrations local. Next address candidate screening and application drafts.
+
+## Claude checkpoint, 19 December 2026 (Opus 4.8, overnight build)
+
+State found: working tree clean at Codex's latest. Migrations through 202612190018 are committed locally and NOT applied to the shared Supabase project ojcdutthulyxrrzxsiys. Checklist stands at 123 items: 10 built, 41 partial, 72 unstarted.
+
+Divergence to resolve with the user (do not act without their decision): earlier Claude work in this same project DID apply its own migrations (202612170001 self_enroll, 202612170002 flows, 202612190001 interviews, 202612190002 offers) to the live Supabase and pushed to master, auto-deploying to Vercel (aurevia-crm-alpha.vercel.app). Codex's 003-018 are code-committed but absent from the live DB, so any deployed feature depending on them errors in production until the migrations are applied there. Tonight I follow Codex's rule and keep migrations local; applying 003-018 to the live DB is a user decision.
+
+The ten-agent Claude batch launched this session all terminated on the account 5-hour usage limit (HTTP 429, resets 23:30 Asia/Kolkata). Per the recovery log, local code for assignments 003-010 already exists, so no agent restart is needed.
+
+Overnight plan (autonomous loop, per user request to build nonstop until morning):
+- Work in small atomic slices. Each slice: build one buildable checklist item end to end, run node node_modules/typescript/bin/tsc --noEmit, run node scripts/check-recruitment.mjs, then commit that slice. Commit per slice so a mid-slice 429 never leaves a broken committed state.
+- Keep every migration local (no scripts/db.mjs against .env.local, no shared-DB writes). Append a checkpoint here after each batch and before stopping.
+- Prefer checklist "partial" items (finish them) and "unstarted" items that need no third-party account.
+- SKIP items that require external accounts/keys this environment lacks: WhatsApp Business API, Razorpay/Cashfree payments, CV/resume parser, DigiLocker/Aadhaar, MCA/GST lookup, video interview SDK, SMS DLT sender, calendar OAuth, outbound SMTP email. These cannot be completed without the user provisioning credentials; list each as blocked rather than faking it.
+
+Outstanding user decisions/blockers: (a) apply migrations 003-018 (and later) to the live Supabase, or keep the project local-only; (b) provision the external integration accounts above; (c) add SUPABASE_SECRET_KEY to Vercel Production (signup/invite/contact-form fail live without it); (d) turn OFF "Confirm email" in Supabase Auth.
