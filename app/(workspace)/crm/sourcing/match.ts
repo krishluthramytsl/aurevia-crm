@@ -15,3 +15,22 @@ export function matcher(title: string, description: string | null) {
     return { titleHits, detailHits, points: 3 * titleHits.length + detailHits.length };
   };
 }
+
+const generic = new Set("senior junior sr jr lead principal staff associate manager engineer developer specialist analyst consultant remote hybrid onsite full time part contract intern".split(" "));
+type Opening = { id:string; title:string; location:string|null };
+
+export function similarJobs(title:string, openings:Opening[], applied:Set<string>) {
+  const source = terms(title);
+  const matches = [];
+  for (const job of openings) {
+    if (applied.has(job.id)) continue;
+    const target = terms(job.title);
+    const shared = [...target].filter(word=>source.has(word));
+    const specific = shared.filter(word=>!generic.has(word));
+    const exact = shared.length===source.size && shared.length===target.size;
+    if (!shared.length || (!specific.length && !exact)) continue;
+    matches.push({job,keywords:specific.length?specific:shared,
+      score:shared.length/(source.size+target.size-shared.length)});
+  }
+  return matches.sort((a,b)=>b.score-a.score).slice(0,3);
+}
