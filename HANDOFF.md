@@ -126,3 +126,13 @@ Nav + titles wired in components/workspace-sidebar.tsx and components/crm/worksp
 - Activity trends — /crm/trends: 30-day audit-log activity by type + daily volume. Read-only, no migration.
 
 Session tally so far: checklist 11 built, ~53 partial, ~59 unstarted. Migrations now run through 202612190024, all local/unapplied. origin/master still at e028df7 (nothing pushed since; local commits only).
+
+### Overnight batch 3 (Claude, Opus 4.8) — 5 more slices
+
+- LPA/INR formatter (lib/format.ts) + salary insights shows LPA. No migration.
+- Support SLA metrics — /crm/support-metrics (queue health, avg resolve). Read-only, no migration.
+- Candidate activity feed — /portal/activity from notifications. Read-only, no migration.
+- Announcements broadcast — /crm/announcements fans out notifications by audience. migration 202612190025_announcements.sql.
+- Offer metrics — /crm/offer-metrics (acceptance rate, response time). Read-only, no migration.
+
+Migrations now run through 202612190025 (local/unapplied). All slices tsc --noEmit clean. IMPORTANT for whoever resumes: every feature this session is CODE-COMPLETE ONLY — no SQL applied to the live DB, no browser/SQL test. To make them work live: apply 003-025 to Supabase in order on a disposable/local DB first, then the real one, and smoke-test each route with role accounts. Read-only analytics pages (client-insights, trends, support-metrics, offer-metrics, portal/activity) query already-applied base tables and should work live as-is.
