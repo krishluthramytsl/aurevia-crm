@@ -52,7 +52,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
 - [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link) done at `/portal/interviews`. Missing: self-schedule/slots, ICS, reminders, prep kit, in-platform/one-way video, rate experience
 - [ ] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
-- [ ] Offer & hire (secure offer page, accept/decline/negotiate, e-sign, pre-employment checklist, right-to-work)
+- [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, right-to-work
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
 - [ ] Candidate tools: CV builder, CV score vs job, salary checker, AI mock interview, offer comparison, document vault share links, privacy centre
 
@@ -150,7 +150,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Jobs: `job_orders`. Missing: job_versions, job_skills, screening_questions, job_boosts, hiring_team, job_requests
 - [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
 - [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
-- [ ] Offers: offers, versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, rtw_checks
+- [~] Offers: `offers` added (send/respond RPCs). Missing: versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, rtw_checks
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
 - [ ] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
