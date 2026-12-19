@@ -10,6 +10,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/home", title: "Home" },
   { prefix: "/crm/messages", title: "Messages" },
   { prefix: "/crm/inbox", title: "Inbox" },
+  { prefix: "/crm/support-metrics", title: "Support Metrics" },
   { prefix: "/crm/support", title: "Support" },
   { prefix: "/portal/support", title: "Support" },
   { prefix: "/crm/referrals", title: "Referrals" },
