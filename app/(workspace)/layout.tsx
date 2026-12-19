@@ -8,30 +8,37 @@ export const dynamic = "force-dynamic";
 export default async function Workspace({ children }: { children: React.ReactNode }) {
   const { db, profile } = await currentProfile();
 
-  // Live unread count: own notifications for staff, incoming messages for candidates.
+  // Own notifications drive the bell (RLS scopes to the signed-in user).
   let unread = 0;
+  let notifications: {
+    id: string;
+    title: string;
+    body: string | null;
+    link: string | null;
+    read: boolean;
+    created_at: string;
+  }[] = [];
   try {
-    if (profile.role === "user") {
-      const { count } = await db
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("candidate_id", profile.id)
-        .eq("read", false)
-        .neq("sender_id", profile.id);
-      unread = count ?? 0;
-    } else {
-      const { count } = await db
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("read", false);
-      unread = count ?? 0;
-    }
+    const { data } = await db
+      .from("notifications")
+      .select("id,title,body,link,read,created_at")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    notifications = data ?? [];
+    unread = notifications.filter((n) => !n.read).length;
   } catch {
+    notifications = [];
     unread = 0;
   }
 
   return (
-    <WorkspaceChrome role={profile.role} name={profile.full_name} employeeId={profile.id} unread={unread}>
+    <WorkspaceChrome
+      role={profile.role}
+      name={profile.full_name}
+      employeeId={profile.id}
+      unread={unread}
+      notifications={notifications}
+    >
       {children}
     </WorkspaceChrome>
   );

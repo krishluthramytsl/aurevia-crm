@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/access";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { Bell, Search, Clock, Sun, Moon } from "@/components/crm/icons";
+import { Search, Clock, Sun, Moon } from "@/components/crm/icons";
+import { NotificationBell, type Notification } from "@/components/crm/notification-bell";
 
 const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/home", title: "Home" },
@@ -62,12 +63,14 @@ export function WorkspaceChrome({
   name,
   employeeId,
   unread = 0,
+  notifications = [],
   children,
 }: {
   role: Role;
   name?: string | null;
   employeeId?: string | null;
   unread?: number;
+  notifications?: Notification[];
   children: React.ReactNode;
 }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -118,10 +121,7 @@ export function WorkspaceChrome({
               >
                 {theme === "dark" ? <Sun /> : <Moon />}
               </button>
-              <button type="button" className="ws-iconbtn" aria-label="Notifications">
-                <Bell />
-                {unread > 0 && <span className="dot">{unread}</span>}
-              </button>
+              <NotificationBell unread={unread} items={notifications} />
             </div>
           </div>
           <div className="ws-body">{children}</div>
