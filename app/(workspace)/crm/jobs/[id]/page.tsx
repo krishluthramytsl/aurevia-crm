@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { money } from "../../shared";
-import { updateJobStatus } from "../actions";
+import { publishJob, updateJobStatus } from "../actions";
 
 const STATUS_PILL: Record<string, string> = {
   open: "qualified",
@@ -68,7 +68,9 @@ export default async function JobDetail({
     );
   }
 
-  const [clientRes, subsRes, activityRes] = await Promise.all([
+  const [listing, applications, clientRes, subsRes, activityRes] = await Promise.all([
+    db.from("job_orders").select("public_summary").eq("id",id).single(),
+    db.from("job_applications").select("applicant,applicant_name,note,created_at").eq("job_id",id).order("created_at",{ascending:false}),
     job.client_id ? db.from("clients").select("id,name").eq("id", job.client_id).maybeSingle() : Promise.resolve({ data: null }),
     db.from("submissions").select("id,candidate_id,stage,rate,created_at").eq("job_order_id", id).order("created_at", { ascending: false }),
     db.from("activities").select("id,kind,body,created_at").eq("entity_type", "job_order").eq("entity_id", id).order("created_at", { ascending: false }).limit(50),
@@ -122,6 +124,25 @@ export default async function JobDetail({
           <Button type="submit">Save</Button>
         </form>
       </div>
+
+      <section className="panel">
+        <h2>Website listing</h2>
+        {listing.error ? <p>Publishing is unavailable.</p> : <>
+          <p>{listing.data?.public_summary && job.status==="open" && job.openings>0 ? "Published" : "Hidden"} ? Only open positions with openings appear on the <Link href="/jobs">job board</Link>.</p>
+          <form action={publishJob} className="sourcing">
+            <label>Public description (clear to unpublish)
+              <textarea name="summary" rows={4} maxLength={4000} defaultValue={listing.data?.public_summary ?? ""}/>
+            </label>
+            <Button name="id" value={id}>Save listing</Button>
+          </form>
+        </>}
+        <h2>Website applications</h2>
+        {applications.error ? <p>Applications unavailable.</p> : !applications.data?.length ? <p>No applications yet.</p> :
+          applications.data.map(a=><article key={a.applicant}>
+            <strong>{a.applicant_name}</strong> ? {new Date(a.created_at).toLocaleDateString("en-IN")}
+            <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{a.note}</p>
+          </article>)}
+      </section>
 
       {job.description && (
         <div className="panel">

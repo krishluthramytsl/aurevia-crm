@@ -2430,3 +2430,8 @@ option {
   background: color-mix(in srgb, var(--lux-gold) 14%, transparent);
 }
 .account-dropdown form { margin: 0; }
+
+.sourcing {display:flex;flex-wrap:wrap;align-items:end;gap:1rem;margin-block:1rem}
+.sourcing label {display:grid;gap:.35rem;flex:1 1 11rem;min-width:0;font-weight:500}
+.sourcing :is(input,select,textarea) {min-width:0;width:100%;border:1px solid #ccd5e0;padding:.65rem;border-radius:.55rem;background:white;color:#18263a}
+.sourcing span {overflow-wrap:anywhere;flex:1}

@@ -55,3 +55,10 @@ export async function updateJobStatus(form: FormData) {
   revalidatePath(`/crm/jobs/${input.data.id}`);
   redirect(`/crm/jobs/${input.data.id}?status=status-updated`);
 }
+export async function publishJob(form: FormData) {
+  const { db } = await requireRole(["admin","super_admin"]);
+  const { id, summary } = z.object({id:idSchema,summary:z.string().trim().max(4000)}).parse(Object.fromEntries(form));
+  const { error } = await db.from("job_orders").update({public_summary:summary || null}).eq("id",id).select("id").single();
+  revalidatePath("/jobs");
+  redirect("/crm/jobs/"+id+"?status="+(error?"status-error":"status-updated"));
+}

@@ -1,0 +1,9 @@
+.directory{width:min(1120px,90%);margin:auto;padding:9rem 0 6rem;color:#152947;overflow-wrap:anywhere}
+.directory h1{font-size:clamp(2rem,5vw,4rem);margin:1.4rem 0;line-height:1.1}
+.directory h2{font-size:1.45rem;letter-spacing:-.025em;margin:1.8rem 0 .7rem}
+.directory nav{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0}
+.directory a{color:#27548e;text-decoration:underline;text-underline-offset:.2em}
+.directory p{white-space:pre-line;max-width:75ch;line-height:1.75;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.directory article{padding:1.6rem;background:#f4f7fb;border:1px solid #dfe6f2;border-radius:1rem;margin:.5rem 0}
+.directory article h2{margin-top:0}

@@ -1,0 +1,45 @@
+# Kingswell recruitment CRM handoff
+
+Updated 19 December 2026. Work in meridian-next, the Next.js 16 Aurevia project. Read AGENTS.md before editing. Claude CLI session 0cf4556c-7872-4222-b93a-f401914b9b66 contains the interrupted ten-agent batch. Do not publish or apply migrations to shared Supabase. The user explicitly chose local migrations only. Never copy .env.local or test credentials into this log.
+
+## Recovery log
+
+- Read the final ten assignments and compared them to local files. Claude left seven SQL files (202612190003 through 009), their staff and candidate routes, and analytics. Limit notifications did not mean the files were missing. A read-only schema inventory showed interviews and offers present and the new tables absent. No remote writes.
+- Reviewed the four Word documents in Downloads by section. Use Recruitment platform full product and flow blueprint, Blueprint ( services ), Employer dashboard, admin CRM and super admin screens, features and flows, and Add-on services blueprint LinkedIn and Indeed features for the platform and CRM. See docs/recruitment-platform-checklist.md for the earlier roadmap. This batch covers parts of those documents.
+- Added ten staff links and three candidate links in components/workspace-sidebar.tsx and corresponding titles in components/crm/workspace-chrome.tsx.
+- Added app/(workspace)/crm/find-candidates/page.tsx and talent-pool/{page.tsx,filters.tsx,actions.ts}, app/crm.css sourcing styles and supabase/migrations/202612190010_talent_pool.sql. Search supports five filters, 25-row pagination and saved searches. Staff share tagged groups. Saved searches are private to the creator. The picker shows the first 200 CRM candidates. Search can select any matching record. Use candidates.id here because staff_list_candidates returns profiles.id.
+- Initial TypeScript check passed. Three Codex agents reviewing the other seven modules. Append checks and changes below as work continues.
+
+## Resume here after the server restart, 19 December 2026
+
+All three agent logs are saved. No agent needs to be restarted to recover this batch. Local code now exists for all ten interrupted assignments. Database execution and end-to-end testing remain outstanding.
+
+| Scope | Changes | Details |
+| --- | --- | --- |
+| Projects and events | Project status controls, registration checks, IST dates, role restrictions | [Pipeline log](docs/log-pipeline.md) |
+| Assessments and verification | Self-reported badges, duplicate request protection and rejection reasons | [Assessment log](docs/log-assessment.md) |
+| Credits, business development and company pages | Ledger protections, contact editing and review visibility | [Commercial log](docs/log-commercial.md) |
+| Search and talent pool | Filtered CRM lookup, grouped tags, private saved searches | Recovery log above |
+| Analytics | app/(workspace)/crm/analytics/page.tsx now counts offers from offers, includes rejected submissions and reports unavailable data. Current stage shares replace misleading drop-off estimates until stage history exists. | No migration |
+
+### Checks after restart
+
+- Passed node node_modules/typescript/bin/tsc --noEmit --pretty false against the combined changes.
+- Added and ran node scripts/check-recruitment.mjs. Passed static checks for 13 navigation entries, 8 migrations, RLS declarations on 17 tables and 23 procedure references. This checks source text only.
+- No production build, authenticated browser smoke test or SQL execution confirmed. Local PostgreSQL binaries were not found in the standard installation path. PGlite was unavailable from the local npm cache and the registry connection failed.
+
+### Next actions for Claude
+
+1. Keep migrations local. Do not run scripts/db.mjs against .env.local. Use a disposable local Supabase database with the existing baseline through 202612190002, then test 003 through 010 in order. No shared schema changes are authorized.
+2. Follow each linked log's test cases. Check that two staff users share pool tags but cannot read each other's saved searches. Verify candidate denial of staff actions, search pagination and saved filter replay.
+3. Run the production build and check all 13 routes with role-specific local accounts. Verify the project detail page too. Record actual outcomes here.
+4. Reconcile docs/recruitment-platform-checklist.md against tested behavior. The wider Word roadmap remains open, including employer console workflows, sourcing and screening, paid resume unlocks, ATS feeds and historical funnel metrics.
+5. Append a checkpoint after every meaningful batch and before stopping. If a usage indicator shows 10% remaining, save another checkpoint immediately. Always include files changed, checks, outstanding work and any running processes. Keep credentials out of logs.
+
+## 19 December, second batch complete locally
+
+- Website and CRM now share job publishing. See supabase/migrations/202612190012_public_jobs.sql, app/(public)/jobs/page.tsx and app/(workspace)/crm/jobs/{actions.ts,[id]/page.tsx}. Only orders with a separate public summary, open status and openings appear. Clearing the summary unpublishes. Reopening with a summary republishes. Candidate accounts can apply once with a note. Staff review applications on job detail. Applications are separate from submissions and do not automatically create CRM candidate records.
+- Added Jobs to lib/site.ts, Companies to app/(public)/layout.tsx, Smart Sourcing to workspace-sidebar and workspace-chrome. Shared sourcing styles moved from app/crm.css to app/style.css.
+- See [company directory](docs/log-public-companies.md), [candidate ranking](docs/log-sourcing.md) and [stage history](docs/log-history.md). Migration 011 adds history for future cohorts. These updates supersede the earlier analytics limitation for new records only.
+- Combined tsc --noEmit passed after a transient file rename. All 3 matching tests passed. Expanded scripts/check-recruitment.mjs passed for 14 workspace routes, 10 local migrations (003-012), 19 RLS declarations and 23 RPC references. Public pages are outside this static route count.
+- Next test 003-012 in order on disposable local Supabase only. Verify publish, unpublish, close, duplicate application and cross-account visibility. SQL and browser flows still untested. Add applicant follow-up and candidate application tracking next. No shared DB writes or deployment.

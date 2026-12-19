@@ -41,6 +41,7 @@ export async function createSubmission(form: FormData) {
     if ((error as { code?: string }).code === "23505") redirect("/crm/submissions?status=dupe");
     redirect("/crm/submissions?status=error");
   }
+  revalidatePath("/crm/analytics");
   revalidatePath("/crm/submissions");
   redirect("/crm/submissions?status=created");
 }
@@ -84,6 +85,7 @@ export async function advanceStage(form: FormData) {
     }
   }
 
+  revalidatePath("/crm/analytics");
   revalidatePath("/crm/submissions");
   redirect(`/crm/submissions?status=moved`);
 }

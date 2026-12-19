@@ -54,6 +54,7 @@ export default async function PublicLayout({
               {nav.map((item) => (
                 <Link key={item.href} href={item.href}>{item.label}</Link>
               ))}
+              <Link href="/companies">Companies</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/login">Sign in</Link>
             </div>

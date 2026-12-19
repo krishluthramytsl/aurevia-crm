@@ -145,6 +145,7 @@ export default async function Submissions({
                       {client?.name || "—"}
                       {r.rate != null ? ` · ${money(Number(r.rate))}` : ""}
                     </div>
+                    <a href={"/crm/submissions/history?id=" + r.id}>Stage history</a>
                     {stage !== "placed" && stage !== "rejected" && (
                       <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.55rem", flexWrap: "wrap" }}>
                         {next && (

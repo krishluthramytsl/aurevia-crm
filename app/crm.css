@@ -868,3 +868,4 @@
 .ws-notif-item .d { font-size: 0.72rem; color: var(--ws-muted, #9a9488); }
 .ws-notif-item.unread { background: color-mix(in srgb, var(--ws-accent, #a8812f) 10%, transparent); }
 .ws-notif-empty { padding: 1rem 0.9rem; color: var(--ws-muted, #7a7466); font-size: 0.88rem; margin: 0; }
+
