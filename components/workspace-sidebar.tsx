@@ -118,6 +118,7 @@ const groups: Group[] = [
       { href: "/crm/enrollments", label: "Enrollments", icon: "Book" },
       { href: "/crm/reports", label: "Reports", icon: "PieChart" },
       { href: "/crm/content", label: "Services", icon: "Book", super: true },
+      { href: "/crm/taxonomy", label: "Taxonomy", icon: "Book", super: true },
       { href: "/crm/users", label: "Users & Roles", icon: "Users", super: true },
       { href: "/crm/audit", label: "Audit Log", icon: "Shield", super: true },
       { href: "/crm/settings", label: "Settings", icon: "Settings", super: true },

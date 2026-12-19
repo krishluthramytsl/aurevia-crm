@@ -13,6 +13,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/support", title: "Support" },
   { prefix: "/portal/support", title: "Support" },
   { prefix: "/crm/referrals", title: "Referrals" },
+  { prefix: "/crm/taxonomy", title: "Taxonomy" },
   { prefix: "/portal/refer", title: "Refer a Friend" },
   { prefix: "/crm/tasks/new", title: "Create Task" },
   { prefix: "/crm/leads", title: "Lead Management" },
