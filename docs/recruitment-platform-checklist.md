@@ -56,7 +56,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
 - [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, right-to-work
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
-- [~] Candidate tools: profile-strength score at `/portal/profile-score` (reads applied tables, works live); offer comparison done. Missing: CV builder, CV score vs job, salary checker, AI mock interview, document vault share links, privacy centre
+- [~] Candidate tools: profile-strength `/portal/profile-score`; privacy centre `/portal/privacy`; document vault 7-day share links `/portal/share` (all work live, no migration); offer comparison done. Missing: CV builder, CV score vs job, salary checker, AI mock interview
 
 ## 5. Employer & recruiter flows
 - [~] Hiring need → job request (approval routing) — `job_requests` not present; build
