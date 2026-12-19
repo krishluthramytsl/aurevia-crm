@@ -107,7 +107,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 10. Trends & analytics engine
 - [~] Event logging — `activities` + `audit_events` partial. Missing: structured event table + full event catalogue (acquisition, search, apply, employer, pipeline, interview, offer, messaging, retention, revenue)
 - [ ] Nightly summary tables (daily_job/recruiter/candidate/market_stats)
-- [ ] Recruiter behaviour trends (time-to-first-response, time-per-stage, time-to-fill, review depth, rejection mix, source quality, search patterns, outreach effectiveness, interview-to-offer, offer acceptance, manager lag, activity rhythm)
+- [~] Recruiter behaviour trends — `/crm/trends`: 30-day activity from audit log, by activity type + daily volume (read-only, no migration). Missing: time-to-first-response, time-per-stage, time-to-fill, source quality, the deeper per-recruiter metrics
 - [ ] Candidate behaviour trends (apply funnel, abandon point, search intent, salary gap, time-to-apply, outreach response, withdrawal reasons, active hours, switching intent, job-hopping curve)
 - [ ] Market trend reports (salary, demand index, supply vs demand, time-to-hire, benefits, fee/day-rate trends)
 - [~] Dashboards by role — a `/crm/performance` + `/crm/reports` page exist; build per-role dashboards per spec

@@ -18,6 +18,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/blocklist", title: "Blocklist" },
   { prefix: "/crm/salaries", title: "Salary Moderation" },
   { prefix: "/crm/client-insights", title: "Client Insights" },
+  { prefix: "/crm/trends", title: "Activity Trends" },
   { prefix: "/portal/salaries", title: "Salary Insights" },
   { prefix: "/portal/refer", title: "Refer a Friend" },
   { prefix: "/crm/tasks/new", title: "Create Task" },
