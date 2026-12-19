@@ -20,7 +20,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 2. India market realities
 - [ ] Mobile-first candidate app + low-data mode (apply < 30s)
 - [ ] Phone-number identity; phone OTP login; WhatsApp channel
-- [ ] CTC in LPA (current/expected, fixed+variable), notice period, buyout flag
+- [~] CTC in LPA — `lib/format.ts` (`lpa`/`inr`) + salary insights shows ₹ and LPA. Missing: current/expected + fixed/variable split, notice period, buyout flag on candidate/job records
 - [ ] Blue-collar quick-hire flow (no CV, short/voice profile, walk-in drives)
 - [ ] Campus / bulk fresher hiring module
 - [ ] Multi-language UI (English, Hindi, regional), job-post translation, voice input

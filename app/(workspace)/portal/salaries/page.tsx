@@ -1,11 +1,12 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { submitSalary } from "./actions";
+import { inr, lpa } from "@/lib/format";
 
 type Row = { role_title: string; company: string | null; city: string | null; ctc: number; experience_years: number | null };
 
 function money(n: number) {
-  return `₹${n.toLocaleString("en-IN")}`;
+  return `${inr(n)} (${lpa(n)})`;
 }
 
 export default async function Salaries({
