@@ -26,8 +26,9 @@ export default async function PublicLayout({
   return (
     <SmoothScroll>
       <ScrollProgress />
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader account={account} />
-      {children}
+      <div id="main-content">{children}</div>
       <CookieConsent />
       <footer className="site-footer">
         <div className="wrap">

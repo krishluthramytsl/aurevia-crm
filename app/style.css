@@ -2449,3 +2449,9 @@ option {
 .cookie-actions .btn-primary{background:var(--accent,#2b59ff);color:#fff}
 .cookie-actions .btn-ghost{background:transparent;border-color:rgba(0,0,0,.18);color:inherit}
 @media (max-width:520px){.cookie-actions{justify-content:stretch}.cookie-actions button{flex:1}}
+
+/* Accessibility: skip link + reduced motion */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:300;background:var(--accent,#2b59ff);color:#fff;padding:.6rem 1rem;border-radius:0 0 8px 0;font-weight:600;text-decoration:none}
+.skip-link:focus{left:0}
+:focus-visible{outline:2px solid var(--accent,#2b59ff);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

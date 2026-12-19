@@ -140,7 +140,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Agency Workers Regs (12-week equal treatment reminder + pay comparison)
 - [ ] IR35 status determination stored per contract
 - [ ] Pay transparency (salary band required on every job)
-- [ ] Accessibility WCAG 2.2 AA
+- [~] Accessibility WCAG 2.2 AA — skip-to-content link, visible focus outline, prefers-reduced-motion honoured (public). Missing: full audit, keyboard traps, ARIA on complex widgets, contrast pass, workspace coverage
 - [ ] Security (encryption in transit+at rest, RBAC, audit logs, pen test, Cyber Essentials/ISO 27001)
 - [ ] ICO registration
 
