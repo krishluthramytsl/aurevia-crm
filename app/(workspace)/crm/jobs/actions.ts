@@ -62,3 +62,18 @@ export async function publishJob(form: FormData) {
   revalidatePath("/jobs");
   redirect("/crm/jobs/"+id+"?status="+(error?"status-error":"status-updated"));
 }
+
+export async function reviewApplication(form: FormData) {
+  const { db } = await requireRole(["admin","super_admin"]);
+  const d = z.object({
+    job:idSchema, applicant:idSchema, revision:z.coerce.number().int().nonnegative(),
+    status:z.enum(["Received","Reviewing","Shortlisted","Declined"]),
+    feedback:z.string().trim().max(1000)
+  }).parse(Object.fromEntries(form));
+  const { error } = await db.rpc("review_application", {
+    p_job:d.job, p_applicant:d.applicant, p_revision:d.revision, p_status:d.status, p_feedback:d.feedback
+  });
+  revalidatePath("/portal/applications");
+  revalidatePath("/crm/jobs/"+d.job);
+  redirect("/crm/jobs/"+d.job+"?status="+(error?"review-error":"reviewed"));
+}

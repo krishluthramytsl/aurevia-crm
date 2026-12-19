@@ -36,7 +36,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<{q?:stri
         <h2>{job.title}</h2>
         <p>{[job.location,job.employment_type.replaceAll("_"," "),job.openings+" open"].filter(Boolean).join(" / ")}</p>
         <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginBlock:"1rem"}}>{job.summary}</p>
-        {!profile ? <Link href="/login">Sign in to apply</Link> : profile.role!=="user" ? null : applied.has(job.id) ? <strong>Applied</strong> :
+        {!profile ? <Link href="/login">Sign in to apply</Link> : profile.role!=="user" ? null : applied.has(job.id) ? <Link href="/portal/applications">Track application</Link> :
           <details><summary>Apply for this position</summary><form action={apply} className="sourcing">
             <label>Tell us about your experience<textarea name="note" required maxLength={1500} rows={4}/></label>
             <Button name="job" value={job.id}>Submit application</Button>

@@ -43,3 +43,9 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - See [company directory](docs/log-public-companies.md), [candidate ranking](docs/log-sourcing.md) and [stage history](docs/log-history.md). Migration 011 adds history for future cohorts. These updates supersede the earlier analytics limitation for new records only.
 - Combined tsc --noEmit passed after a transient file rename. All 3 matching tests passed. Expanded scripts/check-recruitment.mjs passed for 14 workspace routes, 10 local migrations (003-012), 19 RLS declarations and 23 RPC references. Public pages are outside this static route count.
 - Next test 003-012 in order on disposable local Supabase only. Verify publish, unpublish, close, duplicate application and cross-account visibility. SQL and browser flows still untested. Add applicant follow-up and candidate application tracking next. No shared DB writes or deployment.
+
+## Application follow-up and Git checkpoint
+
+- Updated the still-unapplied migration 012 in place. Use its latest version for fresh local setup. Job titles are captured on application. Staff review from crm/jobs/[id] via jobs/actions.ts. Revision checks reject stale saves. Each review writes a notification and audit entry. The latest message and status appear in portal/applications, accessible from the job board and portal navigation. No email is sent.
+- TypeScript and scripts/check-recruitment.mjs passed (15 workspace routes). SQL and browser testing remain pending. Test two concurrent reviews, private feedback visibility, notifications and tracking after unpublishing.
+- Local base commit e93e54e covers the previous batches. GitHub origin is krishluthramytsl/aurevia-crm, branch master. Initial push blocked by proxy. Check git status -sb and retry git push origin master when connected. Keep migrations unapplied.

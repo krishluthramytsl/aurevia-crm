@@ -5,7 +5,7 @@ process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const read = path => readFileSync(path, "utf8");
 const routes = [
   ...("sourcing projects events assessments verifications credits bd company-pages find-candidates talent-pool analytics".split(" ").map(slug => "/crm/"+slug)),
-  "/portal/events", "/portal/verify", "/portal/assessments"
+  "/portal/applications", "/portal/events", "/portal/verify", "/portal/assessments"
 ];
 const sidebar = read("components/workspace-sidebar.tsx");
 const chrome = read("components/crm/workspace-chrome.tsx");

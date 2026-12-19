@@ -157,6 +157,7 @@ export function WorkspaceSidebar({
               { href: "/portal", label: "My Services", icon: "IdCard" },
               { href: "/portal/tasks", label: "My Tasks", icon: "Plus" },
               { href: "/portal/interviews", label: "My Interviews", icon: "Clock" },
+              { href: "/portal/applications", label: "Applications", icon: "Briefcase" },
               { href: "/portal/events", label: "Events", icon: "Clock" },
               { href: "/portal/assessments", label: "Assessments", icon: "Book" },
               { href: "/portal/verify", label: "Verification", icon: "Shield" },
