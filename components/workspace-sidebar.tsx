@@ -23,6 +23,7 @@ import {
   Award,
   PieChart,
   Settings,
+  Clock,
 } from "@/components/crm/icons";
 import { Inbox, Book, Users, Shield } from "@/components/icons";
 
@@ -48,6 +49,7 @@ const icons = {
   Award,
   PieChart,
   Settings,
+  Clock,
 } as const;
 type IconName = keyof typeof icons;
 
@@ -82,6 +84,7 @@ const groups: Group[] = [
       { href: "/crm/clients", label: "Clients", icon: "Buildings" },
       { href: "/crm/jobs", label: "Job Orders", icon: "Briefcase" },
       { href: "/crm/submissions", label: "Submissions", icon: "Send" },
+      { href: "/crm/interviews", label: "Interviews", icon: "Clock" },
       { href: "/crm/placements", label: "Placements", icon: "Award" },
     ],
   },
@@ -141,6 +144,7 @@ export function WorkspaceSidebar({
             items: [
               { href: "/portal", label: "My Services", icon: "IdCard" },
               { href: "/portal/tasks", label: "My Tasks", icon: "Plus" },
+              { href: "/portal/interviews", label: "My Interviews", icon: "Clock" },
               { href: "/portal/documents", label: "Documents", icon: "Book" },
               { href: "/portal/messages", label: "Messages", icon: "Chat" },
               { href: "/portal/concerns", label: "Raise a Concern", icon: "AlertCircle" },

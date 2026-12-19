@@ -23,6 +23,8 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/portal/messages", title: "Messages" },
   { prefix: "/portal/concerns", title: "Raise a Concern" },
   { prefix: "/portal/profile", title: "My Profile" },
+  { prefix: "/crm/interviews", title: "Interviews" },
+  { prefix: "/portal/interviews", title: "My Interviews" },
   { prefix: "/crm/enrollments", title: "Enrollments" },
   { prefix: "/crm/content", title: "Services" },
   { prefix: "/crm/users", title: "Users & Roles" },
