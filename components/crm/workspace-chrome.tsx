@@ -8,6 +8,7 @@ import { NotificationBell, type Notification } from "@/components/crm/notificati
 
 const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/home", title: "Home" },
+  { prefix: "/crm/search", title: "Search" },
   { prefix: "/crm/messages", title: "Messages" },
   { prefix: "/crm/inbox", title: "Inbox" },
   { prefix: "/crm/support-metrics", title: "Support Metrics" },
