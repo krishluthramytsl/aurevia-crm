@@ -13,7 +13,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 1. Vision, scope and roles
 - [~] Roles: candidate, admin (staff), super_admin exist. Blueprint needs: candidate, employer admin, hiring manager, in-house recruiter, agency recruiter, agency admin, client user, platform admin.
-- [ ] Role switcher in top bar (same person as candidate + employer)
+- [x] Role switcher in top bar — account menu is role-aware (CRM for staff, portal for candidates) and staff get a "Candidate portal (preview)" switch. Works live (no DB).
 - [ ] Two-sided home: "Find a job" / "Hire talent" / "I'm an agency"
 - [~] Public, Google-indexable job search (no login to browse)
 

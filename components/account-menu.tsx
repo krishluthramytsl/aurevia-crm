@@ -55,6 +55,7 @@ export function AccountMenu({
             <span>{isStaff ? "Staff" : "Candidate"}</span>
           </div>
           <Link role="menuitem" href={dash}>{isStaff ? "Open CRM" : "My portal"}</Link>
+          {isStaff && <Link role="menuitem" href="/portal">Candidate portal (preview)</Link>}
           <Link role="menuitem" href={profileHref}>My profile</Link>
           <form action={signOut}>
             <button type="submit" role="menuitem" className="account-signout">Sign out</button>
