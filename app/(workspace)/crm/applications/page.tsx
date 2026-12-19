@@ -2,7 +2,9 @@ import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { ApplicationReview } from "./review";
-import { stages } from "./stages";
+import { stages as reviewStages } from "./stages";
+
+const stages = [...reviewStages, "Withdrawn"];
 
 export default async function Applications({searchParams}:{searchParams:Promise<Record<string,string>>}) {
   const {db} = await requireRole(["admin","super_admin"]);

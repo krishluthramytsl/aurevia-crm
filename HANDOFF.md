@@ -55,3 +55,9 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - User confirmed GitHub master reached bacca5a. This batch follows that push.
 - Added /crm/applications to the sidebar and workspace titles. Staff can search by applicant, filter status, page through 20 results at a time, open job orders and send updates without leaving the filtered queue. Reused the same review form and stage definitions in crm/jobs/[id] and crm/applications. Updated jobs/actions.ts to refresh both views and preserve inbox filters.
 - No new SQL. Requires the latest local migration 012. TypeScript passed. scripts/check-recruitment.mjs passed for 16 workspace routes. Browser and SQL execution remain pending. Test that moving a Received application to Reviewing removes it from the Received filter, notifies only the applicant and rejects a stale second review.
+
+## Candidate withdrawal
+
+- Added local migration 013, candidate confirmation in portal/applications and read-only withdrawn cards in the shared CRM review component. Recruiters can filter withdrawn applications. The trigger also blocks staff RPC changes after withdrawal. Added inbox and candidate indexes.
+- Product assumption: withdrawal is final for the same job order. The existing application primary key prevents reapplication. Declined applications cannot be withdrawn.
+- TypeScript and static checks passed (16 routes, 11 migrations, 19 RLS declarations, 24 RPC references). No remote writes. Test migration 013 locally after 012. Check wrong-user denial, stale revision conflicts, repeated withdrawal, staff changes after withdrawal and the inbox filter.

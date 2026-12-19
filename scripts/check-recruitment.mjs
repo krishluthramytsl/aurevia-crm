@@ -9,8 +9,8 @@ const routes = [
 ];
 const sidebar = read("components/workspace-sidebar.tsx");
 const chrome = read("components/crm/workspace-chrome.tsx");
-const migrations = readdirSync("supabase/migrations").filter(name => /^20261219(000[3-9]|001[0-2])_/.test(name)).sort();
-assert.equal(migrations.length, 10);
+const migrations = readdirSync("supabase/migrations").filter(name => /^20261219(000[3-9]|001[0-3])_/.test(name)).sort();
+assert.equal(migrations.length, 11);
 const sql = migrations.map(name => read("supabase/migrations/"+name)).join("\n").toLowerCase();
 const tables = [...sql.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map(m => m[1]);
 assert.equal(tables.length, 19);
