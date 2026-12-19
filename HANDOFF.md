@@ -136,3 +136,12 @@ Session tally so far: checklist 11 built, ~53 partial, ~59 unstarted. Migrations
 - Offer metrics — /crm/offer-metrics (acceptance rate, response time). Read-only, no migration.
 
 Migrations now run through 202612190025 (local/unapplied). All slices tsc --noEmit clean. IMPORTANT for whoever resumes: every feature this session is CODE-COMPLETE ONLY — no SQL applied to the live DB, no browser/SQL test. To make them work live: apply 003-025 to Supabase in order on a disposable/local DB first, then the real one, and smoke-test each route with role accounts. Read-only analytics pages (client-insights, trends, support-metrics, offer-metrics, portal/activity) query already-applied base tables and should work live as-is.
+
+### Overnight batch 4 (Claude, Opus 4.8)
+
+- Role switcher (#1 FULLY done) — account menu role-aware + staff "Candidate portal (preview)". No migration, works live.
+- Referral metrics + leaderboard — /crm/referral-metrics (reads referrals; local table).
+- Help centre — public /help + /help/[slug], staff /crm/help authoring. migration 202612190026_help.sql.
+- Interview scorecards — hidden staff scorecards at /crm/scorecards. migration 202612190027_scorecards.sql.
+
+Migrations now run through 202612190027 (local/unapplied). 20 slices this session, all tsc clean, committed locally, NOT pushed (origin still e028df7). Checklist ~12 built / ~56 partial / ~55 unstarted.
