@@ -61,6 +61,17 @@ export async function updateLead(form: FormData) {
   revalidatePath("/crm/leads");
 }
 
+export async function convertLead(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.safeParse(form.get("id"));
+  if (!id.success) redirect("/crm/leads?status=error");
+  const { error } = await db.rpc("convert_lead", { p_lead_id: id.data });
+  if (error) redirect("/crm/leads?status=error");
+  revalidatePath("/crm/leads");
+  revalidatePath("/crm/clients");
+  redirect("/crm/clients?status=converted");
+}
+
 export async function enrollLead(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);
   const id = idSchema.safeParse(form.get("id"));

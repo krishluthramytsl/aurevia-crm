@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { CreateLeadModal } from "@/components/crm/create-lead-modal";
 import { tally } from "../shared";
-import { claimLead, enrollLead, updateLead } from "./actions";
+import { claimLead, convertLead, enrollLead, updateLead } from "./actions";
 
 const STATUSES = ["new", "contacted", "qualified", "closed"] as const;
 const PAGE = 20;
@@ -132,13 +133,14 @@ export default async function Leads({
                       <select name="status" defaultValue={row.status} aria-label="Status">
                         {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
-                      <Button type="submit">Save</Button>
-                      {row.status === "qualified" && <Button formAction={enrollLead}>Enroll</Button>}
+                      <SubmitButton pendingLabel="Saving…">Save</SubmitButton>
+                      {row.status === "qualified" && <SubmitButton formAction={enrollLead} pendingLabel="…">Enroll</SubmitButton>}
+                      <SubmitButton formAction={convertLead} className="ghost" pendingLabel="…">To client</SubmitButton>
                     </form>
                   ) : (
                     <form action={claimLead}>
                       <input type="hidden" name="id" value={row.id} />
-                      <Button type="submit">Assign to me</Button>
+                      <SubmitButton pendingLabel="…">Assign to me</SubmitButton>
                     </form>
                   )}
                 </td>

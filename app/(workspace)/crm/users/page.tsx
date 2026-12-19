@@ -1,5 +1,6 @@
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
+import { InviteStaff } from "./invite-staff";
 import { setRole, setActive } from "./actions";
 
 type Row = {
@@ -31,6 +32,8 @@ export default async function UsersPage({
       <p>Manage staff and candidate accounts. Roles and access are enforced in the database (RLS).</p>
       {status === "saved" && <div className="notice ok" role="status">Account updated.</div>}
       {status === "error" && <div className="notice err" role="alert">The change was rejected. A rule may prevent it (e.g. the last super admin, or your own account).</div>}
+
+      <InviteStaff />
 
       <div className="panel scroll">
         <table>

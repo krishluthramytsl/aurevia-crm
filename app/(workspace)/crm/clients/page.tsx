@@ -69,6 +69,7 @@ export default async function Clients({
       </div>
 
       {query.status === "client-created" && <div className="notice ok" role="status">Client added.</div>}
+      {query.status === "converted" && <div className="notice ok" role="status">Lead converted to a client.</div>}
       {query.status === "client-error" && <div className="notice err" role="alert">Could not add the client. Check the fields and try again.</div>}
       {query.status === "error" && <div className="notice err" role="alert">The change was rejected. Refresh and try again.</div>}
 

@@ -30,6 +30,7 @@ export default async function Signup({
             : "Set up your candidate portal — track your services and next steps."}
         </p>
         {status === "taken" && <div className="notice err" role="alert">That email is already registered. <Link href="/login">Sign in</Link> instead.</div>}
+        {status === "ratelimit" && <div className="notice err" role="alert">Too many sign-up attempts right now. Please try again in a few minutes.</div>}
         {status === "error" && <div className="notice err" role="alert">Please check your details and try again.</div>}
         <form className="form" action={signUp} style={{ marginTop: "1rem" }}>
           {picked && <input type="hidden" name="service" value={picked.slug} />}
