@@ -49,6 +49,26 @@ export async function enrollInService(form: FormData) {
   redirect("/portal?status=enrolled");
 }
 
+const offerSchema = z.object({
+  id: z.string().uuid(),
+  decision: z.enum(["accepted", "declined"]),
+  reason: z.string().trim().max(1000).optional(),
+});
+
+export async function respondToOffer(form: FormData) {
+  const { db } = await requireRole(["user"]);
+  const input = offerSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/portal/offers?status=error");
+  const { error } = await db.rpc("respond_offer", {
+    p_id: input.data.id,
+    p_decision: input.data.decision,
+    p_reason: input.data.reason ?? "",
+  });
+  if (error) redirect("/portal/offers?status=error");
+  revalidatePath("/portal/offers");
+  redirect(`/portal/offers?status=${input.data.decision}`);
+}
+
 export async function raiseConcern(form: FormData) {
   const { db, profile } = await requireRole(["user"]);
   const input = concernSchema.safeParse(Object.fromEntries(form));
