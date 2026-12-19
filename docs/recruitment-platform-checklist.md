@@ -85,7 +85,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Connections (request/accept/block, PYMK, follow)
 - [ ] Feed (posts, reactions, comments, reposts, ranking, moderation)
 - [ ] Company pages (employees, updates, analytics)
-- [ ] Referrals (per-job bonus, referral link, tag, payout trigger, referrer dashboard)
+- [~] Referrals — candidate refers a friend at `/portal/refer` (+ own tracking), staff outcome queue `/crm/referrals` with reward note (migration 202612190020_referrals.sql, local). Missing: referral links, per-job bonus, automated payout trigger
 - [ ] Reviews & salaries (anonymous verified reviews, salary aggregates ≥5, company response, removal flow)
 - [ ] Groups & events (industry/location groups, webinars, virtual career events)
 
