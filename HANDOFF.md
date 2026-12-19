@@ -103,3 +103,17 @@ Overnight plan (autonomous loop, per user request to build nonstop until morning
 - SKIP items that require external accounts/keys this environment lacks: WhatsApp Business API, Razorpay/Cashfree payments, CV/resume parser, DigiLocker/Aadhaar, MCA/GST lookup, video interview SDK, SMS DLT sender, calendar OAuth, outbound SMTP email. These cannot be completed without the user provisioning credentials; list each as blocked rather than faking it.
 
 Outstanding user decisions/blockers: (a) apply migrations 003-018 (and later) to the live Supabase, or keep the project local-only; (b) provision the external integration accounts above; (c) add SUPABASE_SECRET_KEY to Vercel Production (signup/invite/contact-form fail live without it); (d) turn OFF "Confirm email" in Supabase Auth.
+
+### Overnight batch 1 (Claude, Opus 4.8) — 8 slices, all local, tsc clean each
+
+Pushed to origin/master through e028df7 (Codex batches + handoff). The slices below are committed LOCALLY only (not pushed, to avoid deploying unapplied migrations):
+- Cookie/PECR consent banner — components/cookie-consent.tsx in public layout; non-essential default off. No migration.
+- Password strength policy — lib/password.ts enforced in signup + reset. No migration.
+- Signup consent + marketing/discoverable opt-ins (user_metadata, no new live table) + /privacy notice page. No migration.
+- Accessibility — skip-link, focus-visible outline, prefers-reduced-motion (public). No migration.
+- Support ticketing — /portal/support + /crm/support, internal notes, statuses. migration 202612190019_support.sql.
+- Referrals — /portal/refer + /crm/referrals. migration 202612190020_referrals.sql.
+- Taxonomy — /crm/taxonomy (role_family/skill/city/industry). migration 202612190021_taxonomy.sql.
+- Offer-to-join tracking — /crm/joining from accepted offers. migration 202612190022_joining.sql.
+
+Nav + titles wired in components/workspace-sidebar.tsx and components/crm/workspace-chrome.tsx. scripts/check-recruitment.mjs route/migration counts are a static heuristic and did not pick up the new migrations; tsc --noEmit is the gate and passed after every slice. Next buildable (no external account): two-sided home, client portal, agency analytics, fraud/abuse controls, match score, recommendations, nightly summary/trends, demo seed simulator.
