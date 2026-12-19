@@ -65,7 +65,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, rediscovery, outreach sequences
 - [~] Application review — basic lists; missing side-by-side parsed CV, keyboard shortcuts, bulk actions, reject templates (delayed send), fraud signals, blind-review toggle
 - [~] Pipeline kanban — `submissions`/`stages` schema partial; drag-drop board, SLA colours, collaboration (@mentions, scorecards) [ ]
-- [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`. Missing: interviewer calendars/slots, interview kit, hidden scorecards, debrief, no-show auto-reschedule
+- [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`; hidden staff scorecards (rating + recommendation + strengths/concerns) at `/crm/scorecards` (migration 202612190027_scorecards.sql, local). Missing: interviewer calendars/slots, interview kit, debrief, no-show auto-reschedule
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
 - [~] Offer & onboarding (offer builder, approval chain, e-sign, references automation, RTW/DBS, payroll handoff, auto-close job)
 - [~] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
