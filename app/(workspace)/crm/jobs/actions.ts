@@ -2,6 +2,7 @@
 import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { stages } from "../applications/stages";
 import { z } from "zod";
 
 const idSchema = z.string().uuid();
@@ -67,7 +68,7 @@ export async function reviewApplication(form: FormData) {
   const { db } = await requireRole(["admin","super_admin"]);
   const d = z.object({
     job:idSchema, applicant:idSchema, revision:z.coerce.number().int().nonnegative(),
-    status:z.enum(["Received","Reviewing","Shortlisted","Declined"]),
+    status:z.enum(stages),
     feedback:z.string().trim().max(1000)
   }).parse(Object.fromEntries(form));
   const { error } = await db.rpc("review_application", {
@@ -75,5 +76,15 @@ export async function reviewApplication(form: FormData) {
   });
   revalidatePath("/portal/applications");
   revalidatePath("/crm/jobs/"+d.job);
-  redirect("/crm/jobs/"+d.job+"?status="+(error?"review-error":"reviewed"));
+  revalidatePath("/crm/applications");
+  const status = error ? "review-error" : "reviewed";
+  if (form.get("inbox")==="1") {
+    const params = new URLSearchParams({status});
+    for (const key of ["stage","q","page"]) {
+      const value = form.get(key);
+      if (typeof value==="string" && value) params.set(key,value.slice(0,100));
+    }
+    redirect("/crm/applications?"+params);
+  }
+  redirect("/crm/jobs/"+d.job+"?status="+status);
 }

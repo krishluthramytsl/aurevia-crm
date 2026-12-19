@@ -49,3 +49,9 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - Updated the still-unapplied migration 012 in place. Use its latest version for fresh local setup. Job titles are captured on application. Staff review from crm/jobs/[id] via jobs/actions.ts. Revision checks reject stale saves. Each review writes a notification and audit entry. The latest message and status appear in portal/applications, accessible from the job board and portal navigation. No email is sent.
 - TypeScript and scripts/check-recruitment.mjs passed (15 workspace routes). SQL and browser testing remain pending. Test two concurrent reviews, private feedback visibility, notifications and tracking after unpublishing.
 - Local base commit e93e54e covers the previous batches. GitHub origin is krishluthramytsl/aurevia-crm, branch master. Initial push blocked by proxy. Check git status -sb and retry git push origin master when connected. Keep migrations unapplied.
+
+## Recruiter inbox
+
+- User confirmed GitHub master reached bacca5a. This batch follows that push.
+- Added /crm/applications to the sidebar and workspace titles. Staff can search by applicant, filter status, page through 20 results at a time, open job orders and send updates without leaving the filtered queue. Reused the same review form and stage definitions in crm/jobs/[id] and crm/applications. Updated jobs/actions.ts to refresh both views and preserve inbox filters.
+- No new SQL. Requires the latest local migration 012. TypeScript passed. scripts/check-recruitment.mjs passed for 16 workspace routes. Browser and SQL execution remain pending. Test that moving a Received application to Reviewing removes it from the Received filter, notifies only the applicant and rejects a stale second review.

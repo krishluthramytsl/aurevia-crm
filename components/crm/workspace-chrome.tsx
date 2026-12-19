@@ -25,6 +25,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/portal/profile", title: "My Profile" },
   { prefix: "/crm/interviews", title: "Interviews" },
   { prefix: "/crm/sourcing", title: "Smart Sourcing" },
+  { prefix: "/crm/applications", title: "Applications" },
   { prefix: "/crm/find-candidates", title: "Find Candidates" },
   { prefix: "/crm/talent-pool", title: "Talent Pool" },
   { prefix: "/crm/projects", title: "Projects" },

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { money } from "../../shared";
-import { reviewApplication, publishJob, updateJobStatus } from "../actions";
+import { ApplicationReview } from "../../applications/review";
+import { publishJob, updateJobStatus } from "../actions";
 
 const STATUS_PILL: Record<string, string> = {
   open: "qualified",
@@ -140,19 +141,7 @@ export default async function JobDetail({
         {query.status==="reviewed" && <p role="status">Update sent to the candidate.</p>}
         {query.status==="review-error" && <p role="alert">Update failed. Refresh and check the latest review.</p>}
         {applications.error ? <p>Applications unavailable.</p> : !applications.data?.length ? <p>No applications yet.</p> :
-          applications.data.map(a=><article key={a.applicant}>
-            <strong>{a.applicant_name}</strong> &middot; {new Date(a.created_at).toLocaleDateString("en-IN")}
-            <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{a.note}</p>
-            <form action={reviewApplication} className="sourcing">
-              <input type="hidden" name="job" value={id}/>
-              <input type="hidden" name="revision" value={a.revision}/>
-              <label>Status<select name="status" defaultValue={a.status}>
-                {["Received","Reviewing","Shortlisted","Declined"].map(s=><option key={s}>{s}</option>)}
-              </select></label>
-              <label>Message to candidate<textarea name="feedback" maxLength={1000} defaultValue={a.feedback??""}/></label>
-              <Button name="applicant" value={a.applicant}>Send update</Button>
-            </form>
-          </article>)}
+          applications.data.map(a=><ApplicationReview key={a.applicant} application={{...a,job_id:id}}/>)}
       </section>
 
       {job.description && (
