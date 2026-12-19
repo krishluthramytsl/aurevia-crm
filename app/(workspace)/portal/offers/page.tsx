@@ -25,16 +25,22 @@ export default async function MyOffers({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  const [{ db }, { status }] = await Promise.all([
+  const [{ db, profile }, { status }] = await Promise.all([
     requireRole(["user"]),
     searchParams,
   ]);
-  const { data } = await db
+  const { data, error } = await db
     .from("offers")
     .select("id,title,compensation,location,start_date,details,status,expires_at")
+    .eq("candidate_id",profile.id)
     .order("created_at", { ascending: false })
     .limit(100);
-  const offers = (data as Offer[]) ?? [];
+  if (error) return <p role="alert">Offers unavailable. Please retry.</p>;
+  const today = new Date().toISOString().slice(0,10);
+  const offers = ((data as Offer[]) ?? []).map(o =>
+    o.status==="sent" && o.expires_at && o.expires_at<today ? {...o,status:"expired"} : o);
+  const current = offers.filter(o=>o.status==="sent" || o.status==="accepted");
+  const fields = {compensation:"Compensation",location:"Location",start_date:"Start date",expires_at:"Respond by"} as const;
 
   return (
     <>
@@ -44,6 +50,16 @@ export default async function MyOffers({
       {status === "declined" && <div className="notice" role="status">Offer declined.</div>}
       {status === "error" && <div className="notice err" role="alert">Could not record your response. Try again.</div>}
 
+      {current.length>1 && <section className="panel scroll">
+        <h2>Compare current offers</h2>
+        <table>
+          <thead><tr><th scope="col">Terms</th>{current.map(o=>
+            <th scope="col" key={o.id}>{o.title}<br/>{STATUS_LABEL[o.status]}</th>)}</tr></thead>
+          <tbody>{(Object.keys(fields) as (keyof typeof fields)[]).map(key=>
+            <tr key={key}><th scope="row">{fields[key]}</th>
+              {current.map(o=><td key={o.id}>{o[key] || "Not specified"}</td>)}</tr>)}</tbody>
+        </table>
+      </section>}
       {offers.length ? (
         offers.map((o) => (
           <section className="panel" key={o.id}>

@@ -17,10 +17,11 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function MyInterviews() {
-  const { db } = await requireRole(["user"]);
+  const { db, profile } = await requireRole(["user"]);
   const { data } = await db
     .from("interviews")
     .select("id,title,mode,scheduled_at,location,status")
+    .eq("candidate_id",profile.id)
     .order("scheduled_at", { ascending: false })
     .limit(100);
   const rows = (data as Interview[]) ?? [];
@@ -38,6 +39,8 @@ export default async function MyInterviews() {
         <strong>{new Date(i.scheduled_at).toLocaleString()}</strong> · {i.mode}
       </p>
       {i.location && <p style={{ margin: "0.3rem 0 0" }}>{/^https?:\/\//.test(i.location) ? <a href={i.location} target="_blank" rel="noreferrer">Join / details</a> : i.location}</p>}
+      {i.status==="scheduled" && Date.parse(i.scheduled_at)>=now &&
+        <a className="text-link" href={"/portal/interviews/calendar?id="+i.id} download>Download calendar event (.ics)</a>}
     </section>
   );
 

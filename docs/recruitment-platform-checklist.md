@@ -42,7 +42,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Bot defence: rate limits, invisible CAPTCHA, disposable-email block
 - [ ] DPDP/GDPR consent screen, separate marketing + "let employers find me" opt-ins
 - [ ] Suspicious-login alert + "this wasn't me" lockdown; session list + remote logout
-- [~] Candidate onboarding: name/profile basics exist. Missing: CV upload+parser prefill, job preferences (CTC, contract type, work mode, notice, relocate), work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter
+- [~] Candidate onboarding: profile basics and private job preferences exist. Missing: CV upload+parser prefill, work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter
 - [ ] Employer onboarding (company details, GSTIN/CIN/PAN, verification, team invite, plan+pay, guided first job)
 - [ ] Agency onboarding (agency reg, consultants/teams/desks, first client, CSV/ATS import wizard)
 - [ ] Edge cases: dual candidate+employer email, agency-invited candidate claims record, 30-day delete grace
@@ -50,30 +50,30 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 4. Candidate flows
 - [~] Profile (LinkedIn side): basic profile + document vault exist. Missing: experience/education/skills(taxonomy)/certs/languages/projects/portfolio, 5 CV versions, video intro, private salary/notice, strength score, open-to-work modes, LinkedIn/Indeed import
 - [~] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
-- [ ] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
+- [~] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
 - [~] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
-- [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link) done at `/portal/interviews`. Missing: self-schedule/slots, ICS, reminders, prep kit, in-platform/one-way video, rate experience
+- [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link, ICS) done at `/portal/interviews`. Missing: self-schedule/slots, reminders, prep kit, in-platform/one-way video, rate experience
 - [~] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
 - [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, right-to-work
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
-- [ ] Candidate tools: CV builder, CV score vs job, salary checker, AI mock interview, offer comparison, document vault share links, privacy centre
+- [~] Candidate tools: CV builder, CV score vs job, salary checker, AI mock interview, offer comparison, document vault share links, privacy centre
 
 ## 5. Employer & recruiter flows
 - [~] Hiring need → job request (approval routing) — `job_requests` not present; build
 - [~] Job creation wizard — `job_orders` table + create modal exist; full wizard (pay warnings, AI draft, bias checker, screening questions, pipeline template, promotion, compliance check) [ ]
 - [x] Lead queue: claim, status, enroll, convert-to-client → `/crm/leads`
-- [ ] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, rediscovery, outreach sequences
+- [~] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, rediscovery, outreach sequences
 - [~] Application review — basic lists; missing side-by-side parsed CV, keyboard shortcuts, bulk actions, reject templates (delayed send), fraud signals, blind-review toggle
 - [~] Pipeline kanban — `submissions`/`stages` schema partial; drag-drop board, SLA colours, collaboration (@mentions, scorecards) [ ]
 - [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`. Missing: interviewer calendars/slots, interview kit, hidden scorecards, debrief, no-show auto-reschedule
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
-- [ ] Offer & onboarding (offer builder, approval chain, e-sign, references automation, RTW/DBS, payroll handoff, auto-close job)
-- [ ] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
+- [~] Offer & onboarding (offer builder, approval chain, e-sign, references automation, RTW/DBS, payroll handoff, auto-close job)
+- [~] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
 - [~] Team/billing/settings — users & roles + audit exist; SSO, billing, integrations [ ]
 
 ## 6. Agency flows (CRM + client portal)
 - [x] Client management base — `clients` + `client_contacts` tables + create modal
-- [ ] Terms of business, fee structure, rebate scale, payment terms, preferred-supplier, BD pipeline, client health score
+- [~] Terms of business, fee structure, rebate scale, payment terms, preferred-supplier, BD pipeline, client health score
 - [~] Job order flow — `job_orders` exist; brief intake, fee estimate, split partners, confidential posting, auto-longlist [ ]
 - [~] Candidate submission flow — `submissions` table exists; right-to-represent, dup-submission block, branded CV, client-portal reply, auto-chase [ ]
 - [ ] Client portal (dashboard, shortlist w/ ratings, one-click interview request, feedback history, docs, magic-link login)

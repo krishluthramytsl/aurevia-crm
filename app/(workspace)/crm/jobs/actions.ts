@@ -80,7 +80,7 @@ export async function reviewApplication(form: FormData) {
   const status = error ? "review-error" : "reviewed";
   if (form.get("inbox")==="1") {
     const params = new URLSearchParams({status});
-    for (const key of ["stage","q","page"]) {
+    for (const key of ["stage","q","days","page"]) {
       const value = form.get(key);
       if (typeof value==="string" && value) params.set(key,value.slice(0,100));
     }

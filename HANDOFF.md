@@ -80,3 +80,10 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - Local tracking now confirms origin/master at 8764b0a. Added up to three title-based alternatives after declines in portal/applications. Uses the first 200 open jobs, excludes previous applications and avoids seniority-only matches. No migration. Added tests in crm/sourcing/match.test.mjs.
 - Five scoring tests, static recruitment checks and TypeScript passed. Browser and database checks remain pending.
 - In progress: candidate preferences (016), job reports (017), interview calendar downloads. Keep migrations local.
+
+## Latest batch completed locally
+
+- Candidate preferences (016), job reports (017) and interview calendar downloads completed in code. See docs/log-preferences.md, docs/log-reports.md and docs/log-calendar.md. Staff navigation now includes /crm/job-reports.
+- Added side-by-side comparison for active and accepted offers in portal/offers. Expiry dates are inclusive UTC. Migration 018 rejects late decisions. CRM application inbox filters age by 1, 3, 7 or 14 days, oldest first. The 3-day shortcut is a filter, not a contractual SLA.
+- Reconciled six previously unmarked partial flows. 123 total, 10 built, 41 partial, 72 unstarted. See docs/recruitment-platform-checklist.md.
+- Passed project TypeScript, 7 tests using node --test --test-isolation=none and static checks for 18 workspace routes, 16 migrations, 23 RLS declarations and 28 RPC references. SQL and authenticated browser tests still pending. Keep all migrations local. Next address candidate screening and application drafts.

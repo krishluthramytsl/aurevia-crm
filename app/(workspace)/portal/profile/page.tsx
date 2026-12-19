@@ -1,6 +1,23 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { setMyName } from "../actions";
+
+async function savePreferences(form: FormData) {
+  "use server";
+  const {db,profile}=await requireRole(["user"]);
+  const field=(key:string)=>String(form.get(key)??"").trim();
+  const {error}=await db.from("job_preferences").upsert({
+    candidate:profile.id, title:field("title"), location:field("location"),
+    employment_type:field("employment_type"), work_mode:field("work_mode"),
+    annual_ctc:field("annual_ctc")||null, notice_days:field("notice_days")||null,
+    relocate:form.has("relocate")
+  });
+  revalidatePath("/portal/profile");
+  redirect("/portal/profile?status="+(error?"preferences-error":"preferences")+"#preferences");
+}
 
 export default async function PortalProfile({
   searchParams,
@@ -11,7 +28,10 @@ export default async function PortalProfile({
     requireRole(["user"]),
     searchParams,
   ]);
-  const { data: claims } = await db.auth.getClaims();
+  const [{data:claims},{data:p,error}] = await Promise.all([
+    db.auth.getClaims(),
+    db.from("job_preferences").select("*").eq("candidate",profile.id).maybeSingle()
+  ]);
   const email = ((claims?.claims as Record<string, unknown> | undefined)?.email as string | undefined) ?? "—";
   const empId = `EMP-${profile.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
   const initials = (profile.full_name || "You").trim().slice(0, 1).toUpperCase();
@@ -58,6 +78,28 @@ export default async function PortalProfile({
           <div><Button type="submit">Save</Button></div>
         </form>
       </div>
+      <section id="preferences" className="panel">
+        <h2>Job preferences</h2>
+        <p>Only you can see these details. Job searches use title, location and employment type.</p>
+        {status==="preferences" && <p role="status">Preferences saved.</p>}
+        {status==="preferences-error" && <p role="alert">Could not save preferences. Check the values and retry.</p>}
+        {error ? <p role="alert">Preferences are unavailable.</p> : <form className="form" action={savePreferences}>
+          <label>Job title<input name="title" maxLength={100} defaultValue={p?.title}/></label>
+          <label>Preferred location<input name="location" maxLength={100} defaultValue={p?.location}/></label>
+          <label>Employment type<select name="employment_type" defaultValue={p?.employment_type}>
+            <option value="">Any</option><option value="fulltime">Full-time</option>
+            <option value="contract">Contract</option><option value="contract_to_hire">Contract to hire</option>
+          </select></label>
+          <label>Work mode<select name="work_mode" defaultValue={p?.work_mode}>
+            <option value="">Any</option><option>Remote</option><option>Hybrid</option><option>On-site</option>
+          </select></label>
+          <label>Expected annual CTC (INR)<input type="number" min={0} max={9999999999} name="annual_ctc" defaultValue={p?.annual_ctc??""}/></label>
+          <label>Notice period in days<input type="number" min={0} max={365} name="notice_days" defaultValue={p?.notice_days??""}/></label>
+          <label><input type="checkbox" name="relocate" defaultChecked={p?.relocate}/> Open to relocation</label>
+          <div><Button>Save preferences</Button></div>
+          {p && <Link className="text-link" href={"/jobs?"+new URLSearchParams({q:p.title,location:p.location,type:p.employment_type})}>Search jobs with saved preferences</Link>}
+        </form>}
+      </section>
     </>
   );
 }

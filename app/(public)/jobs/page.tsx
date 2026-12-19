@@ -1,3 +1,4 @@
+import { ReportJob } from "./report";
 import { changeAlert } from "@/app/(workspace)/portal/saved-jobs/actions";
 import { Bookmark } from "@/app/(workspace)/portal/saved-jobs/bookmark";
 import Link from "next/link";
@@ -71,6 +72,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
             <label>Tell us about your experience<textarea name="note" required maxLength={1500} rows={4}/></label>
             <Button name="job" value={job.id}>Submit application</Button>
           </form></details>}
+        {candidate && <ReportJob job={job.id}/>}
       </article>)}
     <nav className="sourcing" aria-label="Job pages">
       {page>1 && <Link href={href(page-1)}>Previous</Link>}
