@@ -117,3 +117,12 @@ Pushed to origin/master through e028df7 (Codex batches + handoff). The slices be
 - Offer-to-join tracking — /crm/joining from accepted offers. migration 202612190022_joining.sql.
 
 Nav + titles wired in components/workspace-sidebar.tsx and components/crm/workspace-chrome.tsx. scripts/check-recruitment.mjs route/migration counts are a static heuristic and did not pick up the new migrations; tsc --noEmit is the gate and passed after every slice. Next buildable (no external account): two-sided home, client portal, agency analytics, fraud/abuse controls, match score, recommendations, nightly summary/trends, demo seed simulator.
+
+### Overnight batch 2 (Claude, Opus 4.8) — 4 more slices, local, tsc clean each
+
+- Blocklist — /crm/blocklist (super-admin) email/phone/domain/ip + is_blocked helper. migration 202612190023_blocklist.sql. NOT wired into signup/apply yet (those hit the live DB; migration is local).
+- Salary insights — /portal/salaries submit + published median/range aggregates; /crm/salaries moderation. migration 202612190024_salary.sql.
+- Client insights — /crm/client-insights: open roles + placements per client. Read-only, no migration.
+- Activity trends — /crm/trends: 30-day audit-log activity by type + daily volume. Read-only, no migration.
+
+Session tally so far: checklist 11 built, ~53 partial, ~59 unstarted. Migrations now run through 202612190024, all local/unapplied. origin/master still at e028df7 (nothing pushed since; local commits only).
