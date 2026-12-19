@@ -25,7 +25,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Campus / bulk fresher hiring module
 - [ ] Multi-language UI (English, Hindi, regional), job-post translation, voice input
 - [ ] City tiers, relocation, WFH/hybrid filters
-- [ ] Offer-to-join tracking + joining reminders + backup pipeline
+- [~] Offer-to-join tracking — `/crm/joining` turns accepted offers into tracked joinings (pending→confirmed→joined/no_show/backed_out) with join date + candidate notification (migration 202612190022_joining.sql, local). Missing: automated joining reminders, backup-pipeline suggestions
 - [ ] Employer verification (GSTIN, MCA), no-fee-from-candidates, scam detector, verified badge
 - [ ] Third-party payroll module (EPF, ESI, TDS, GST)
 - [ ] BGV integration (identity, education, employment, address, police)

@@ -101,6 +101,7 @@ const groups: Group[] = [
       { href: "/crm/credits", label: "Credits", icon: "Award" },
       { href: "/crm/analytics", label: "Analytics", icon: "PieChart" },
       { href: "/crm/offers", label: "Offers", icon: "Send" },
+      { href: "/crm/joining", label: "Joining", icon: "IdCard" },
       { href: "/crm/placements", label: "Placements", icon: "Award" },
     ],
   },
