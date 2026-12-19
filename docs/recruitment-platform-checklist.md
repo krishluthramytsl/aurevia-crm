@@ -78,7 +78,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Candidate submission flow — `submissions` table exists; right-to-represent, dup-submission block, branded CV, client-portal reply, auto-chase [ ]
 - [ ] Client portal (dashboard, shortlist w/ ratings, one-click interview request, feedback history, docs, magic-link login)
 - [~] Placement & fee flow — `placements` table exists; fee/VAT/commission split, invoice+chase, guarantee-period rebate, temp timesheets/margin/IR35 [ ]
-- [ ] Agency analytics (per consultant/client, forecast, league table)
+- [~] Agency analytics — `/crm/client-insights`: open/total roles and active/total placements per client (read-only over existing tables, no migration). Missing: per-consultant league table, forecast
 - [ ] White-label job board on agency domain
 
 ## 7. Network / social layer (LinkedIn side) — build after core loop
