@@ -2435,3 +2435,17 @@ option {
 .sourcing label {display:grid;gap:.35rem;flex:1 1 11rem;min-width:0;font-weight:500}
 .sourcing :is(input,select,textarea) {min-width:0;width:100%;border:1px solid #ccd5e0;padding:.65rem;border-radius:.55rem;background:white;color:#18263a}
 .sourcing span {overflow-wrap:anywhere;flex:1}
+
+/* Cookie / PECR consent banner */
+.cookie-banner{position:fixed;left:0;right:0;bottom:0;z-index:200;padding:1rem;display:flex;justify-content:center;pointer-events:none}
+.cookie-inner{pointer-events:auto;max-width:720px;width:100%;background:var(--surface,#fff);color:var(--text,#111);border:1px solid rgba(0,0,0,.12);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.cookie-copy strong{display:block;margin-bottom:.25rem}
+.cookie-copy p{margin:0;font-size:.86rem;line-height:1.45;opacity:.85}
+.cookie-options{display:flex;flex-direction:column;gap:.45rem;border-top:1px solid rgba(0,0,0,.08);padding-top:.75rem}
+.cookie-row{display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+.cookie-row em{opacity:.6;font-style:normal}
+.cookie-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.cookie-actions button{border-radius:9px;padding:.5rem .9rem;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid transparent}
+.cookie-actions .btn-primary{background:var(--accent,#2b59ff);color:#fff}
+.cookie-actions .btn-ghost{background:transparent;border-color:rgba(0,0,0,.18);color:inherit}
+@media (max-width:520px){.cookie-actions{justify-content:stretch}.cookie-actions button{flex:1}}

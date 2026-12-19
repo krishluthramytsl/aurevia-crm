@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SmoothScroll, ScrollProgress } from "@/components/motion";
 import { SiteHeader } from "@/components/site-header";
+import { CookieConsent } from "@/components/cookie-consent";
 import { optionalProfile } from "@/lib/access";
 import { site, nav } from "@/lib/site";
 import {
@@ -27,6 +28,7 @@ export default async function PublicLayout({
       <ScrollProgress />
       <SiteHeader account={account} />
       {children}
+      <CookieConsent />
       <footer className="site-footer">
         <div className="wrap">
           <div className="footer-top">

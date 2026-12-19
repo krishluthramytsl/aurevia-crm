@@ -132,7 +132,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 13. UK compliance (solicitor review before launch)
 - [ ] UK GDPR/DPA 2018 (lawful basis, consent screens, privacy centre download/delete, retention timers, DPAs)
 - [ ] Retention auto-delete / re-consent after 12 months inactivity
-- [ ] Cookies/PECR banner with granular choices + timestamped marketing opt-in
+- [x] Cookies/PECR banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
 - [ ] Automated-decision human review (match scores advise only; no auto-reject without human override)
 - [ ] Equality Act 2010 (blind-CV mode, wording scanner, no protected ranking inputs, bias audits)
 - [ ] Right-to-work (share-code / document verification, date-stamped)
