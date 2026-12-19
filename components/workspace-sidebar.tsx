@@ -173,6 +173,7 @@ export function WorkspaceSidebar({
               { href: "/portal", label: "My Services", icon: "IdCard" },
               { href: "/portal/activity", label: "Activity", icon: "TrendingUp" },
               { href: "/portal/profile-score", label: "Profile Strength", icon: "BarChart" },
+              { href: "/portal/privacy", label: "Privacy", icon: "Shield" },
               { href: "/portal/tasks", label: "My Tasks", icon: "Plus" },
               { href: "/portal/interviews", label: "My Interviews", icon: "Clock" },
               { href: "/portal/applications", label: "Applications", icon: "Briefcase" },
