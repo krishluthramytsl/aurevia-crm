@@ -58,6 +58,8 @@ export default async function PublicLayout({
                 <Link key={item.href} href={item.href}>{item.label}</Link>
               ))}
               <Link href="/companies">Companies</Link>
+              <Link href="/help">Help</Link>
+              <Link href="/privacy">Privacy</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/login">Sign in</Link>
             </div>

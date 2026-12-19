@@ -117,7 +117,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 11. Platform admin, trust & safety
 - [~] Admin console — `/crm/users` (directory + roles) + `/crm/audit` exist. Missing: impersonate(logged), verification queue, job moderation queue, report queue, content/taxonomy editor, billing console, feature flags/A-B, health
 - [~] Fraud & abuse controls — staff blocklist (email/phone/domain/ip) at `/crm/blocklist` + `is_blocked` helper (migration 202612190023_blocklist.sql, local; not yet wired into signup/apply because those run on the live DB and the migration is local). Missing: automated scam-job detection, bot/takeover signals, review moderation
-- [~] Support — ticketing: candidate raises at `/portal/support`, staff queue `/crm/support` with status/internal notes, threads + notifications (migration 202612190019_support.sql, local). Missing: chat widget, event linking, status page, SLA timers
+- [~] Support — ticketing: candidate raises at `/portal/support`, staff queue `/crm/support` with status/internal notes, threads + notifications (migration 202612190019_support.sql, local); SLA metrics `/crm/support-metrics`; public help centre `/help` + staff authoring `/crm/help` (migration 202612190026_help.sql). Missing: chat widget, event linking, status page, SLA timers
 
 ## 12. Monetisation
 - [ ] Job slots (pay-per-job / bundle, first job free)
