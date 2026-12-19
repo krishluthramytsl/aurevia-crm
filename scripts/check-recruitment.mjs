@@ -9,11 +9,11 @@ const routes = [
 ];
 const sidebar = read("components/workspace-sidebar.tsx");
 const chrome = read("components/crm/workspace-chrome.tsx");
-const migrations = readdirSync("supabase/migrations").filter(name => /^20261219(000[3-9]|001[0-4])_/.test(name)).sort();
-assert.equal(migrations.length, 12);
+const migrations = readdirSync("supabase/migrations").filter(name => /^20261219(000[3-9]|001[0-5])_/.test(name)).sort();
+assert.equal(migrations.length, 13);
 const sql = migrations.map(name => read("supabase/migrations/"+name)).join("\n").toLowerCase();
 const tables = [...sql.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map(m => m[1]);
-assert.equal(tables.length, 20);
+assert.equal(tables.length, 21);
 for (const table of tables) assert(sql.includes("alter table public."+table+" enable row level security"),table);
 let calls=0;
 for(const route of routes){

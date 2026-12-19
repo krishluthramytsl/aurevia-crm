@@ -67,3 +67,10 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - Local migration 014 adds private saved jobs and two candidate-only functions. The portal saved-jobs route keeps the original title and flags listings no longer available. Removing a bookmark also works after unpublishing. Hard deletion of a job cascades to its bookmarks.
 - Public jobs now supports title, location, employment type, direct job links and 12-item pages. Added candidate navigation, updated scripts/check-recruitment.mjs and reconciled seven partial roadmap entries. The checklist records 10 built, 35 partial and 78 unstarted, not a time estimate.
 - Combined TypeScript and static checks passed (17 workspace routes, 12 local migrations, 20 RLS declarations and 26 procedure references). No database changes applied. Test cross-user isolation, concurrent saves, unpublish and removal, 13-result pagination and filter persistence locally. Next candidate work includes alerts for saved searches and rejection reasons.
+
+## Job alerts and decline feedback
+
+- Local master matched origin/master through 5abac95 after the user pushed.
+- Added migration 015 and changed the public jobs page and portal/saved-jobs actions and page. Candidates can subscribe to filtered searches, reopen search results and remove alerts. Publishing or reopening a matching listing creates one in-app notification per active candidate even for overlapping filters. Previous applicants are excluded. No email delivery or external scheduler.
+- Shared review form in crm/applications now keeps the decline reason separate from ordinary messages. Both inbox and job-detail views reset drafts on revision changes. The database constraint requires nonblank feedback on new declines and preserves old decisions.
+- TypeScript and scripts/check-recruitment.mjs passed (17 routes, 13 migrations, 21 RLS declarations, 26 RPC references). SQL and browser flows remain untested. Locally test overlapping filters, duplicate subscriptions, unpublished jobs, cross-user deletion denial and blank decline reasons. Benchmark synchronous notification fan-out before high-volume publication.

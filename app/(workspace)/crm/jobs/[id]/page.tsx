@@ -141,7 +141,7 @@ export default async function JobDetail({
         {query.status==="reviewed" && <p role="status">Update sent to the candidate.</p>}
         {query.status==="review-error" && <p role="alert">Update failed. Refresh and check the latest review.</p>}
         {applications.error ? <p>Applications unavailable.</p> : !applications.data?.length ? <p>No applications yet.</p> :
-          applications.data.map(a=><ApplicationReview key={a.applicant} application={{...a,job_id:id}}/>)}
+          applications.data.map(a=><ApplicationReview key={a.applicant+a.revision} application={{...a,job_id:id}}/>)}
       </section>
 
       {job.description && (

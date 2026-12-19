@@ -1,3 +1,4 @@
+import { changeAlert } from "@/app/(workspace)/portal/saved-jobs/actions";
 import { Bookmark } from "@/app/(workspace)/portal/saved-jobs/bookmark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -50,6 +51,12 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
       </select></label>
       {candidate && <Link href="/portal/saved-jobs">Saved jobs</Link>}
       <Button>Search</Button><Link href="/jobs">Clear</Link><Link href="/companies">Explore companies</Link></form>
+    {candidate && !jobId && (q || location || type) && <form action={changeAlert}>
+      <input type="hidden" name="title" value={q}/>
+      <input type="hidden" name="location" value={location}/>
+      <input type="hidden" name="employment_type" value={type}/>
+      <Button className="ghost">Notify me of new matches</Button>
+    </form>}
     {saved.error && <p role="alert">Bookmarks unavailable. You can still apply.</p>}
     {params.result && <p role="status" className="notice">{params.result==="sent"?"Application received.":params.result==="duplicate"?"You already applied.":"Could not apply. Check that the position is still open."}</p>}
     {jobs.error || own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :

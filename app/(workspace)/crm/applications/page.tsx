@@ -32,7 +32,7 @@ export default async function Applications({searchParams}:{searchParams:Promise<
     {error ? <p role="alert">Applications unavailable. Please retry.</p> : <>
       <p>{count} applications</p>
       {!data.length && <p>No applications on this page.</p>}
-      {data.map(a=><section className="panel" key={a.job_id+a.applicant}>
+      {data.map(a=><section className="panel" key={a.job_id+a.applicant+a.revision}>
         <h2><Link href={"/crm/jobs/"+a.job_id}>{a.job_title}</Link></h2>
         <ApplicationReview application={a} inbox={{stage,q,page:String(page)}}/>
       </section>)}
