@@ -5,15 +5,15 @@ process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const read = path => readFileSync(path, "utf8");
 const routes = [
   ...("applications sourcing projects events assessments verifications credits bd company-pages find-candidates talent-pool analytics".split(" ").map(slug => "/crm/"+slug)),
-  "/portal/applications", "/portal/events", "/portal/verify", "/portal/assessments"
+  "/portal/saved-jobs", "/portal/applications", "/portal/events", "/portal/verify", "/portal/assessments"
 ];
 const sidebar = read("components/workspace-sidebar.tsx");
 const chrome = read("components/crm/workspace-chrome.tsx");
-const migrations = readdirSync("supabase/migrations").filter(name => /^20261219(000[3-9]|001[0-3])_/.test(name)).sort();
-assert.equal(migrations.length, 11);
+const migrations = readdirSync("supabase/migrations").filter(name => /^20261219(000[3-9]|001[0-4])_/.test(name)).sort();
+assert.equal(migrations.length, 12);
 const sql = migrations.map(name => read("supabase/migrations/"+name)).join("\n").toLowerCase();
 const tables = [...sql.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map(m => m[1]);
-assert.equal(tables.length, 19);
+assert.equal(tables.length, 20);
 for (const table of tables) assert(sql.includes("alter table public."+table+" enable row level security"),table);
 let calls=0;
 for(const route of routes){

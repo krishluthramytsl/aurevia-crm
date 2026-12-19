@@ -1,3 +1,4 @@
+import { Bookmark } from "@/app/(workspace)/portal/saved-jobs/bookmark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -16,31 +17,57 @@ async function apply(form: FormData) {
 }
 
 type Job = { id:string; title:string; location:string|null; employment_type:string; openings:number; summary:string };
-export default async function Jobs({searchParams}:{searchParams:Promise<{q?:string;result?:string}>}) {
+export default async function Jobs({searchParams}:{searchParams:Promise<Record<string,string>>}) {
   const [db, profile, params] = await Promise.all([database(), optionalProfile(), searchParams]);
-  const q = typeof params.q === "string" ? params.q.trim().slice(0,100) : "";
-  let query = db.rpc("list_open_jobs");
-  if (q) query = query.ilike("title", "%" + q.replace(/[\\%_*]/g,"\\$&") + "%");
-  const [jobs, own] = await Promise.all([query, profile?.role==="user"
-    ? db.from("job_applications").select("job_id").eq("applicant",profile.id)
-    : Promise.resolve({data:[],error:null})]);
+  const clean = (v:string) => typeof v==="string" ? v.trim().slice(0,100) : "";
+  const q=clean(params.q), location=clean(params.location), jobId=clean(params.job);
+  const types = {fulltime:"Full-time",contract:"Contract",contract_to_hire:"Contract to hire"};
+  const type=Object.hasOwn(types,params.type)?params.type:"";
+  const page=Math.max(1,Math.min(100000,parseInt(params.page,10)||1));
+  const href=(n:number)=>"/jobs?"+new URLSearchParams({q,location,type,page:String(n)});
+  const pattern=(v:string)=>"%"+v.replace(/[\\%_*]/g,"\\$&")+"%";
+  let query=db.rpc("list_open_jobs");
+  if(jobId) query=query.eq("id",jobId);
+  if(q) query=query.ilike("title",pattern(q));
+  if(location) query=query.ilike("location",pattern(location));
+  if(type) query=query.eq("employment_type",type);
+  const jobs=await query.range((page-1)*12,page*12);
+  const rows=((jobs.data??[]) as Job[]).slice(0,12);
+  const ids=rows.map(j=>j.id);
+  const candidate=profile?.role==="user";
+  const [own,saved]=candidate && ids.length ? await Promise.all([
+    db.from("job_applications").select("job_id").eq("applicant",profile.id).in("job_id",ids),
+    db.from("saved_jobs").select("job_id").eq("candidate",profile.id).in("job_id",ids)
+  ]) : [{data:[],error:null},{data:[],error:null}];
+  const bookmarks=new Set(saved.data?.map(row=>row.job_id));
   const applied = new Set(own.data?.map(row=>row.job_id));
   return <main className="wrap section" style={{paddingTop:"10rem"}}>
     <h1>Open positions</h1>
     <form className="sourcing" method="get"><label>Job title<input name="q" defaultValue={q} maxLength={100}/></label>
+      <label>Location<input name="location" defaultValue={location} maxLength={100}/></label>
+      <label>Employment type<select name="type" defaultValue={type}><option value="">All types</option>
+        {Object.entries(types).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      </select></label>
+      {candidate && <Link href="/portal/saved-jobs">Saved jobs</Link>}
       <Button>Search</Button><Link href="/jobs">Clear</Link><Link href="/companies">Explore companies</Link></form>
+    {saved.error && <p role="alert">Bookmarks unavailable. You can still apply.</p>}
     {params.result && <p role="status" className="notice">{params.result==="sent"?"Application received.":params.result==="duplicate"?"You already applied.":"Could not apply. Check that the position is still open."}</p>}
     {jobs.error || own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
-      !jobs.data?.length ? <p>{q?"No matching positions.":"No published openings right now."}</p> :
-      (jobs.data as Job[]).map(job=><article key={job.id} style={{borderTop:"1px solid #ccd5e0",paddingBlock:"2rem"}}>
+      !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":"No published openings right now."}</p> :
+      rows.map(job=><article key={job.id} style={{borderTop:"1px solid #ccd5e0",paddingBlock:"2rem"}}>
         <h2>{job.title}</h2>
         <p>{[job.location,job.employment_type.replaceAll("_"," "),job.openings+" open"].filter(Boolean).join(" / ")}</p>
         <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginBlock:"1rem"}}>{job.summary}</p>
+        {candidate && !saved.error && <Bookmark job={job.id} saved={bookmarks.has(job.id)}/>}
         {!profile ? <Link href="/login">Sign in to apply</Link> : profile.role!=="user" ? null : applied.has(job.id) ? <Link href="/portal/applications">Track application</Link> :
           <details><summary>Apply for this position</summary><form action={apply} className="sourcing">
             <label>Tell us about your experience<textarea name="note" required maxLength={1500} rows={4}/></label>
             <Button name="job" value={job.id}>Submit application</Button>
           </form></details>}
       </article>)}
+    <nav className="sourcing" aria-label="Job pages">
+      {page>1 && <Link href={href(page-1)}>Previous</Link>}
+      {jobs.data?.length>12 && <Link href={href(page+1)}>Next</Link>}
+    </nav>
   </main>;
 }

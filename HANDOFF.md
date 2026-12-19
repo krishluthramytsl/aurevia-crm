@@ -61,3 +61,9 @@ All three agent logs are saved. No agent needs to be restarted to recover this b
 - Added local migration 013, candidate confirmation in portal/applications and read-only withdrawn cards in the shared CRM review component. Recruiters can filter withdrawn applications. The trigger also blocks staff RPC changes after withdrawal. Added inbox and candidate indexes.
 - Product assumption: withdrawal is final for the same job order. The existing application primary key prevents reapplication. Declined applications cannot be withdrawn.
 - TypeScript and static checks passed (16 routes, 11 migrations, 19 RLS declarations, 24 RPC references). No remote writes. Test migration 013 locally after 012. Check wrong-user denial, stale revision conflicts, repeated withdrawal, staff changes after withdrawal and the inbox filter.
+
+## Saved jobs and public search
+
+- Local migration 014 adds private saved jobs and two candidate-only functions. The portal saved-jobs route keeps the original title and flags listings no longer available. Removing a bookmark also works after unpublishing. Hard deletion of a job cascades to its bookmarks.
+- Public jobs now supports title, location, employment type, direct job links and 12-item pages. Added candidate navigation, updated scripts/check-recruitment.mjs and reconciled seven partial roadmap entries. The checklist records 10 built, 35 partial and 78 unstarted, not a time estimate.
+- Combined TypeScript and static checks passed (17 workspace routes, 12 local migrations, 20 RLS declarations and 26 procedure references). No database changes applied. Test cross-user isolation, concurrent saves, unpublish and removal, 13-result pagination and filter persistence locally. Next candidate work includes alerts for saved searches and rejection reasons.

@@ -9,11 +9,13 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ---
 
+> December 19 update: public browsing, job filters and bookmarks, candidate tracking and withdrawal, self-assessments, basic matching, hiring events and internal credits have local implementations. Database and browser tests are pending. See HANDOFF.md for scope and gaps.
+
 ## 1. Vision, scope and roles
 - [~] Roles: candidate, admin (staff), super_admin exist. Blueprint needs: candidate, employer admin, hiring manager, in-house recruiter, agency recruiter, agency admin, client user, platform admin.
 - [ ] Role switcher in top bar (same person as candidate + employer)
 - [ ] Two-sided home: "Find a job" / "Hire talent" / "I'm an agency"
-- [ ] Public, Google-indexable job search (no login to browse)
+- [~] Public, Google-indexable job search (no login to browse)
 
 ## 2. India market realities
 - [ ] Mobile-first candidate app + low-data mode (apply < 30s)
@@ -47,11 +49,11 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 4. Candidate flows
 - [~] Profile (LinkedIn side): basic profile + document vault exist. Missing: experience/education/skills(taxonomy)/certs/languages/projects/portfolio, 5 CV versions, video intro, private salary/notice, strength score, open-to-work modes, LinkedIn/Indeed import
-- [ ] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
+- [~] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
 - [ ] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
-- [ ] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
+- [~] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
 - [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link) done at `/portal/interviews`. Missing: self-schedule/slots, ICS, reminders, prep kit, in-platform/one-way video, rate experience
-- [ ] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
+- [~] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
 - [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, right-to-work
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
 - [ ] Candidate tools: CV builder, CV score vs job, salary checker, AI mock interview, offer comparison, document vault share links, privacy centre
@@ -89,7 +91,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 8. Search, matching, recommendation engine
 - [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise)
-- [ ] Search layers: keyword (typo+synonyms) + structured filters + semantic (pgvector/OpenSearch) + blended rank
+- [~] Search layers: keyword (typo+synonyms) + structured filters + semantic (pgvector/OpenSearch) + blended rank
 - [ ] Match score 0–100 with reasons + gaps; no protected characteristics; quarterly bias audit
 - [ ] Recommendations (candidate feed, employer "new matches / silver medallists", cold-start, behaviour blend)
 - [ ] Learning loop (signal logging, weekly retrain, A/B framework)
@@ -152,9 +154,9 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
 - [~] Offers: `offers` added (send/respond RPCs). Missing: versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, rtw_checks
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
-- [ ] Network: connections, follows, posts, comments, reactions, groups, events, referrals
+- [~] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
-- [ ] Billing: plans, subscriptions, credit_ledger, payments, coupons
+- [~] Billing: plans, subscriptions, credit_ledger, payments, coupons
 - [ ] Taxonomy: titles, skills, synonyms, locations, sectors
 - [~] Analytics: `activities`, `audit_events`. Missing: raw events + daily_*_stats + market_stats
 - [x] Admin: `audit_events`. Missing: reports, moderation_actions, feature_flags
