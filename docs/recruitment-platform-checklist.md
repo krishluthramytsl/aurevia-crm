@@ -1,0 +1,161 @@
+# Recruitment Platform — Build Checklist
+
+Derived from `Recruitment platform full product and flow blueprint.docx`.
+Scope: two-sided hiring marketplace (Indeed job funnel + LinkedIn network + agency ATS/CRM), India-first with UK compliance.
+
+Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI · `[ ]` not started.
+
+> Note: Aurevia today is a US-staffing + career-consulting CRM. This blueprint is a much larger product. Items below are the full target; current status is marked honestly.
+
+---
+
+## 1. Vision, scope and roles
+- [~] Roles: candidate, admin (staff), super_admin exist. Blueprint needs: candidate, employer admin, hiring manager, in-house recruiter, agency recruiter, agency admin, client user, platform admin.
+- [ ] Role switcher in top bar (same person as candidate + employer)
+- [ ] Two-sided home: "Find a job" / "Hire talent" / "I'm an agency"
+- [ ] Public, Google-indexable job search (no login to browse)
+
+## 2. India market realities
+- [ ] Mobile-first candidate app + low-data mode (apply < 30s)
+- [ ] Phone-number identity; phone OTP login; WhatsApp channel
+- [ ] CTC in LPA (current/expected, fixed+variable), notice period, buyout flag
+- [ ] Blue-collar quick-hire flow (no CV, short/voice profile, walk-in drives)
+- [ ] Campus / bulk fresher hiring module
+- [ ] Multi-language UI (English, Hindi, regional), job-post translation, voice input
+- [ ] City tiers, relocation, WFH/hybrid filters
+- [ ] Offer-to-join tracking + joining reminders + backup pipeline
+- [ ] Employer verification (GSTIN, MCA), no-fee-from-candidates, scam detector, verified badge
+- [ ] Third-party payroll module (EPF, ESI, TDS, GST)
+- [ ] BGV integration (identity, education, employment, address, police)
+- [ ] UPI payments (Razorpay / Cashfree), UPI AutoPay, GST invoices
+
+## 3. Signup, login, onboarding
+- [x] Email + password signup (instant, admin-confirmed) → `/signup`
+- [x] Login + session via Supabase SSR
+- [x] Password reset: `/forgot` + `/reset` + `/auth/callback` (needs SMTP)
+- [x] Staff invite by super_admin (one-time temp password) → `/crm/users`
+- [ ] Phone OTP (SMS/WhatsApp), Google, LinkedIn, magic link
+- [ ] Limited mode until phone verified
+- [ ] Password rules (10+, breached-password check), optional 2FA (mandatory for admins)
+- [ ] Bot defence: rate limits, invisible CAPTCHA, disposable-email block
+- [ ] DPDP/GDPR consent screen, separate marketing + "let employers find me" opt-ins
+- [ ] Suspicious-login alert + "this wasn't me" lockdown; session list + remote logout
+- [~] Candidate onboarding: name/profile basics exist. Missing: CV upload+parser prefill, job preferences (CTC, contract type, work mode, notice, relocate), work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter
+- [ ] Employer onboarding (company details, GSTIN/CIN/PAN, verification, team invite, plan+pay, guided first job)
+- [ ] Agency onboarding (agency reg, consultants/teams/desks, first client, CSV/ATS import wizard)
+- [ ] Edge cases: dual candidate+employer email, agency-invited candidate claims record, 30-day delete grace
+
+## 4. Candidate flows
+- [~] Profile (LinkedIn side): basic profile + document vault exist. Missing: experience/education/skills(taxonomy)/certs/languages/projects/portfolio, 5 CV versions, video intro, private salary/notice, strength score, open-to-work modes, LinkedIn/Indeed import
+- [ ] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
+- [ ] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
+- [ ] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
+- [ ] Interview flow (slots/self-schedule, ICS, reminders, prep kit, in-platform/Zoom/Teams, one-way video, rate experience)
+- [ ] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
+- [ ] Offer & hire (secure offer page, accept/decline/negotiate, e-sign, pre-employment checklist, right-to-work)
+- [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
+- [ ] Candidate tools: CV builder, CV score vs job, salary checker, AI mock interview, offer comparison, document vault share links, privacy centre
+
+## 5. Employer & recruiter flows
+- [~] Hiring need → job request (approval routing) — `job_requests` not present; build
+- [~] Job creation wizard — `job_orders` table + create modal exist; full wizard (pay warnings, AI draft, bias checker, screening questions, pipeline template, promotion, compliance check) [ ]
+- [x] Lead queue: claim, status, enroll, convert-to-client → `/crm/leads`
+- [ ] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, rediscovery, outreach sequences
+- [~] Application review — basic lists; missing side-by-side parsed CV, keyboard shortcuts, bulk actions, reject templates (delayed send), fraud signals, blind-review toggle
+- [~] Pipeline kanban — `submissions`/`stages` schema partial; drag-drop board, SLA colours, collaboration (@mentions, scorecards) [ ]
+- [ ] Interview management (interviewer calendars, slots, interview kit, hidden scorecards, debrief, no-show handling)
+- [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
+- [ ] Offer & onboarding (offer builder, approval chain, e-sign, references automation, RTW/DBS, payroll handoff, auto-close job)
+- [ ] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
+- [~] Team/billing/settings — users & roles + audit exist; SSO, billing, integrations [ ]
+
+## 6. Agency flows (CRM + client portal)
+- [x] Client management base — `clients` + `client_contacts` tables + create modal
+- [ ] Terms of business, fee structure, rebate scale, payment terms, preferred-supplier, BD pipeline, client health score
+- [~] Job order flow — `job_orders` exist; brief intake, fee estimate, split partners, confidential posting, auto-longlist [ ]
+- [~] Candidate submission flow — `submissions` table exists; right-to-represent, dup-submission block, branded CV, client-portal reply, auto-chase [ ]
+- [ ] Client portal (dashboard, shortlist w/ ratings, one-click interview request, feedback history, docs, magic-link login)
+- [~] Placement & fee flow — `placements` table exists; fee/VAT/commission split, invoice+chase, guarantee-period rebate, temp timesheets/margin/IR35 [ ]
+- [ ] Agency analytics (per consultant/client, forecast, league table)
+- [ ] White-label job board on agency domain
+
+## 7. Network / social layer (LinkedIn side) — build after core loop
+- [ ] Connections (request/accept/block, PYMK, follow)
+- [ ] Feed (posts, reactions, comments, reposts, ranking, moderation)
+- [ ] Company pages (employees, updates, analytics)
+- [ ] Referrals (per-job bonus, referral link, tag, payout trigger, referrer dashboard)
+- [ ] Reviews & salaries (anonymous verified reviews, salary aggregates ≥5, company response, removal flow)
+- [ ] Groups & events (industry/location groups, webinars, virtual career events)
+
+## 8. Search, matching, recommendation engine
+- [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise)
+- [ ] Search layers: keyword (typo+synonyms) + structured filters + semantic (pgvector/OpenSearch) + blended rank
+- [ ] Match score 0–100 with reasons + gaps; no protected characteristics; quarterly bias audit
+- [ ] Recommendations (candidate feed, employer "new matches / silver medallists", cold-start, behaviour blend)
+- [ ] Learning loop (signal logging, weekly retrain, A/B framework)
+- [ ] Search fraud filters (scam detector, duplicate collapse, spam/fake-profile score)
+
+## 9. Messaging, notifications, scheduling, video
+- [~] Messaging — basic `messages` table + portal/CRM threads. Missing: per-job threads w/ linked application, credit-gated cold outreach, attachments+virus scan, email reply bridge, templates
+- [~] Notifications — `notifications` table + writes on enroll. Missing: bell UI + read state, full event matrix, preference centre, quiet hours, channel routing (email/SMS/push/WhatsApp)
+- [ ] Scheduling (two-way Google/M365 sync, round-robin/panel, self-schedule page, ICS)
+- [ ] Video (Daily.co/LiveKit/Twilio rooms, consented recording + transcript, one-way video)
+- [ ] SMS/WhatsApp (Twilio/Meta, approved templates, opt-in, STOP keyword)
+
+## 10. Trends & analytics engine
+- [~] Event logging — `activities` + `audit_events` partial. Missing: structured event table + full event catalogue (acquisition, search, apply, employer, pipeline, interview, offer, messaging, retention, revenue)
+- [ ] Nightly summary tables (daily_job/recruiter/candidate/market_stats)
+- [ ] Recruiter behaviour trends (time-to-first-response, time-per-stage, time-to-fill, review depth, rejection mix, source quality, search patterns, outreach effectiveness, interview-to-offer, offer acceptance, manager lag, activity rhythm)
+- [ ] Candidate behaviour trends (apply funnel, abandon point, search intent, salary gap, time-to-apply, outreach response, withdrawal reasons, active hours, switching intent, job-hopping curve)
+- [ ] Market trend reports (salary, demand index, supply vs demand, time-to-hire, benefits, fee/day-rate trends)
+- [~] Dashboards by role — a `/crm/performance` + `/crm/reports` page exist; build per-role dashboards per spec
+- [ ] Automatic insight nudges
+- [ ] Demo/seed data simulator (fake companies/candidates/applications/events, clearly marked)
+
+## 11. Platform admin, trust & safety
+- [~] Admin console — `/crm/users` (directory + roles) + `/crm/audit` exist. Missing: impersonate(logged), verification queue, job moderation queue, report queue, content/taxonomy editor, billing console, feature flags/A-B, health
+- [ ] Fraud & abuse controls (fake employer/scam job, advance-fee, fake profiles/bots, data harvesting, harassment, fake reviews, discriminatory ads, account takeover)
+- [ ] Support (in-app help, chat widget, ticketing linked to user events, status page)
+
+## 12. Monetisation
+- [ ] Job slots (pay-per-job / bundle, first job free)
+- [ ] Sponsored jobs (CPC/CPA, daily cap)
+- [ ] Recruiter seats (Starter/Pro/Team)
+- [ ] Contact credits (unlock + cold outreach)
+- [ ] Agency CRM subscription (per consultant + client portal)
+- [ ] Placement fee option (success fee)
+- [ ] White-label job board, employer branding, data/reports, candidate premium (later)
+- [ ] Billing mechanics (Stripe subs + one-off, VAT, PDF invoices, dunning, credit ledger, refunds)
+
+## 13. UK compliance (solicitor review before launch)
+- [ ] UK GDPR/DPA 2018 (lawful basis, consent screens, privacy centre download/delete, retention timers, DPAs)
+- [ ] Retention auto-delete / re-consent after 12 months inactivity
+- [ ] Cookies/PECR banner with granular choices + timestamped marketing opt-in
+- [ ] Automated-decision human review (match scores advise only; no auto-reject without human override)
+- [ ] Equality Act 2010 (blind-CV mode, wording scanner, no protected ranking inputs, bias audits)
+- [ ] Right-to-work (share-code / document verification, date-stamped)
+- [ ] Conduct of Employment Agencies Regs (no candidate fees, terms, permission-to-represent)
+- [ ] Agency Workers Regs (12-week equal treatment reminder + pay comparison)
+- [ ] IR35 status determination stored per contract
+- [ ] Pay transparency (salary band required on every job)
+- [ ] Accessibility WCAG 2.2 AA
+- [ ] Security (encryption in transit+at rest, RBAC, audit logs, pen test, Cyber Essentials/ISO 27001)
+- [ ] ICO registration
+
+## 14. Data model (key tables)
+- [x] Identity: `profiles` + roles + `auth.users` (+ `create_profile` trigger). Missing: `consents`, `auth_providers`, session table
+- [~] Candidate: `candidates`, `candidate_documents`. Missing: experiences, educations, skills+taxonomy, preferences, visibility, blocked_companies, embedding
+- [~] Employer: `clients`, `client_contacts`. Missing: company_members, verifications, company_pages, reviews, salary_submissions
+- [~] Agency: `clients`+contacts. Missing: agencies, agency_clients, client_terms, consultants, teams
+- [~] Jobs: `job_orders`. Missing: job_versions, job_skills, screening_questions, job_boosts, hiring_team, job_requests
+- [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
+- [ ] Interviews: interviews, slots, interviewers, calendar_connections, video_rooms, recordings
+- [ ] Offers: offers, versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, rtw_checks
+- [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
+- [ ] Network: connections, follows, posts, comments, reactions, groups, events, referrals
+- [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
+- [ ] Billing: plans, subscriptions, credit_ledger, payments, coupons
+- [ ] Taxonomy: titles, skills, synonyms, locations, sectors
+- [~] Analytics: `activities`, `audit_events`. Missing: raw events + daily_*_stats + market_stats
+- [x] Admin: `audit_events`. Missing: reports, moderation_actions, feature_flags
+- [ ] Rules: soft-delete + purge job, tenant column + RLS everywhere, encrypt candidate email/phone/salary, append-only application events
