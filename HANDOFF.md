@@ -145,3 +145,11 @@ Migrations now run through 202612190025 (local/unapplied). All slices tsc --noEm
 - Interview scorecards — hidden staff scorecards at /crm/scorecards. migration 202612190027_scorecards.sql.
 
 Migrations now run through 202612190027 (local/unapplied). 20 slices this session, all tsc clean, committed locally, NOT pushed (origin still e028df7). Checklist ~12 built / ~56 partial / ~55 unstarted.
+
+### Overnight batch 5 (Claude, Opus 4.8) — all WORK LIVE (no migration)
+
+- /portal/profile-score — profile completeness checklist (reads profiles/candidate_documents/enrollments).
+- /portal/privacy — privacy centre; updates marketing/discoverable opt-ins via supabase auth user_metadata.
+- /portal/share — 7-day signed Storage share links for own documents.
+
+These three need no new SQL and should work on the live site as-is. Migrations still local through 202612190027.
