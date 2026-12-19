@@ -33,6 +33,7 @@ export default async function Signup({
         {status === "taken" && <div className="notice err" role="alert">That email is already registered. <Link href="/login">Sign in</Link> instead.</div>}
         {status === "ratelimit" && <div className="notice err" role="alert">Too many sign-up attempts right now. Please try again in a few minutes.</div>}
         {status === "weak" && <div className="notice err" role="alert">{passwordRules}</div>}
+        {status === "consent" && <div className="notice err" role="alert">Please accept the privacy notice to create your account.</div>}
         {status === "error" && <div className="notice err" role="alert">Please check your details and try again.</div>}
         <form className="form" action={signUp} style={{ marginTop: "1rem" }}>
           {picked && <input type="hidden" name="service" value={picked.slug} />}
@@ -40,6 +41,18 @@ export default async function Signup({
           <label>Email<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
           <PasswordField label="Password" autoComplete="new-password" minLength={8} />
           <p style={{ fontSize: "0.8rem", color: "var(--muted, #666)", marginTop: "-0.4rem" }}>{passwordRules}</p>
+          <label className="checkline" style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.85rem" }}>
+            <input type="checkbox" name="consent" value="on" required style={{ marginTop: "0.2rem" }} />
+            <span>I agree to the <Link href="/privacy">privacy notice</Link> and the processing of my data to deliver these services. <em>(required)</em></span>
+          </label>
+          <label className="checkline" style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.85rem" }}>
+            <input type="checkbox" name="find_me" value="on" style={{ marginTop: "0.2rem" }} />
+            <span>Let employers find my profile.</span>
+          </label>
+          <label className="checkline" style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.85rem" }}>
+            <input type="checkbox" name="marketing" value="on" style={{ marginTop: "0.2rem" }} />
+            <span>Send me job tips and updates by email.</span>
+          </label>
           <div><SubmitButton pendingLabel="Creating…">Create account</SubmitButton></div>
         </form>
         <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>

@@ -17,6 +17,12 @@ export async function signUp(form: FormData) {
   if (!input.success) redirect("/signup?status=error");
   const { full_name, email, password, service } = input.data;
   if (!isStrongPassword(password)) redirect("/signup?status=weak");
+  // DPDP: explicit consent to the privacy notice is required to create an account.
+  if (form.get("consent") !== "on") redirect("/signup?status=consent");
+  // Separate, optional opt-ins (default off). Stored with a timestamp for auditability.
+  const marketing_opt_in = form.get("marketing") === "on";
+  const discoverable = form.get("find_me") === "on";
+  const consent_ts = new Date().toISOString();
 
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret) redirect("/signup?status=error");
@@ -28,7 +34,7 @@ export async function signUp(form: FormData) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name },
+    user_metadata: { full_name, marketing_opt_in, discoverable, consent_ts },
   });
   if (error || !data.user) {
     const msg = (error?.message ?? "").toLowerCase();
