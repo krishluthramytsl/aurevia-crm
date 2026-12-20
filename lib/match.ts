@@ -21,7 +21,19 @@ export function tokenize(text: string): Set<string> {
 export type MatchJob = { title: string; description: string | null; location: string | null };
 export type MatchCandidate = { domain: string | null; visa_status: string | null; location?: string | null };
 
-export type MatchResult = { score: number; reasons: string[] };
+export type MatchResult = { score: number; reasons: string[]; gaps: string[] };
+
+// Job skill terms the candidate's domain does not cover. Drops pure numbers.
+export function skillGaps(job: MatchJob, candidate: MatchCandidate, limit = 8): string[] {
+  const jobTokens = tokenize(`${job.title} ${job.description ?? ""}`);
+  const candTokens = tokenize(candidate.domain ?? "");
+  const gaps: string[] = [];
+  for (const t of jobTokens) {
+    if (!candTokens.has(t) && !/^\d+$/.test(t)) gaps.push(t);
+    if (gaps.length >= limit) break;
+  }
+  return gaps;
+}
 
 // Returns 0–100 with human-readable reasons. Pure function.
 export function scoreMatch(job: MatchJob, candidate: MatchCandidate): MatchResult {
@@ -65,5 +77,5 @@ export function scoreMatch(job: MatchJob, candidate: MatchCandidate): MatchResul
 
   score = Math.max(0, Math.min(100, score));
   if (!reasons.length) reasons.push("No overlapping signals");
-  return { score, reasons };
+  return { score, reasons, gaps: skillGaps(job, candidate) };
 }

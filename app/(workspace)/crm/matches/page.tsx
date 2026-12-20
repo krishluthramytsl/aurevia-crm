@@ -21,14 +21,14 @@ export default async function Matches({
   const jobs = (jobsData as Job[]) ?? [];
   const selected = jobs.find((j) => j.id === jobId) ?? null;
 
-  let ranked: { cand: Candidate; score: number; reasons: string[] }[] = [];
+  let ranked: { cand: Candidate; score: number; reasons: string[]; gaps: string[] }[] = [];
   if (selected) {
     const { data: cData } = await db.from("candidates").select("id,name,domain,visa_status").limit(100000);
     const candidates = (cData as Candidate[]) ?? [];
     ranked = candidates
       .map((cand) => {
-        const { score, reasons } = scoreMatch(selected, { domain: cand.domain, visa_status: cand.visa_status });
-        return { cand, score, reasons };
+        const { score, reasons, gaps } = scoreMatch(selected, { domain: cand.domain, visa_status: cand.visa_status });
+        return { cand, score, reasons, gaps };
       })
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score)
@@ -59,13 +59,14 @@ export default async function Matches({
           <h2>Top matches for “{selected.title}”</h2>
           {ranked.length ? (
             <table>
-              <thead><tr><th>Candidate</th><th>Score</th><th>Why</th></tr></thead>
+              <thead><tr><th>Candidate</th><th>Score</th><th>Why</th><th>Gaps</th></tr></thead>
               <tbody>
-                {ranked.map(({ cand, score, reasons }) => (
+                {ranked.map(({ cand, score, reasons, gaps }) => (
                   <tr key={cand.id}>
                     <td><Link href="/crm/candidates">{cand.name}</Link></td>
                     <td><strong>{score}</strong>/100</td>
                     <td style={{ fontSize: "0.82rem", color: "var(--ws-muted)" }}>{reasons.join(" · ")}</td>
+                    <td style={{ fontSize: "0.82rem", color: "var(--ws-muted)" }}>{gaps.length ? gaps.join(", ") : "—"}</td>
                   </tr>
                 ))}
               </tbody>

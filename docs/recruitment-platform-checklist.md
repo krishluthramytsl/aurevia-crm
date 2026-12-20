@@ -92,7 +92,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 8. Search, matching, recommendation engine
 - [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise)
 - [~] Search layers: keyword (typo+synonyms) + structured filters + semantic (pgvector/OpenSearch) + blended rank
-- [~] Match score 0–100 with reasons — deterministic engine `lib/match.ts` (skill-keyword overlap + location + work-auth presence, no protected characteristics) surfaced at `/crm/matches` (works live, advisory only). Missing: gaps list, semantic/embedding match, quarterly bias audit
+- [~] Match score 0–100 with reasons + gaps — deterministic engine `lib/match.ts` (skill overlap + location + work-auth presence, no protected characteristics; 6 unit tests in `lib/match.test.mjs`) at `/crm/matches` (works live, advisory only). Missing: semantic/embedding match, quarterly bias audit
 - [ ] Recommendations (candidate feed, employer "new matches / silver medallists", cold-start, behaviour blend)
 - [ ] Learning loop (signal logging, weekly retrain, A/B framework)
 - [ ] Search fraud filters (scam detector, duplicate collapse, spam/fake-profile score)
