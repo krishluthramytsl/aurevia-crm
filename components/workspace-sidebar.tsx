@@ -182,6 +182,7 @@ export function WorkspaceSidebar({
               { href: "/portal/tasks", label: "My Tasks", icon: "Plus" },
               { href: "/portal/interviews", label: "My Interviews", icon: "Clock" },
               { href: "/portal/interview-prep", label: "Interview Prep", icon: "Book" },
+              { href: "/portal/attendance", label: "Attendance", icon: "Clock" },
               { href: "/portal/applications", label: "Applications", icon: "Briefcase" },
               { href: "/portal/saved-jobs", label: "Saved Jobs", icon: "Book" },
               { href: "/portal/events", label: "Events", icon: "Clock" },
