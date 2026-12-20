@@ -112,7 +112,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Market trend reports — demand report `/crm/demand` + rate trends (avg/min/max submitted rate by role) `/crm/rate-trends` (both work live). Missing: supply vs demand, time-to-hire, benefits, fee/day-rate trends
 - [~] Dashboards by role — a `/crm/performance` + `/crm/reports` page exist; build per-role dashboards per spec
 - [ ] Automatic insight nudges
-- [~] Demo/seed data simulator — `/crm/demo-data` seeds 2 clients + 3 jobs + 3 candidates, all prefixed “[DEMO]” (works live, inserts via RLS). Missing: demo applications/events, one-click teardown
+- [~] Demo/seed data simulator — `/crm/demo-data` seeds 2 clients + 3 jobs + 3 candidates prefixed “[DEMO]” and one-click teardown (purge_demo_data RPC, migration 202612190032_purge_demo.sql local). Missing: demo applications/events
 
 ## 11. Platform admin, trust & safety
 - [~] Admin console — `/crm/users` (directory + roles) + `/crm/audit` exist. Missing: impersonate(logged), verification queue, job moderation queue, report queue, content/taxonomy editor, billing console, feature flags/A-B, health

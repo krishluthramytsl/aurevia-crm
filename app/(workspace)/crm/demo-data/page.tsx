@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { seedDemo } from "./actions";
+import { seedDemo, purgeDemo } from "./actions";
 
 export default async function DemoData({
   searchParams,
@@ -23,7 +23,8 @@ export default async function DemoData({
         </div>
       </div>
       {status === "seeded" && <div className="notice ok" role="status">Demo data added.</div>}
-      {status === "error" && <div className="notice err" role="alert">Could not seed. You may lack permission.</div>}
+      {status === "purged" && <div className="notice ok" role="status">Demo data removed.</div>}
+      {status === "error" && <div className="notice err" role="alert">Action failed. You may lack permission.</div>}
 
       <section className="metric-grid">
         <div className="metric"><span>Demo clients</span><strong>{clients.count ?? 0}</strong></div>
@@ -38,8 +39,16 @@ export default async function DemoData({
           <SubmitButton pendingLabel="Seeding…">Add demo data</SubmitButton>
         </form>
         <p style={{ fontSize: "0.8rem", color: "var(--ws-muted)", marginBottom: 0 }}>
-          Remove demo rows later by filtering on the “[DEMO]” prefix in each list.
+          Every demo row is prefixed “[DEMO]”.
         </p>
+      </section>
+
+      <section className="panel">
+        <h2 style={{ marginTop: 0 }}>Remove demo data</h2>
+        <p>Deletes every “[DEMO]” client (and its jobs) and every “[DEMO]” candidate. This cannot be undone.</p>
+        <form action={purgeDemo}>
+          <SubmitButton pendingLabel="Removing…">Delete all demo data</SubmitButton>
+        </form>
       </section>
     </>
   );

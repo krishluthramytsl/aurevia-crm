@@ -48,3 +48,11 @@ export async function seedDemo() {
   revalidatePath("/crm/demo-data");
   redirect("/crm/demo-data?status=seeded");
 }
+
+export async function purgeDemo() {
+  const { db } = await requireRole(["super_admin", "admin"]);
+  const { error } = await db.rpc("purge_demo_data");
+  if (error) redirect("/crm/demo-data?status=error");
+  revalidatePath("/crm/demo-data");
+  redirect("/crm/demo-data?status=purged");
+}
