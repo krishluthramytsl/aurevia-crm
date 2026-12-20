@@ -109,7 +109,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Nightly summary tables (daily_job/recruiter/candidate/market_stats)
 - [~] Recruiter behaviour trends — `/crm/trends`: 30-day activity from audit log, by activity type + daily volume (read-only, no migration). Missing: time-to-first-response, time-per-stage, time-to-fill, source quality, the deeper per-recruiter metrics
 - [~] Candidate behaviour trends — pipeline funnel (submissions by stage + stage-to-stage conversion) at `/crm/funnel` (works live). Missing: abandon point, search intent, salary gap, time-to-apply, outreach response, withdrawal reasons, active hours, switching intent, job-hopping curve
-- [~] Market trend reports — demand report (open roles/seats by title, location, type, status) at `/crm/demand` (works live). Missing: salary trends, supply vs demand, time-to-hire, benefits, fee/day-rate trends
+- [~] Market trend reports — demand report `/crm/demand` + rate trends (avg/min/max submitted rate by role) `/crm/rate-trends` (both work live). Missing: supply vs demand, time-to-hire, benefits, fee/day-rate trends
 - [~] Dashboards by role — a `/crm/performance` + `/crm/reports` page exist; build per-role dashboards per spec
 - [ ] Automatic insight nudges
 - [ ] Demo/seed data simulator (fake companies/candidates/applications/events, clearly marked)
