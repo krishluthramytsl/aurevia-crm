@@ -134,7 +134,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Retention auto-delete / re-consent after 12 months inactivity
 - [x] Cookies/PECR banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
 - [ ] Automated-decision human review (match scores advise only; no auto-reject without human override)
-- [ ] Equality Act 2010 (blind-CV mode, wording scanner, no protected ranking inputs, bias audits)
+- [~] Equality Act 2010 — inclusive wording scanner (`lib/wording.ts`, 6 unit tests in `lib/wording.test.mjs`) at `/crm/wording-check`; match engine uses no protected ranking inputs. Missing: blind-CV mode, scheduled bias audits
 - [ ] Right-to-work (share-code / document verification, date-stamped)
 - [ ] Conduct of Employment Agencies Regs (no candidate fees, terms, permission-to-represent)
 - [ ] Agency Workers Regs (12-week equal treatment reminder + pay comparison)
