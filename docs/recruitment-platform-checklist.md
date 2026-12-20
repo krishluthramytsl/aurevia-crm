@@ -139,7 +139,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Conduct of Employment Agencies Regs (no candidate fees, terms, permission-to-represent)
 - [ ] Agency Workers Regs (12-week equal treatment reminder + pay comparison)
 - [ ] IR35 status determination stored per contract
-- [ ] Pay transparency (salary band required on every job)
+- [~] Pay transparency — compliance report at `/crm/pay-transparency` lists open roles missing a salary band + % compliant (works live). Missing: hard requirement enforced in the job-create form
 - [~] Accessibility WCAG 2.2 AA — skip-to-content link, visible focus outline, prefers-reduced-motion honoured (public). Missing: full audit, keyboard traps, ARIA on complex widgets, contrast pass, workspace coverage
 - [ ] Security (encryption in transit+at rest, RBAC, audit logs, pen test, Cyber Essentials/ISO 27001)
 - [ ] ICO registration
