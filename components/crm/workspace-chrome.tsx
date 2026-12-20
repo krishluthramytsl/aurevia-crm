@@ -61,6 +61,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/credits", title: "Credits" },
   { prefix: "/crm/analytics", title: "Analytics" },
   { prefix: "/crm/offers", title: "Offers" },
+  { prefix: "/portal/interview-prep", title: "Interview Prep" },
   { prefix: "/portal/interviews", title: "My Interviews" },
   { prefix: "/portal/applications", title: "Applications" },
   { prefix: "/portal/saved-jobs", title: "Saved Jobs" },

@@ -52,7 +52,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
 - [~] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
 - [~] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
-- [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link, ICS) done at `/portal/interviews`. Missing: self-schedule/slots, reminders, prep kit, in-platform/one-way video, rate experience
+- [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link, ICS) at `/portal/interviews`; prep kit (tips + upcoming) at `/portal/interview-prep` (works live). Missing: self-schedule/slots, reminders, in-platform/one-way video, rate experience
 - [~] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
 - [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, right-to-work
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
