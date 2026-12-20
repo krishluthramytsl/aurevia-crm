@@ -179,3 +179,11 @@ Migrations now local through 202612190030. ~32 slices total. Note: tasks/notices
 - /crm/funnel — pipeline funnel: submissions by stage + conversion (read-only, works live).
 
 LESSON: run `git ls-files <folder>` before Write on any page/route — several route names were already taken by Codex. Migrations now local through 202612190031. ~36 slices total, still NOT pushed (origin e028df7).
+
+### Overnight batch 9 (Claude, Opus 4.8)
+
+- /crm/demand — open roles/seats by title, location, type, status (read-only, works live).
+- /crm/rate-trends — avg/min/max submitted rate by role (read-only, works live).
+- /crm/demo-data — seed [DEMO]-marked clients/jobs/candidates (inserts via RLS, works live) + teardown via purge_demo_data RPC. migration 202612190032_purge_demo.sql (local).
+
+Migrations now local through 202612190032. ~39 slices total, still NOT pushed. Most recent slices are read-only analytics over already-applied base tables (submissions/job_orders/clients/candidates) — these work on the live site now. The demo-data seeder also works live; its teardown button needs migration 032 applied.
