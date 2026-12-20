@@ -187,3 +187,15 @@ LESSON: run `git ls-files <folder>` before Write on any page/route — several r
 - /crm/demo-data — seed [DEMO]-marked clients/jobs/candidates (inserts via RLS, works live) + teardown via purge_demo_data RPC. migration 202612190032_purge_demo.sql (local).
 
 Migrations now local through 202612190032. ~39 slices total, still NOT pushed. Most recent slices are read-only analytics over already-applied base tables (submissions/job_orders/clients/candidates) — these work on the live site now. The demo-data seeder also works live; its teardown button needs migration 032 applied.
+
+### Overnight batch 10 (Claude, Opus 4.8) — all work live, no migration
+
+- /crm/rediscovery — candidates idle 90+ days (read-only).
+- /crm/placements-report — revenue, avg margin, avg time-to-fill, by-client (read-only).
+- /terms — public terms of service page.
+- /portal/notification-settings — candidate notification preference centre (user_metadata).
+- /pricing — public pricing page.
+- /crm/audit-log — filterable audit_events viewer (read-only).
+- /portal/resources — static career resources.
+
+Checklist 12 built / 57 partial / 54 unstarted (123 total). ~46 slices this session. Remaining buildable-without-accounts backlog is thin; most unstarted items need external accounts (payments/WhatsApp/SMS/CV-parser/BGV/video/calendar/SMTP) or need migrations 003–032 APPLIED + runtime smoke test. Nothing pushed (origin e028df7).
