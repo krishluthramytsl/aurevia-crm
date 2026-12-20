@@ -62,7 +62,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Hiring need → job request (approval routing) — `job_requests` not present; build
 - [~] Job creation wizard — `job_orders` table + create modal exist; full wizard (pay warnings, AI draft, bias checker, screening questions, pipeline template, promotion, compliance check) [ ]
 - [x] Lead queue: claim, status, enroll, convert-to-client → `/crm/leads`
-- [~] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, rediscovery, outreach sequences
+- [~] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, outreach sequences; bench rediscovery (candidates idle 90+ days) at `/crm/rediscovery` (works live). Missing: semantic search, match reasons, outreach sequences
 - [~] Application review — basic lists; missing side-by-side parsed CV, keyboard shortcuts, bulk actions, reject templates (delayed send), fraud signals, blind-review toggle
 - [~] Pipeline kanban — `submissions`/`stages` schema partial; drag-drop board, SLA colours, collaboration (@mentions, scorecards) [ ]
 - [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`; hidden staff scorecards (rating + recommendation + strengths/concerns) at `/crm/scorecards` (migration 202612190027_scorecards.sql, local). Missing: interviewer calendars/slots, interview kit, debrief, no-show auto-reschedule
