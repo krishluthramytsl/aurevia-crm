@@ -37,3 +37,18 @@ export async function createTask(form: FormData) {
   revalidatePath("/crm/tasks/new");
   redirect("/crm/tasks/new?status=created");
 }
+
+const statusSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(["open", "in_progress", "done"]),
+});
+
+export async function setTaskStatus(form: FormData) {
+  const { db } = await requireRole(["super_admin", "admin"]);
+  const input = statusSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/tasks?status=error");
+  const { error } = await db.rpc("set_task_status", { p_id: input.data.id, p_status: input.data.status });
+  if (error) redirect("/crm/tasks?status=error");
+  revalidatePath("/crm/tasks");
+  redirect("/crm/tasks?status=updated");
+}
