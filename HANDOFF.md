@@ -170,3 +170,12 @@ Migrations now local through 202612190028. ~29 slices this session total, all ts
 - /portal/attendance — candidate self check-in (upsert own on attendance table; works live, no migration).
 
 Migrations now local through 202612190030. ~32 slices total. Note: tasks/notices/attendance tables are from baseline migration 202612110001 (already applied); only the new RPCs (029/030) are unapplied — the attendance page works live as-is, tasks/notices list+create work live but task-status/pin/delete need 029/030 applied.
+
+### Overnight batch 8 (Claude, Opus 4.8)
+
+- leave requests — /portal/leave (insert own) + /crm/leave (staff approve/reject). Works live (baseline leave_requests, no migration).
+- /crm/concern-queue — staff resolve queue for candidate concerns. migration 202612190031_concern_status.sql (set_concern_status RPC). NOTE: candidate /portal/concerns and staff self-submit /crm/concerns already existed (Codex) — I accidentally overwrote both and reverted; the queue is a NEW route to avoid clobber.
+- /for-agencies — public agency landing page (frontend only, works live).
+- /crm/funnel — pipeline funnel: submissions by stage + conversion (read-only, works live).
+
+LESSON: run `git ls-files <folder>` before Write on any page/route — several route names were already taken by Codex. Migrations now local through 202612190031. ~36 slices total, still NOT pushed (origin e028df7).
