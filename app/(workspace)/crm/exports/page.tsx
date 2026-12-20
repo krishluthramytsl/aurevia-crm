@@ -16,6 +16,14 @@ export default async function Exports() {
             <a className="btn-primary" href="/crm/export/candidates" download>Candidates CSV</a>
             <p style={{ fontSize: "0.82rem", color: "var(--ws-muted)", margin: "0.3rem 0 0" }}>Name, email, status, created date.</p>
           </li>
+          <li>
+            <a className="btn-primary" href="/crm/export/clients" download>Clients CSV</a>
+            <p style={{ fontSize: "0.82rem", color: "var(--ws-muted)", margin: "0.3rem 0 0" }}>Name, created date.</p>
+          </li>
+          <li>
+            <a className="btn-primary" href="/crm/export/jobs" download>Job orders CSV</a>
+            <p style={{ fontSize: "0.82rem", color: "var(--ws-muted)", margin: "0.3rem 0 0" }}>Title, status, created date.</p>
+          </li>
         </ul>
       </section>
     </>
