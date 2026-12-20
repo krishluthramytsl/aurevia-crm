@@ -59,6 +59,7 @@ export default async function PublicLayout({
               ))}
               <Link href="/companies">Companies</Link>
               <Link href="/for-agencies">For agencies</Link>
+              <Link href="/pricing">Pricing</Link>
               <Link href="/help">Help</Link>
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
