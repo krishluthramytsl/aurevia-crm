@@ -213,3 +213,14 @@ Loop STOPPED here because the buildable-without-accounts backlog is exhausted. W
 2. EXTERNAL ACCOUNTS (hard-blocked, ~40 items): payments (Razorpay/Cashfree/UPI), WhatsApp/SMS DLT, CV parser, DigiLocker/MCA-GST BGV, video (Daily/LiveKit/Twilio), calendar OAuth (Google/M365), SMTP email.
 3. BIG SYSTEMS needing real design/scope (not atomic slices): social graph (connections/feed/company pages/groups), match/recommendation engine + learning loop, two-way scheduling, nightly summary tables/retrain.
 4. DESIGN PASS: ~20 new report pages use inline styles + crm.css; none design-reviewed or responsive-tested.
+
+### Batch 12 (Claude, Opus 4.8) — resumed after "continue"
+
+Deterministic match engine (no external, has unit tests):
+- lib/match.ts — tokenize + scoreMatch (skill overlap 70 / location 20 / work-auth 10) + skillGaps. No protected characteristics.
+- lib/match.test.mjs — 6 tests, all pass: `node --experimental-strip-types lib/match.test.mjs`.
+- /crm/matches — pick an open job, rank candidates with reasons + gaps (works live).
+- /crm/match-overview — best candidate per open role (works live).
+- /portal/jobs-for-you — ranks list_open_jobs against job_preferences (needs migrations 012+016 applied).
+
+~55 slices total, 66 commits ahead of origin (e028df7), still NOT pushed.
