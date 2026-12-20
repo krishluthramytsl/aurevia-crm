@@ -72,7 +72,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Team/billing/settings — users & roles + audit exist; SSO, billing, integrations [ ]
 
 ## 6. Agency flows (CRM + client portal)
-- [x] Client management base — `clients` + `client_contacts` tables + create modal
+- [x] Client management base — `clients` + `client_contacts` tables + create modal; contacts manager at `/crm/contacts` (add/remove per client, migration 202612190028_contacts.sql local)
 - [~] Terms of business, fee structure, rebate scale, payment terms, preferred-supplier, BD pipeline, client health score
 - [~] Job order flow — `job_orders` exist; brief intake, fee estimate, split partners, confidential posting, auto-longlist [ ]
 - [~] Candidate submission flow — `submissions` table exists; right-to-represent, dup-submission block, branded CV, client-portal reply, auto-chase [ ]

@@ -86,6 +86,7 @@ const groups: Group[] = [
     section: "Pipeline",
     items: [
       { href: "/crm/clients", label: "Clients", icon: "Buildings" },
+      { href: "/crm/contacts", label: "Contacts", icon: "IdCard" },
       { href: "/crm/jobs", label: "Job Orders", icon: "Briefcase" },
       { href: "/crm/submissions", label: "Submissions", icon: "Send" },
       { href: "/crm/interviews", label: "Interviews", icon: "Clock" },
