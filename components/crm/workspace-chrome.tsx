@@ -9,6 +9,7 @@ import { NotificationBell, type Notification } from "@/components/crm/notificati
 const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/home", title: "Home" },
   { prefix: "/crm/search", title: "Search" },
+  { prefix: "/crm/audit-log", title: "Audit Log" },
   { prefix: "/crm/contacts", title: "Client Contacts" },
   { prefix: "/crm/funnel", title: "Pipeline Funnel" },
   { prefix: "/crm/demand", title: "Demand" },
@@ -72,6 +73,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/analytics", title: "Analytics" },
   { prefix: "/crm/offers", title: "Offers" },
   { prefix: "/portal/interview-prep", title: "Interview Prep" },
+  { prefix: "/portal/resources", title: "Career Resources" },
   { prefix: "/portal/attendance", title: "Attendance" },
   { prefix: "/portal/leave", title: "Leave" },
   { prefix: "/crm/leave", title: "Leave Requests" },
