@@ -25,6 +25,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/portal/support", title: "Support" },
   { prefix: "/portal/activity", title: "Activity" },
   { prefix: "/portal/profile-score", title: "Profile Strength" },
+  { prefix: "/portal/notification-settings", title: "Notification Settings" },
   { prefix: "/portal/privacy", title: "Privacy Centre" },
   { prefix: "/portal/share", title: "Share Documents" },
   { prefix: "/crm/referral-metrics", title: "Referral Metrics" },

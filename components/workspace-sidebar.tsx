@@ -187,6 +187,7 @@ export function WorkspaceSidebar({
               { href: "/portal/activity", label: "Activity", icon: "TrendingUp" },
               { href: "/portal/profile-score", label: "Profile Strength", icon: "BarChart" },
               { href: "/portal/privacy", label: "Privacy", icon: "Shield" },
+              { href: "/portal/notification-settings", label: "Notifications", icon: "AlertCircle" },
               { href: "/portal/tasks", label: "My Tasks", icon: "Plus" },
               { href: "/portal/interviews", label: "My Interviews", icon: "Clock" },
               { href: "/portal/interview-prep", label: "Interview Prep", icon: "Book" },

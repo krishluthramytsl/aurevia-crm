@@ -99,7 +99,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 9. Messaging, notifications, scheduling, video
 - [~] Messaging — basic `messages` table + portal/CRM threads. Missing: per-job threads w/ linked application, credit-gated cold outreach, attachments+virus scan, email reply bridge, templates
-- [x] Notifications — bell dropdown + read state + mark-all-read (topbar); `notifications` table, writes on enroll/interview. Missing: full event matrix, preference centre, quiet hours, channel routing (email/SMS/push/WhatsApp)
+- [x] Notifications — bell dropdown + read state + mark-all-read (topbar); `notifications` table, writes on enroll/interview; candidate preference centre at `/portal/notification-settings` (user_metadata, works live). Missing: full event matrix, quiet hours, channel routing (email/SMS/push/WhatsApp), preference enforcement on sends
 - [ ] Scheduling (two-way Google/M365 sync, round-robin/panel, self-schedule page, ICS)
 - [ ] Video (Daily.co/LiveKit/Twilio rooms, consented recording + transcript, one-way video)
 - [ ] SMS/WhatsApp (Twilio/Meta, approved templates, opt-in, STOP keyword)
