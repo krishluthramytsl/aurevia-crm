@@ -199,3 +199,17 @@ Migrations now local through 202612190032. ~39 slices total, still NOT pushed. M
 - /portal/resources — static career resources.
 
 Checklist 12 built / 57 partial / 54 unstarted (123 total). ~46 slices this session. Remaining buildable-without-accounts backlog is thin; most unstarted items need external accounts (payments/WhatsApp/SMS/CV-parser/BGV/video/calendar/SMTP) or need migrations 003–032 APPLIED + runtime smoke test. Nothing pushed (origin e028df7).
+
+### Overnight batch 11 (Claude, Opus 4.8) — FINAL, loop stopped
+
+- /crm/client-health, /crm/stale-jobs, /crm/upcoming-interviews, /crm/candidate-report (read-only, work live).
+- /how-it-works (public, frontend).
+
+STATE AT STOP: 51 slices this session. 62 commits ahead of origin/master (e028df7), NOT pushed. Migrations 003–032 all LOCAL/unapplied. Checklist 12 built / 57 partial / 54 unstarted.
+
+Loop STOPPED here because the buildable-without-accounts backlog is exhausted. What remains needs the USER:
+
+1. APPLY migrations 003–032 to live Supabase + runtime smoke-test, then push. Until then all DB-backed features (support, referrals, taxonomy, joining, blocklist, salary, announcements, help, scorecards, contacts, task-status, notices, concern-queue, demo-purge) error on the live site. Read-only report pages + user_metadata pages (privacy, notification-settings, profile-score, attendance, leave, for-agencies, pricing, terms, how-it-works) already work live.
+2. EXTERNAL ACCOUNTS (hard-blocked, ~40 items): payments (Razorpay/Cashfree/UPI), WhatsApp/SMS DLT, CV parser, DigiLocker/MCA-GST BGV, video (Daily/LiveKit/Twilio), calendar OAuth (Google/M365), SMTP email.
+3. BIG SYSTEMS needing real design/scope (not atomic slices): social graph (connections/feed/company pages/groups), match/recommendation engine + learning loop, two-way scheduling, nightly summary tables/retrain.
+4. DESIGN PASS: ~20 new report pages use inline styles + crm.css; none design-reviewed or responsive-tested.
