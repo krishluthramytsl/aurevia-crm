@@ -142,6 +142,7 @@ const groups: Group[] = [
       { href: "/crm/audit", label: "Audit Log", icon: "Shield", super: true },
       { href: "/crm/blocklist", label: "Blocklist", icon: "Shield", super: true },
       { href: "/crm/exports", label: "Exports", icon: "Inbox", super: true },
+      { href: "/crm/demo-data", label: "Demo Data", icon: "Plus", super: true },
       { href: "/crm/settings", label: "Settings", icon: "Settings", super: true },
     ],
   },

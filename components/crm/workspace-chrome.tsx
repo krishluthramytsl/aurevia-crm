@@ -30,6 +30,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/taxonomy", title: "Taxonomy" },
   { prefix: "/crm/help", title: "Help Centre" },
   { prefix: "/crm/exports", title: "Exports" },
+  { prefix: "/crm/demo-data", title: "Demo Data" },
   { prefix: "/crm/joining", title: "Joining" },
   { prefix: "/crm/blocklist", title: "Blocklist" },
   { prefix: "/crm/salaries", title: "Salary Moderation" },
