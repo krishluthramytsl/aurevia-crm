@@ -203,6 +203,7 @@ export function WorkspaceSidebar({
               { href: "/portal/leave", label: "Leave", icon: "Clock" },
               { href: "/portal/applications", label: "Applications", icon: "Briefcase" },
               { href: "/portal/saved-jobs", label: "Saved Jobs", icon: "Book" },
+              { href: "/portal/jobs-for-you", label: "Jobs for You", icon: "Target" },
               { href: "/portal/events", label: "Events", icon: "Clock" },
               { href: "/portal/assessments", label: "Assessments", icon: "Book" },
               { href: "/portal/verify", label: "Verification", icon: "Shield" },
