@@ -153,3 +153,12 @@ Migrations now run through 202612190027 (local/unapplied). 20 slices this sessio
 - /portal/share — 7-day signed Storage share links for own documents.
 
 These three need no new SQL and should work on the live site as-is. Migrations still local through 202612190027.
+
+### Overnight batch 6 (Claude, Opus 4.8)
+
+- /crm/search — universal search over candidates/clients/job_orders (works live, no migration).
+- /crm/exports + route handlers /crm/export/{candidates,clients,jobs} — CSV export (works live, no migration).
+- /portal/interview-prep — prep kit: tips + upcoming interviews (works live).
+- /crm/contacts — client contacts manager. migration 202612190028_contacts.sql (local).
+
+Migrations now local through 202612190028. ~29 slices this session total, all tsc clean, committed locally, NOT pushed (origin still e028df7).
