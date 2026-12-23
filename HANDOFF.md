@@ -224,3 +224,13 @@ Deterministic match engine (no external, has unit tests):
 - /portal/jobs-for-you — ranks list_open_jobs against job_preferences (needs migrations 012+016 applied).
 
 ~55 slices total, 66 commits ahead of origin (e028df7), still NOT pushed.
+
+## Batch 15 (2026-12-23, India retarget + employer spine)
+- Plan retargeted UK->India compliance (§13): DPDP Act 2023, IT Act/SPDI, Aadhaar/PAN KYC, GST/TDS, EPF/ESI, CERT-In. Deferred tagged: payments, phone OTP/SMS/WhatsApp, mobile app, video.
+- /crm/duplicates — duplicate candidate detector (shared email/phone), read-only, works live.
+- /portal/data-export — DPDP JSON export of own data (route handler), works live.
+- /portal/delete-account + migration 033_deletion_requests — DPDP erasure request (LOCAL).
+- /crm/pipeline — stage kanban over submissions (advance/reject via staff-update RLS), works live.
+- /crm/job-requests + migration 034_job_requests — hiring need -> approval -> publish (decide_job_request RPC creates job_order), LOCAL.
+- Counts now ~15 done / partials shifting. Migrations 003-034 all LOCAL/unapplied.
+- Next in queue: interview->scorecard->decision chain, offer->onboarding-tasks chain, then agency lifecycle + trust/safety (blind-CV, human-review gate).
