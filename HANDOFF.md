@@ -274,3 +274,10 @@ Deterministic match engine (no external, has unit tests):
 - Migrations LOCAL: 003-039, 042-044 (040 referrals pre-existing? referrals routes pre-existed; 041 removed).
 - Social layer now: connections+PYMK, feed, company-pages(pre-existing), groups+posts, referrals(pre-existing).
 - Next: group events, follow (one-way), then analytics role dashboards + behaviour trends, client portal.
+
+## Batch 22 (2026-12-23, follow + insights)
+- /portal/network: one-way follow (migration 045_follows, toggle_follow/my_following). Social graph complete (connections+PYMK+follow+feed+groups+posts+company-pages).
+- /crm/insights: rule-based automatic nudges (stale jobs/stuck subs/idle interviews/placements ending/prospects), read-only works live.
+- Migrations LOCAL: 003-039, 042-045.
+- BACKLOG THINNING: most remaining [~]/[ ] now need external accounts (payments/SMS/BGV/KYC/calendar/CV-parser), migrations applied to live, nightly cron (no scheduler), or big ML (recommendation learning loop, semantic search). Remaining no-account buildables: client portal (magic-link needs SMTP → deferred), group events (exists), deeper behaviour metrics (mostly done). Approaching genuine exhaustion of the no-account queue.
+- Next wake: scan for any remaining pure-logic/read-only slice; if none, report exhaustion with the blocked list and STOP rescheduling.
