@@ -1,7 +1,7 @@
 # Recruitment Platform — Build Checklist
 
 Derived from `Recruitment platform full product and flow blueprint.docx`.
-Scope: two-sided hiring marketplace (Indeed job funnel + LinkedIn network + agency ATS/CRM), India-first with UK compliance.
+Scope: two-sided hiring marketplace (Indeed job funnel + LinkedIn network + agency ATS/CRM), India-first with India compliance (DPDP Act 2023, IT Act/SPDI, GST/TDS, EPF/ESI, labour codes).
 
 Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI · `[ ]` not started.
 
@@ -18,8 +18,8 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Public, Google-indexable job search (no login to browse)
 
 ## 2. India market realities
-- [ ] Mobile-first candidate app + low-data mode (apply < 30s)
-- [ ] Phone-number identity; phone OTP login; WhatsApp channel
+- [ ] Mobile-first candidate app + low-data mode (apply < 30s) — DEFERRED
+- [ ] Phone-number identity; phone OTP login; WhatsApp channel — DEFERRED
 - [~] CTC in LPA — `lib/format.ts` (`lpa`/`inr`) + salary insights shows ₹ and LPA. Missing: current/expected + fixed/variable split, notice period, buyout flag on candidate/job records
 - [ ] Blue-collar quick-hire flow (no CV, short/voice profile, walk-in drives)
 - [ ] Campus / bulk fresher hiring module
@@ -28,19 +28,19 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Offer-to-join tracking — `/crm/joining` turns accepted offers into tracked joinings (pending→confirmed→joined/no_show/backed_out) with join date + candidate notification (migration 202612190022_joining.sql, local). Missing: automated joining reminders, backup-pipeline suggestions
 - [ ] Employer verification (GSTIN, MCA), no-fee-from-candidates, scam detector, verified badge
 - [ ] Third-party payroll module (EPF, ESI, TDS, GST)
-- [ ] BGV integration (identity, education, employment, address, police)
-- [ ] UPI payments (Razorpay / Cashfree), UPI AutoPay, GST invoices
+- [ ] BGV integration (Aadhaar/PAN identity, education, employment, address, court/police verification) via Indian BGV providers
+- [ ] UPI payments (Razorpay / Cashfree), UPI AutoPay, GST invoices — DEFERRED
 
 ## 3. Signup, login, onboarding
 - [x] Email + password signup (instant, admin-confirmed) → `/signup`
 - [x] Login + session via Supabase SSR
 - [x] Password reset: `/forgot` + `/reset` + `/auth/callback` (needs SMTP)
 - [x] Staff invite by super_admin (one-time temp password) → `/crm/users`
-- [ ] Phone OTP (SMS/WhatsApp), Google, LinkedIn, magic link
+- [ ] Phone OTP (SMS/WhatsApp), Google, LinkedIn, magic link — DEFERRED (phone/SMS); Google/LinkedIn/magic-link still buildable
 - [ ] Limited mode until phone verified
 - [~] Password rules — `lib/password.ts` (min 8 + upper + lower + digit) enforced in signup + reset, hint shown. Missing: breached-password check, 2FA (mandatory for admins)
 - [ ] Bot defence: rate limits, invisible CAPTCHA, disposable-email block
-- [~] DPDP/GDPR consent — signup requires privacy-notice consent + separate marketing and "let employers find me" opt-ins (user_metadata + timestamp); `/privacy` notice page; in-account privacy centre `/portal/privacy` to change opt-ins (works live, no migration). Missing: consent versioning table, data export/delete self-serve
+- [~] DPDP Act 2023 consent — signup requires privacy-notice consent + separate marketing and "let employers find me" opt-ins (user_metadata + timestamp); `/privacy` notice page; in-account privacy centre `/portal/privacy` to change opt-ins (works live, no migration). Missing: consent versioning table, data export/delete self-serve
 - [ ] Suspicious-login alert + "this wasn't me" lockdown; session list + remote logout
 - [~] Candidate onboarding: profile basics and private job preferences exist. Missing: CV upload+parser prefill, work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter
 - [ ] Employer onboarding (company details, GSTIN/CIN/PAN, verification, team invite, plan+pay, guided first job)
@@ -54,7 +54,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Application tracker (Submitted→Viewed→…→Hired/Not selected), SLA nudges, mandatory rejection reason + similar jobs, withdraw
 - [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link, ICS) at `/portal/interviews`; prep kit (tips + upcoming) at `/portal/interview-prep` (works live). Missing: self-schedule/slots, reminders, in-platform/one-way video, rate experience
 - [~] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
-- [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, right-to-work
+- [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, Aadhaar/PAN verification
 - [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
 - [~] Candidate tools: profile-strength `/portal/profile-score`; privacy centre `/portal/privacy`; document vault 7-day share links `/portal/share` (all work live, no migration); offer comparison done. Missing: CV builder, CV score vs job, salary checker, AI mock interview
 
@@ -67,7 +67,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Pipeline kanban — `submissions`/`stages` schema partial; drag-drop board, SLA colours, collaboration (@mentions, scorecards) [ ]
 - [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`; hidden staff scorecards (rating + recommendation + strengths/concerns) at `/crm/scorecards` (migration 202612190027_scorecards.sql, local). Missing: interviewer calendars/slots, interview kit, debrief, no-show auto-reschedule
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
-- [~] Offer & onboarding (offer builder, approval chain, e-sign, references automation, RTW/DBS, payroll handoff, auto-close job)
+- [~] Offer & onboarding (offer builder, approval chain, e-sign, references automation, Aadhaar/PAN + BGV, payroll handoff, auto-close job)
 - [~] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
 - [~] Team/billing/settings — users & roles + audit exist; SSO, billing, integrations [ ]
 
@@ -77,7 +77,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Job order flow — `job_orders` exist; brief intake, fee estimate, split partners, confidential posting, auto-longlist [ ]
 - [~] Candidate submission flow — `submissions` table exists; right-to-represent, dup-submission block, branded CV, client-portal reply, auto-chase [ ]
 - [ ] Client portal (dashboard, shortlist w/ ratings, one-click interview request, feedback history, docs, magic-link login)
-- [~] Placement & fee flow — `placements` table exists; fee/VAT/commission split, invoice+chase, guarantee-period rebate, temp timesheets/margin/IR35 [ ]
+- [~] Placement & fee flow — `placements` table exists; fee/GST/commission split, invoice+chase, guarantee-period rebate, contract timesheets/margin/TDS [ ]
 - [~] Agency analytics — `/crm/client-insights`: open/total roles and active/total placements per client (read-only over existing tables, no migration). Missing: per-consultant league table, forecast
 - [ ] White-label job board on agency domain
 
@@ -102,7 +102,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [x] Notifications — bell dropdown + read state + mark-all-read (topbar); `notifications` table, writes on enroll/interview; candidate preference centre at `/portal/notification-settings` (user_metadata, works live). Missing: full event matrix, quiet hours, channel routing (email/SMS/push/WhatsApp), preference enforcement on sends
 - [ ] Scheduling (two-way Google/M365 sync, round-robin/panel, self-schedule page, ICS)
 - [ ] Video (Daily.co/LiveKit/Twilio rooms, consented recording + transcript, one-way video)
-- [ ] SMS/WhatsApp (Twilio/Meta, approved templates, opt-in, STOP keyword)
+- [ ] SMS/WhatsApp (Twilio/Meta, approved templates, opt-in, STOP keyword) — DEFERRED
 
 ## 10. Trends & analytics engine
 - [~] Event logging — `activities` + `audit_events` partial. Missing: structured event table + full event catalogue (acquisition, search, apply, employer, pipeline, interview, offer, messaging, retention, revenue)
@@ -127,22 +127,23 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Agency CRM subscription (per consultant + client portal)
 - [ ] Placement fee option (success fee)
 - [ ] White-label job board, employer branding, data/reports, candidate premium (later)
-- [ ] Billing mechanics (Stripe subs + one-off, VAT, PDF invoices, dunning, credit ledger, refunds)
+- [ ] Billing mechanics (Razorpay/Cashfree subs + one-off, GST e-invoices, dunning, credit ledger, refunds) — DEFERRED by user
 
-## 13. UK compliance (solicitor review before launch)
-- [ ] UK GDPR/DPA 2018 (lawful basis, consent screens, privacy centre download/delete, retention timers, DPAs)
-- [ ] Retention auto-delete / re-consent after 12 months inactivity
-- [x] Cookies/PECR banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
+## 13. India compliance (legal review before launch)
+- [ ] DPDP Act 2023 (consent notice, purpose limitation, consent-manager, data-principal rights: access/correction/erasure, grievance officer, consent withdrawal, children's data)
+- [ ] IT Act 2000 + SPDI Rules 2011 (reasonable security practices for sensitive personal data — passwords, financial, biometric)
+- [ ] Retention auto-delete / re-consent after inactivity; data-breach notification to Data Protection Board
+- [x] Cookie/consent banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
 - [ ] Automated-decision human review (match scores advise only; no auto-reject without human override)
-- [~] Equality Act 2010 — inclusive wording scanner (`lib/wording.ts`, 6 unit tests in `lib/wording.test.mjs`) at `/crm/wording-check`; match engine uses no protected ranking inputs. Missing: blind-CV mode, scheduled bias audits
-- [ ] Right-to-work (share-code / document verification, date-stamped)
-- [ ] Conduct of Employment Agencies Regs (no candidate fees, terms, permission-to-represent)
-- [ ] Agency Workers Regs (12-week equal treatment reminder + pay comparison)
-- [ ] IR35 status determination stored per contract
-- [~] Pay transparency — compliance report at `/crm/pay-transparency` lists open roles missing a salary band + % compliant (works live). Missing: hard requirement enforced in the job-create form
-- [~] Accessibility WCAG 2.2 AA — skip-to-content link, visible focus outline, prefers-reduced-motion honoured (public). Missing: full audit, keyboard traps, ARIA on complex widgets, contrast pass, workspace coverage
-- [ ] Security (encryption in transit+at rest, RBAC, audit logs, pen test, Cyber Essentials/ISO 27001)
-- [ ] ICO registration
+- [~] Equal Remuneration / non-discrimination — inclusive wording scanner (`lib/wording.ts`, 6 unit tests in `lib/wording.test.mjs`) at `/crm/wording-check`; match engine uses no protected ranking inputs (caste/religion/gender). Missing: blind-CV mode, bias audits
+- [ ] No-fee-from-candidates rule + transparent terms (candidates never charged; fees on employers/clients only)
+- [ ] Right-to-work / identity: Aadhaar (DigiLocker) + PAN verification, date-stamped — no raw Aadhaar storage (mask, use reference)
+- [ ] Contract staffing compliance (EPF, ESI, Professional Tax, gratuity, labour codes — Code on Wages / OSH / Social Security / IR codes)
+- [ ] GST on platform fees + e-invoicing; TDS u/s 194C/194J on vendor payouts; Form 16A
+- [~] Pay transparency — compliance report at `/crm/pay-transparency` lists open roles missing a salary band (LPA) + % compliant (works live). Missing: hard requirement in job-create form
+- [~] Accessibility WCAG 2.2 AA + GIGW (India govt guidelines) — skip-to-content link, visible focus outline, prefers-reduced-motion honoured (public). Missing: full audit, keyboard traps, ARIA on complex widgets, contrast pass, workspace coverage
+- [ ] Security (encryption in transit + at rest, RBAC, audit logs, VAPT / pen test, ISO 27001, CERT-In incident reporting within 6 hours)
+- [ ] Data localisation readiness (sensitive data in India region; RBI rules if payments/KYC stored)
 
 ## 14. Data model (key tables)
 - [x] Identity: `profiles` + roles + `auth.users` (+ `create_profile` trigger). Missing: `consents`, `auth_providers`, session table
@@ -152,7 +153,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Jobs: `job_orders`. Missing: job_versions, job_skills, screening_questions, job_boosts, hiring_team, job_requests
 - [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
 - [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
-- [~] Offers: `offers` added (send/respond RPCs). Missing: versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, rtw_checks
+- [~] Offers: `offers` added (send/respond RPCs). Missing: versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, kyc_checks (Aadhaar/PAN)
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
 - [~] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
