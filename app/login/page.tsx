@@ -24,6 +24,7 @@ export default async function Login({
         {status === "error" && <div className="notice err" role="alert">Sign-in could not be verified.</div>}
         {status === "check" && <div className="notice" role="status">Check your email to confirm your account, then sign in.</div>}
         {status === "reset" && <div className="notice" role="status">Password updated. Sign in with your new password.</div>}
+        {status === "loggedout" && <div className="notice" role="status">Signed out of all devices. Sign in again to continue.</div>}
         <form className="form" action={signIn} style={{ marginTop: "1rem" }}>
           <label>Email<input type="email" name="email" autoComplete="username" required /></label>
           <PasswordField />

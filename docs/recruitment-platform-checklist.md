@@ -41,7 +41,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Password rules — `lib/password.ts` (min 8 + upper + lower + digit) enforced in signup + reset, hint shown. Missing: breached-password check, 2FA (mandatory for admins)
 - [~] Bot defence — disposable-email block at signup (`isDisposableEmail` in `lib/trust.ts`, enforced in `app/signup/actions.ts`; works live). Missing: rate limits, invisible CAPTCHA
 - [~] DPDP Act 2023 consent — signup requires privacy-notice consent + separate marketing and "let employers find me" opt-ins (user_metadata + timestamp); `/privacy` notice page; in-account privacy centre `/portal/privacy` to change opt-ins (works live, no migration). Missing: consent versioning table, data export/delete self-serve
-- [ ] Suspicious-login alert + "this wasn't me" lockdown; session list + remote logout
+- [~] "This wasn't me" lockdown — `/portal/security` shows account + last sign-in and signs out of all devices (`signOut({scope:'global'})`, works live). Missing: suspicious-login detection/alerts, per-session list
 - [~] Candidate onboarding: profile basics and private job preferences exist. Missing: CV upload+parser prefill, work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter
 - [ ] Employer onboarding (company details, GSTIN/CIN/PAN, verification, team invite, plan+pay, guided first job)
 - [ ] Agency onboarding (agency reg, consultants/teams/desks, first client, CSV/ATS import wizard)

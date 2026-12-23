@@ -46,6 +46,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/portal/profile-score", title: "Profile Strength" },
   { prefix: "/portal/notification-settings", title: "Notification Settings" },
   { prefix: "/portal/network", title: "My Network" },
+  { prefix: "/portal/security", title: "Security" },
   { prefix: "/portal/feed", title: "Feed" },
   { prefix: "/portal/groups", title: "Groups" },
   { prefix: "/crm/groups", title: "Groups" },

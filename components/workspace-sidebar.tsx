@@ -222,6 +222,7 @@ export function WorkspaceSidebar({
               { href: "/portal/verify", label: "Verification", icon: "Shield" },
               { href: "/portal/offers", label: "My Offers", icon: "Award" },
               { href: "/portal/network", label: "My Network", icon: "Users" },
+              { href: "/portal/security", label: "Security", icon: "Shield" },
               { href: "/portal/feed", label: "Feed", icon: "Chat" },
               { href: "/portal/groups", label: "Groups", icon: "Users" },
               { href: "/portal/documents", label: "Documents", icon: "Book" },
