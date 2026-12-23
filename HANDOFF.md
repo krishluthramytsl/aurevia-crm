@@ -260,3 +260,10 @@ Deterministic match engine (no external, has unit tests):
 - /portal/feed + migration 039_feed — posts/likes/comments (feed_posts, toggle_reaction RPCs; RLS: all signed-in read, write-own). LOCAL.
 - Migrations 003-039 all LOCAL/unapplied.
 - Next social: company pages, groups/events, referrals. Then remaining analytics (role dashboards, behaviour trends) + client portal.
+
+## Batch 20 (2026-12-23, groups + clobber recovery)
+- MISTAKE + FIX: a company-pages slice (cfb5220) clobbered the EXISTING client-based /crm/company-pages (profile + moderated reviews, public /companies dir) and its company_pages table name collided with migration 202612190009. Reverted: restored original page/actions, dropped migration 202612230041 and the new /portal/companies. LESSON: when the Write tool says "has been updated successfully" (not "File created"), the file EXISTED — stop and git-restore, do not overwrite.
+- /portal/groups + /crm/groups + migration 042_groups — interest groups join/leave (create_group/toggle_group_membership/list_groups RPCs). LOCAL. (groups table verified NOT pre-existing.)
+- Company pages feature already complete pre-session (migration 009): staff profile+reviews at /crm/company-pages, public /companies.
+- Migrations: 003-039, 042 LOCAL (041 removed). Connections 038, feed 039, groups 042.
+- Next: groups events/posts, PYMK, then remaining analytics (role dashboards, behaviour trends) + client portal.
