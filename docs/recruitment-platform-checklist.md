@@ -67,7 +67,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Pipeline kanban — stage board at `/crm/pipeline` (columns submitted→screening→interview→offer→placed/rejected, advance/reject buttons; works live over submissions). Missing: drag-drop, SLA colours, @mentions
 - [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`; hidden staff scorecards (rating + recommendation + strengths/concerns) at `/crm/scorecards` (migration 202612190027_scorecards.sql, local). Missing: interviewer calendars/slots, interview kit, debrief, no-show auto-reschedule
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
-- [~] Offer & onboarding (offer builder, approval chain, e-sign, references automation, Aadhaar/PAN + BGV, payroll handoff, auto-close job)
+- [~] Offer & onboarding — offer send/respond (`/crm/offers`), joining tracking (`/crm/joining`), and onboarding checklist per joining at `/crm/onboarding` (seed India-standard steps via `seed_onboarding` RPC, tick to complete; migration 202612230035_onboarding_tasks.sql local). Missing: offer builder/versions, approval chain, e-sign, references automation, Aadhaar/PAN+BGV capture, payroll handoff, auto-close job
 - [~] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
 - [~] Team/billing/settings — users & roles + audit exist; SSO, billing, integrations [ ]
 
@@ -153,7 +153,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Jobs: `job_orders`. Missing: job_versions, job_skills, screening_questions, job_boosts, hiring_team, job_requests
 - [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
 - [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
-- [~] Offers: `offers` added (send/respond RPCs). Missing: versions, negotiation_messages, e_signatures, onboarding_tasks, reference_requests, kyc_checks (Aadhaar/PAN)
+- [~] Offers: `offers` added (send/respond RPCs). `onboarding_tasks` added (migration 035). Missing: versions, negotiation_messages, e_signatures, reference_requests, kyc_checks (Aadhaar/PAN)
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
 - [~] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
