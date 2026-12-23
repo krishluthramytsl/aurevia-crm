@@ -4,30 +4,77 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-const createSchema = z.object({
-  name: z.string().trim().min(1).max(160),
-  about: z.string().trim().max(4000).optional(),
-  website: z.string().trim().max(300).optional(),
+const pageSchema = z.object({
+  client_id: z.string().uuid(),
+  about: z.string().trim().max(5000).optional(),
+  culture: z.string().trim().max(5000).optional(),
+  benefits: z.string().trim().max(5000).optional(),
+  website: z.string().trim().max(500).url().regex(/^https?:\/\//i).or(z.literal("")).optional(),
+  published: z.boolean(),
 });
 
-export async function createCompany(form: FormData) {
-  const { db } = await requireRole(["super_admin", "admin"]);
-  const input = createSchema.safeParse(Object.fromEntries(form));
+export async function upsertCompanyPage(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = pageSchema.safeParse({
+    ...Object.fromEntries(form),
+    published: form.get("published") === "on",
+  });
   if (!input.success) redirect("/crm/company-pages?status=error");
   const d = input.data;
-  const { error } = await db.rpc("create_company_page", { p_name: d.name, p_about: d.about ?? "", p_website: d.website ?? "" });
-  if (error) redirect("/crm/company-pages?status=error");
+  const { error } = await db.rpc("upsert_company_page", {
+    p_client: d.client_id,
+    p_about: d.about ?? "",
+    p_culture: d.culture ?? "",
+    p_benefits: d.benefits ?? "",
+    p_website: d.website ?? "",
+    p_published: d.published,
+  });
+  if (error) redirect(`/crm/company-pages?client=${d.client_id}&status=error`);
   revalidatePath("/crm/company-pages");
-  redirect("/crm/company-pages?status=created");
+  redirect(`/crm/company-pages?client=${d.client_id}&status=saved`);
 }
 
-export async function postUpdate(form: FormData) {
-  const { db } = await requireRole(["super_admin", "admin"]);
-  const id = z.string().uuid().safeParse(form.get("company_id"));
-  const body = z.string().trim().min(1).max(4000).safeParse(form.get("body"));
-  if (!id.success || !body.success) redirect("/crm/company-pages?status=error");
-  const { error } = await db.rpc("post_company_update", { p_company: id.data, p_body: body.data });
-  if (error) redirect("/crm/company-pages?status=error");
+const reviewSchema = z.object({
+  client_id: z.string().uuid(),
+  author_name: z.string().trim().min(1).max(200),
+  rating: z.coerce.number().int().min(1).max(5),
+  title: z.string().trim().max(200).optional(),
+  body: z.string().trim().max(5000).optional(),
+});
+
+export async function addCompanyReview(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = reviewSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/company-pages?status=error");
+  const d = input.data;
+  const { error } = await db.rpc("add_company_review", {
+    p_client: d.client_id,
+    p_author: d.author_name,
+    p_rating: d.rating,
+    p_title: d.title ?? "",
+    p_body: d.body ?? "",
+  });
+  if (error) redirect(`/crm/company-pages?client=${d.client_id}&status=error`);
   revalidatePath("/crm/company-pages");
-  redirect("/crm/company-pages?status=posted");
+  redirect(`/crm/company-pages?client=${d.client_id}&status=reviewed`);
+}
+
+const statusSchema = z.object({
+  id: z.string().uuid(),
+  client_id: z.string().uuid(),
+  status: z.enum(["pending", "published", "rejected"]),
+});
+
+export async function setReviewStatus(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = statusSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/company-pages?status=error");
+  const d = input.data;
+  const { error } = await db.rpc("set_review_status", {
+    p_id: d.id,
+    p_status: d.status,
+  });
+  if (error) redirect(`/crm/company-pages?client=${d.client_id}&status=error`);
+  revalidatePath("/crm/company-pages");
+  redirect(`/crm/company-pages?client=${d.client_id}&status=moderated`);
 }

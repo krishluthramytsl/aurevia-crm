@@ -84,10 +84,10 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 7. Network / social layer (LinkedIn side) — build after core loop
 - [~] Connections — request/accept/decline/block at `/portal/network` (migration 202612230038_connections.sql local: connections table + request_connection/respond_connection/network_connections/discoverable_people RPCs; respects the "discoverable" opt-in; notifies on request/accept). Missing: PYMK suggestions, follow (one-way)
 - [~] Feed — posts + like (toggle) + comments at `/portal/feed` (migration 202612230039_feed.sql local: posts/post_reactions/post_comments + feed_posts/toggle_reaction RPCs). Missing: reposts, ranking, moderation
-- [~] Company pages — staff create pages + post updates at `/crm/company-pages`; members browse/follow + see updates at `/portal/companies`; followers notified on each update (migration 202612230041_company_pages.sql local: company_pages/company_followers/company_updates + create_company_page/post_company_update/toggle_company_follow/list_companies RPCs). Missing: employees list, analytics
+- [~] Company pages — staff manage per-client public profile + moderated reviews at `/crm/company-pages`, public directory at `/companies` (migration 202612190009_company_pages.sql: company_pages/company_reviews + upsert/review/moderate RPCs). Missing: employees list, follow, analytics
 - [~] Referrals — candidate refers a friend at `/portal/refer` (+ own tracking), staff outcome queue `/crm/referrals` with reward note (migration 202612190020_referrals.sql, local). Missing: referral links, per-job bonus, automated payout trigger
 - [~] Reviews & salaries — salary data points submitted at `/portal/salaries`, staff moderation `/crm/salaries`, published median/range aggregates by role (migration 202612190024_salary.sql, local). Missing: anonymous verified reviews, ≥5 threshold gating, company response, removal flow
-- [ ] Groups & events (industry/location groups, webinars, virtual career events)
+- [~] Groups & events — interest groups with join/leave at `/portal/groups`, staff create at `/crm/groups` (migration 202612230042_groups.sql local: groups/group_members + create_group/toggle_group_membership/list_groups RPCs). Missing: events, webinars, virtual career fairs, group posts
 
 ## 8. Search, matching, recommendation engine
 - [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise)
