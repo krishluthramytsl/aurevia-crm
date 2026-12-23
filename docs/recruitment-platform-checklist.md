@@ -87,7 +87,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Company pages — staff manage per-client public profile + moderated reviews at `/crm/company-pages`, public directory at `/companies` (migration 202612190009_company_pages.sql: company_pages/company_reviews + upsert/review/moderate RPCs). Missing: employees list, follow, analytics
 - [~] Referrals — candidate refers a friend at `/portal/refer` (+ own tracking), staff outcome queue `/crm/referrals` with reward note (migration 202612190020_referrals.sql, local). Missing: referral links, per-job bonus, automated payout trigger
 - [~] Reviews & salaries — salary data points submitted at `/portal/salaries`, staff moderation `/crm/salaries`, published median/range aggregates by role (migration 202612190024_salary.sql, local). Missing: anonymous verified reviews, ≥5 threshold gating, company response, removal flow
-- [~] Groups & events — interest groups with join/leave at `/portal/groups`, staff create at `/crm/groups` (migration 202612230042_groups.sql local: groups/group_members + create_group/toggle_group_membership/list_groups RPCs). Missing: events, webinars, virtual career fairs, group posts
+- [~] Groups & events — interest groups with join/leave + member-only discussion posts at `/portal/groups`, staff create at `/crm/groups` (migrations 202612230042_groups.sql + 202612230043_group_posts.sql local; create_group/toggle_group_membership/list_groups/group_feed RPCs). Missing: events, webinars, virtual career fairs
 
 ## 8. Search, matching, recommendation engine
 - [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise)
