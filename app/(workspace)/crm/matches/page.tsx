@@ -44,6 +44,10 @@ export default async function Matches({
         </div>
       </div>
 
+      <div className="notice" role="note">
+        Match scores are advisory only. They rank, never decide — a human reviews every candidate before any outcome.
+      </div>
+
       <form method="get" className="panel" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
         <select name="job" defaultValue={jobId ?? ""} style={{ flex: 1, minWidth: 240 }} aria-label="Job">
           <option value="" disabled>Select an open job…</option>

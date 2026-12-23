@@ -44,7 +44,12 @@ export default async function Pipeline({
         </div>
       </div>
       {status === "moved" && <div className="notice ok" role="status">Stage updated.</div>}
+      {status === "needreason" && <div className="notice err" role="alert">A rejection needs a reason — type one in the box before rejecting.</div>}
       {status === "error" && <div className="notice err" role="alert">Could not move.</div>}
+
+      <div className="notice" role="note">
+        Match and screening scores are advisory. A human makes every decision; rejections require a reason.
+      </div>
 
       <div className="kanban" style={{ display: "flex", gap: "0.75rem", overflowX: "auto", alignItems: "flex-start" }}>
         {STAGES.map((stage) => {
@@ -67,9 +72,10 @@ export default async function Pipeline({
                         </form>
                       )}
                       {stage !== "rejected" && stage !== "placed" && (
-                        <form action={moveStage}>
+                        <form action={moveStage} style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap" }}>
                           <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="stage" value="rejected" />
+                          <input name="reason" required maxLength={500} placeholder="Reason" aria-label="Rejection reason" style={{ width: "7rem", fontSize: "0.75rem" }} />
                           <SubmitButton pendingLabel="…">Reject</SubmitButton>
                         </form>
                       )}

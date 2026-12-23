@@ -134,7 +134,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] IT Act 2000 + SPDI Rules 2011 (reasonable security practices for sensitive personal data — passwords, financial, biometric)
 - [ ] Retention auto-delete / re-consent after inactivity; data-breach notification to Data Protection Board
 - [x] Cookie/consent banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
-- [ ] Automated-decision human review (match scores advise only; no auto-reject without human override)
+- [x] Automated-decision human review — advisory banners on `/crm/matches` + `/crm/pipeline` (scores rank, never decide); pipeline rejection requires a human reason, appended to submission notes (works live)
 - [~] Equal Remuneration / non-discrimination — inclusive wording scanner (`lib/wording.ts`, 6 unit tests in `lib/wording.test.mjs`) at `/crm/wording-check`; match engine uses no protected ranking inputs (caste/religion/gender). blind-CV mode at `/crm/blind-review` (identity columns never selected; works live). Missing: scheduled bias audits
 - [ ] No-fee-from-candidates rule + transparent terms (candidates never charged; fees on employers/clients only)
 - [ ] Right-to-work / identity: Aadhaar (DigiLocker) + PAN verification, date-stamped — no raw Aadhaar storage (mask, use reference)
