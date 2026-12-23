@@ -281,3 +281,10 @@ Deterministic match engine (no external, has unit tests):
 - Migrations LOCAL: 003-039, 042-045.
 - BACKLOG THINNING: most remaining [~]/[ ] now need external accounts (payments/SMS/BGV/KYC/calendar/CV-parser), migrations applied to live, nightly cron (no scheduler), or big ML (recommendation learning loop, semantic search). Remaining no-account buildables: client portal (magic-link needs SMTP → deferred), group events (exists), deeper behaviour metrics (mostly done). Approaching genuine exhaustion of the no-account queue.
 - Next wake: scan for any remaining pure-logic/read-only slice; if none, report exhaustion with the blocked list and STOP rescheduling.
+
+## Batch 23 (2026-12-23, admin + reporting)
+- /crm/job-moderation + migration 046_job_moderation — job_orders.moderation (ok/flagged/removed) + set_job_moderation RPC (audit-logged). LOCAL.
+- /crm/applications-report — job_applications status report (shortlist/withdrawn rates), read-only works live.
+- Migrations LOCAL: 003-039, 042-046.
+- Found 2 qualifying slices this wake; no-account queue now VERY thin. Next wake likely hits exhaustion.
+- Remaining blocked: payments/SMS/WhatsApp/video/CV-parser/BGV/Aadhaar-KYC/calendar/SMTP (external accounts); recommendation learning loop + semantic search (ML); nightly summary tables (cron, no scheduler); client portal (magic-link needs SMTP); DB-backed features error live until migrations 003-046 applied.
