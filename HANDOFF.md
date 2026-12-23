@@ -295,3 +295,9 @@ Deterministic match engine (no external, has unit tests):
 - lib/citytier.ts (7 tests) + /crm/city-tiers — India metro/tier1/tier2/remote classifier + open-roles-by-tier report (live).
 - Migrations LOCAL: 003-039, 042-046 (no new migration this batch).
 - Still possibly buildable no-account: blue-collar short/no-CV profile (overlaps profile), bulk fresher CSV import (bigger). Everything else blocked (external account / apply migrations / ML / cron / SMTP).
+
+## Batch 25 (2026-12-23, bulk import; blue-collar skipped as dup)
+- lib/csv.ts (CSV parser + candidate mapper, 8 tests) + /crm/bulk-import — paste CSV, insert up to 500 candidates (works live via candidates staff-insert RLS).
+- Blue-collar quick-profile SKIPPED: duplicates /portal/profile.
+- Migrations LOCAL: 003-039, 042-046 (no new migration this batch).
+- This is effectively the LAST no-account buildable. Next wake should confirm exhaustion and STOP.
