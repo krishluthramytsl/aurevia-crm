@@ -242,3 +242,9 @@ Deterministic match engine (no external, has unit tests):
 - lib/trust.ts (7 tests) + /crm/trust-review — fake-profile heuristic score, works live.
 - Migrations 003-036 all LOCAL/unapplied.
 - Next: automated-decision human-review gate, bot defence, auth providers (Google/LinkedIn/magic-link), then agency client portal + social layer.
+
+## Batch 17 (2026-12-23, bot defence + agency consent)
+- Signup blocks disposable email (isDisposableEmail in lib/trust.ts, enforced app/signup/actions.ts), works live.
+- Submission right-to-represent consent: migration 037_submission_consent (consent_to_represent+consent_at, LOCAL); required checkbox in new-submission modal; dup-block already existed (23505).
+- Migrations 003-037 all LOCAL/unapplied.
+- Next: automated-decision human-review gate (advisory banner + reject reason), auth providers (Google/LinkedIn/magic-link), client portal, role dashboards, then social layer.
