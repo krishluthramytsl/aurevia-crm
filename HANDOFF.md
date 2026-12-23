@@ -301,3 +301,13 @@ Deterministic match engine (no external, has unit tests):
 - Blue-collar quick-profile SKIPPED: duplicates /portal/profile.
 - Migrations LOCAL: 003-039, 042-046 (no new migration this batch).
 - This is effectively the LAST no-account buildable. Next wake should confirm exhaustion and STOP.
+
+## Batch 26 (2026-12-23) — FINAL / loop stopped
+Confirm scan: no genuinely-new, no-account, no-migration, no-ML, no-cron, no-SMTP, non-duplicate slice remains. Only #139 (no-fee transparency page) was arguably buildable but is thin filler overlapping /terms + /pricing — not built.
+
+Checklist: 14 done / 73 partial / 37 todo. 39 commits ahead of origin/master (unpushed). Migrations 003-046 all LOCAL/unapplied (shared Supabase untouched per the local-only directive).
+
+Loop STOPPED (ScheduleWakeup stop:true). Continuing requires a USER decision:
+1. Apply migrations 003-046 to live Supabase (unblocks ~all DB-backed partials). This writes to shared Supabase — explicit user go-ahead required; not done autonomously.
+2. Provide external accounts/credentials for: payments (Razorpay/Cashfree), SMS/WhatsApp (Twilio/Meta), video (Daily/LiveKit), CV parser, BGV provider, Aadhaar/PAN (DigiLocker), calendar OAuth (Google/M365), SMTP (password-reset + magic-link + client-portal invite).
+3. Decide on ML (recommendation learning loop, semantic/embedding search) and cron (nightly summary tables, automated check-in/alert sends) infra.
