@@ -24,7 +24,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Blue-collar quick-hire flow (no CV, short/voice profile, walk-in drives)
 - [ ] Campus / bulk fresher hiring module
 - [ ] Multi-language UI (English, Hindi, regional), job-post translation, voice input
-- [ ] City tiers, relocation, WFH/hybrid filters
+- [~] City tiers, relocation, WFH/hybrid — `lib/citytier.ts` (metro/tier1/tier2/remote classifier, 7 tests in `lib/citytier.test.mjs`) + open-roles-by-tier report `/crm/city-tiers` (works live). Missing: tier filter wired into public job search + candidate relocation preference
 - [~] Offer-to-join tracking — `/crm/joining` turns accepted offers into tracked joinings (pending→confirmed→joined/no_show/backed_out) with join date + candidate notification (migration 202612190022_joining.sql, local). Missing: automated joining reminders, backup-pipeline suggestions
 - [ ] Employer verification (GSTIN, MCA), no-fee-from-candidates, scam detector, verified badge
 - [ ] Third-party payroll module (EPF, ESI, TDS, GST)
