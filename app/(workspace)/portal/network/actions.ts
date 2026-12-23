@@ -24,3 +24,13 @@ export async function respondConnection(form: FormData) {
   revalidatePath("/portal/network");
   redirect("/portal/network?status=done");
 }
+
+export async function toggleFollow(form: FormData) {
+  const { db } = await requireRole(["user", "admin", "super_admin"]);
+  const to = z.string().uuid().safeParse(form.get("followee"));
+  if (!to.success) redirect("/portal/network?status=error");
+  const { error } = await db.rpc("toggle_follow", { p_followee: to.data });
+  if (error) redirect("/portal/network?status=error");
+  revalidatePath("/portal/network");
+  redirect("/portal/network");
+}

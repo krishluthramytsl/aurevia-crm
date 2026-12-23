@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { requestConnection, respondConnection } from "./actions";
+import { requestConnection, respondConnection, toggleFollow } from "./actions";
 
 type Conn = { id: string; other_id: string; other_name: string | null; status: string; incoming: boolean };
 type Person = { id: string; full_name: string | null };
@@ -14,14 +14,17 @@ export default async function Network({
     requireRole(["user", "admin", "super_admin"]),
     searchParams,
   ]);
-  const [{ data: cData }, { data: pData }, { data: kData }] = await Promise.all([
+  const [{ data: cData }, { data: pData }, { data: kData }, { data: fData }] = await Promise.all([
     db.rpc("network_connections"),
     db.rpc("discoverable_people"),
     db.rpc("people_you_may_know", { p_limit: 20 }),
+    db.rpc("my_following"),
   ]);
   const conns = (cData as Conn[]) ?? [];
   const people = (pData as Person[]) ?? [];
   const pymk = (kData as (Person & { mutuals: number })[]) ?? [];
+  const following = (fData as Person[]) ?? [];
+  const followingIds = new Set(following.map((f) => f.id));
 
   const incoming = conns.filter((c) => c.incoming && c.status === "pending");
   const outgoing = conns.filter((c) => !c.incoming && c.status === "pending");
@@ -80,11 +83,24 @@ export default async function Network({
         </section>
       )}
 
+      {following.length > 0 && (
+        <section className="panel">
+          <h2 style={{ marginTop: 0 }}>Following ({following.length})</h2>
+          <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+            {following.map((f) => <li key={f.id}>{f.full_name || "Member"}</li>)}
+          </ul>
+        </section>
+      )}
+
       <section className="panel scroll">
         <h2>Discover people ({people.length})</h2>
         {people.length ? people.map((p) => (
           <div key={p.id} style={{ display: "flex", gap: "0.5rem", alignItems: "center", padding: "0.3rem 0" }}>
             <span style={{ flex: 1 }}>{p.full_name || "Member"}</span>
+            <form action={toggleFollow}>
+              <input type="hidden" name="followee" value={p.id} />
+              <SubmitButton pendingLabel="…">{followingIds.has(p.id) ? "Unfollow" : "Follow"}</SubmitButton>
+            </form>
             <form action={requestConnection}>
               <input type="hidden" name="addressee" value={p.id} />
               <SubmitButton pendingLabel="…">Connect</SubmitButton>
