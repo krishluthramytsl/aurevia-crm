@@ -31,6 +31,11 @@ function emailDomain(email: string): string {
   return at === -1 ? "" : email.slice(at + 1).trim().toLowerCase();
 }
 
+// Bot defence: reject throwaway inboxes at signup.
+export function isDisposableEmail(email: string): boolean {
+  return DISPOSABLE.has(emailDomain((email ?? "").trim()));
+}
+
 function digits(s: string): string {
   return s.replace(/\D/g, "");
 }

@@ -39,7 +39,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Phone OTP (SMS/WhatsApp), Google, LinkedIn, magic link — DEFERRED (phone/SMS); Google/LinkedIn/magic-link still buildable
 - [ ] Limited mode until phone verified
 - [~] Password rules — `lib/password.ts` (min 8 + upper + lower + digit) enforced in signup + reset, hint shown. Missing: breached-password check, 2FA (mandatory for admins)
-- [ ] Bot defence: rate limits, invisible CAPTCHA, disposable-email block
+- [~] Bot defence — disposable-email block at signup (`isDisposableEmail` in `lib/trust.ts`, enforced in `app/signup/actions.ts`; works live). Missing: rate limits, invisible CAPTCHA
 - [~] DPDP Act 2023 consent — signup requires privacy-notice consent + separate marketing and "let employers find me" opt-ins (user_metadata + timestamp); `/privacy` notice page; in-account privacy centre `/portal/privacy` to change opt-ins (works live, no migration). Missing: consent versioning table, data export/delete self-serve
 - [ ] Suspicious-login alert + "this wasn't me" lockdown; session list + remote logout
 - [~] Candidate onboarding: profile basics and private job preferences exist. Missing: CV upload+parser prefill, work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter

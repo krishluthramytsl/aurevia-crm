@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { database, config } from "@/lib/supabase";
 import { createClient } from "@supabase/supabase-js";
 import { isStrongPassword } from "@/lib/password";
+import { isDisposableEmail } from "@/lib/trust";
 import { z } from "zod";
 
 const schema = z.object({
@@ -17,6 +18,8 @@ export async function signUp(form: FormData) {
   if (!input.success) redirect("/signup?status=error");
   const { full_name, email, password, service } = input.data;
   if (!isStrongPassword(password)) redirect("/signup?status=weak");
+  // Bot defence: reject disposable/throwaway email providers.
+  if (isDisposableEmail(email)) redirect("/signup?status=disposable");
   // DPDP: explicit consent to the privacy notice is required to create an account.
   if (form.get("consent") !== "on") redirect("/signup?status=consent");
   // Separate, optional opt-ins (default off). Stored with a timestamp for auditability.
