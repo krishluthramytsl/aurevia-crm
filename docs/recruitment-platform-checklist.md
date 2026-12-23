@@ -22,7 +22,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Phone-number identity; phone OTP login; WhatsApp channel — DEFERRED
 - [~] CTC in LPA — `lib/format.ts` (`lpa`/`inr`) + salary insights shows ₹ and LPA. Missing: current/expected + fixed/variable split, notice period, buyout flag on candidate/job records
 - [ ] Blue-collar quick-hire flow (no CV, short/voice profile, walk-in drives)
-- [ ] Campus / bulk fresher hiring module
+- [~] Campus / bulk fresher hiring — bulk CSV candidate import at `/crm/bulk-import` (`lib/csv.ts` parser, 8 tests in `lib/csv.test.mjs`; name/email/phone/skills/visa aliases, up to 500 rows; works live). Missing: dedicated campus-drive scheduling (walk-in events exist), result/offer batch actions
 - [ ] Multi-language UI (English, Hindi, regional), job-post translation, voice input
 - [~] City tiers, relocation, WFH/hybrid — `lib/citytier.ts` (metro/tier1/tier2/remote classifier, 7 tests in `lib/citytier.test.mjs`) + open-roles-by-tier report `/crm/city-tiers` (works live). Missing: tier filter wired into public job search + candidate relocation preference
 - [~] Offer-to-join tracking — `/crm/joining` turns accepted offers into tracked joinings (pending→confirmed→joined/no_show/backed_out) with join date + candidate notification (migration 202612190022_joining.sql, local). Missing: automated joining reminders, backup-pipeline suggestions

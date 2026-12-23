@@ -107,6 +107,7 @@ const groups: Group[] = [
     items: [
       { href: "/crm/leads", label: "Lead Generation", icon: "Target" },
       { href: "/crm/candidates/enroll", label: "Enroll Candidate", icon: "UserPlus" },
+      { href: "/crm/bulk-import", label: "Bulk Import", icon: "UserPlus", super: true },
       { href: "/crm/candidates", label: "Candidates", icon: "IdCard" },
       { href: "/crm/hrms", label: "HRMS", icon: "Building" },
     ],

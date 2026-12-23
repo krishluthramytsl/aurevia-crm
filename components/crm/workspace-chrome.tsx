@@ -23,6 +23,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/applications-report", title: "Applications Report" },
   { prefix: "/crm/check-ins", title: "Post-hire Check-ins" },
   { prefix: "/crm/city-tiers", title: "City Tiers" },
+  { prefix: "/crm/bulk-import", title: "Bulk Import" },
   { prefix: "/crm/insights", title: "Insights" },
   { prefix: "/crm/job-moderation", title: "Job Moderation" },
   { prefix: "/crm/matches", title: "Candidate Matches" },
