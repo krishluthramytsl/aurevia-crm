@@ -288,3 +288,10 @@ Deterministic match engine (no external, has unit tests):
 - Migrations LOCAL: 003-039, 042-046.
 - Found 2 qualifying slices this wake; no-account queue now VERY thin. Next wake likely hits exhaustion.
 - Remaining blocked: payments/SMS/WhatsApp/video/CV-parser/BGV/Aadhaar-KYC/calendar/SMTP (external accounts); recommendation learning loop + semantic search (ML); nightly summary tables (cron, no scheduler); client portal (magic-link needs SMTP); DB-backed features error live until migrations 003-046 applied.
+
+## Batch 24 (2026-12-23, final-scan finds 3)
+- /crm/check-ins — post-hire 30/90/180-day milestone report (read-only, live).
+- /portal/security — "sign out everywhere" (signOut scope global, live) + login loggedout notice.
+- lib/citytier.ts (7 tests) + /crm/city-tiers — India metro/tier1/tier2/remote classifier + open-roles-by-tier report (live).
+- Migrations LOCAL: 003-039, 042-046 (no new migration this batch).
+- Still possibly buildable no-account: blue-collar short/no-CV profile (overlaps profile), bulk fresher CSV import (bigger). Everything else blocked (external account / apply migrations / ML / cron / SMTP).
