@@ -1,0 +1,42 @@
+"use server";
+import { requireRole } from "@/lib/access";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+const createSchema = z.object({
+  client_id: z.string().uuid().optional().or(z.literal("")),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(8000).optional(),
+  openings: z.coerce.number().int().min(1).max(9999).default(1),
+  employment_type: z.enum(["fulltime", "contract", "contract_to_hire"]).default("fulltime"),
+});
+
+export async function createRequest(form: FormData) {
+  const { db, profile } = await requireRole(["super_admin", "admin"]);
+  const input = createSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/job-requests?status=error");
+  const d = input.data;
+  const { error } = await db.from("job_requests").insert({
+    client_id: d.client_id || null,
+    title: d.title,
+    description: d.description || null,
+    openings: d.openings,
+    employment_type: d.employment_type,
+    requested_by: profile.id,
+  });
+  if (error) redirect("/crm/job-requests?status=error");
+  revalidatePath("/crm/job-requests");
+  redirect("/crm/job-requests?status=created");
+}
+
+export async function decideRequest(form: FormData) {
+  const { db } = await requireRole(["super_admin", "admin"]);
+  const id = z.string().uuid().safeParse(form.get("id"));
+  const approve = form.get("approve") === "true";
+  if (!id.success) redirect("/crm/job-requests?status=error");
+  const { error } = await db.rpc("decide_job_request", { p_id: id.data, p_approve: approve });
+  if (error) redirect("/crm/job-requests?status=decideerror");
+  revalidatePath("/crm/job-requests");
+  redirect("/crm/job-requests?status=decided");
+}

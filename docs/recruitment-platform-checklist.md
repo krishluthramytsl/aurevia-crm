@@ -59,7 +59,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Candidate tools: profile-strength `/portal/profile-score`; privacy centre `/portal/privacy`; document vault 7-day share links `/portal/share` (all work live, no migration); offer comparison done. Missing: CV builder, CV score vs job, salary checker, AI mock interview
 
 ## 5. Employer & recruiter flows
-- [~] Hiring need → job request (approval routing) — `job_requests` not present; build
+- [x] Hiring need → job request → approval → publish — `/crm/job-requests` (raise request; super-admin approves via `decide_job_request` RPC which creates a job_order + links it, or rejects; audit-logged). migration 202612230034_job_requests.sql (local)
 - [~] Job creation wizard — `job_orders` table + create modal exist; full wizard (pay warnings, AI draft, bias checker, screening questions, pipeline template, promotion, compliance check) [ ]
 - [x] Lead queue: claim, status, enroll, convert-to-client → `/crm/leads`
 - [~] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, outreach sequences; bench rediscovery (candidates idle 90+ days) at `/crm/rediscovery` (works live). Missing: semantic search, match reasons, outreach sequences
