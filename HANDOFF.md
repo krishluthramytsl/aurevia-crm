@@ -234,3 +234,11 @@ Deterministic match engine (no external, has unit tests):
 - /crm/job-requests + migration 034_job_requests — hiring need -> approval -> publish (decide_job_request RPC creates job_order), LOCAL.
 - Counts now ~15 done / partials shifting. Migrations 003-034 all LOCAL/unapplied.
 - Next in queue: interview->scorecard->decision chain, offer->onboarding-tasks chain, then agency lifecycle + trust/safety (blind-CV, human-review gate).
+
+## Batch 16 (2026-12-23, trust/safety + lifecycle)
+- /crm/blind-review — blind-CV mode (identity cols never selected), works live.
+- /crm/onboarding + migration 035_onboarding_tasks — offer->joining->onboarding checklist (seed_onboarding RPC), LOCAL.
+- /crm/placements — submission->placement conversion ("Ready to place" panel) + migration 036_place_submission RPC, LOCAL.
+- lib/trust.ts (7 tests) + /crm/trust-review — fake-profile heuristic score, works live.
+- Migrations 003-036 all LOCAL/unapplied.
+- Next: automated-decision human-review gate, bot defence, auth providers (Google/LinkedIn/magic-link), then agency client portal + social layer.
