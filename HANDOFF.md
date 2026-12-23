@@ -248,3 +248,9 @@ Deterministic match engine (no external, has unit tests):
 - Submission right-to-represent consent: migration 037_submission_consent (consent_to_represent+consent_at, LOCAL); required checkbox in new-submission modal; dup-block already existed (23505).
 - Migrations 003-037 all LOCAL/unapplied.
 - Next: automated-decision human-review gate (advisory banner + reject reason), auth providers (Google/LinkedIn/magic-link), client portal, role dashboards, then social layer.
+
+## Batch 18 (2026-12-23, human-review gate + social login)
+- Human-review gate: advisory banners on /crm/matches + /crm/pipeline; pipeline rejection requires a reason (appended to submission notes). Works live.
+- Social login: Google + LinkedIn (linkedin_oidc) OAuth buttons on /login via signInWithProvider -> signInWithOAuth, reuses /auth/callback. Code complete; needs providers enabled in Supabase dashboard (user action) to work live.
+- Migrations 003-037 all LOCAL/unapplied.
+- Next: agency client portal (magic-link), role dashboards, behaviour trends, then social layer (connections/feed/company pages/groups).
