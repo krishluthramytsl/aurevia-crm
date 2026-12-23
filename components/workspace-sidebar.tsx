@@ -61,6 +61,7 @@ const groups: Group[] = [
     items: [
       { href: "/crm/home", label: "Home", icon: "Home" },
       { href: "/crm/search", label: "Search", icon: "Target" },
+      { href: "/crm/pipeline", label: "Pipeline", icon: "Target" },
       { href: "/crm/matches", label: "Matches", icon: "Target" },
       { href: "/crm/match-overview", label: "Match Overview", icon: "Target" },
       { href: "/crm/wording-check", label: "Wording Check", icon: "AlertCircle" },
