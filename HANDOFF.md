@@ -254,3 +254,9 @@ Deterministic match engine (no external, has unit tests):
 - Social login: Google + LinkedIn (linkedin_oidc) OAuth buttons on /login via signInWithProvider -> signInWithOAuth, reuses /auth/callback. Code complete; needs providers enabled in Supabase dashboard (user action) to work live.
 - Migrations 003-037 all LOCAL/unapplied.
 - Next: agency client portal (magic-link), role dashboards, behaviour trends, then social layer (connections/feed/company pages/groups).
+
+## Batch 19 (2026-12-23, social layer start)
+- /portal/network + migration 038_connections — connections (request/accept/decline/block), respects discoverable opt-in, notifies. RPCs: request_connection, respond_connection, network_connections, discoverable_people. LOCAL.
+- /portal/feed + migration 039_feed — posts/likes/comments (feed_posts, toggle_reaction RPCs; RLS: all signed-in read, write-own). LOCAL.
+- Migrations 003-039 all LOCAL/unapplied.
+- Next social: company pages, groups/events, referrals. Then remaining analytics (role dashboards, behaviour trends) + client portal.
