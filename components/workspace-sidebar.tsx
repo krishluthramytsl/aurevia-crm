@@ -70,6 +70,7 @@ const groups: Group[] = [
       { href: "/crm/pay-transparency", label: "Pay Transparency", icon: "AlertCircle" },
       { href: "/crm/duplicates", label: "Duplicates", icon: "Users", super: true },
       { href: "/crm/blind-review", label: "Blind Review", icon: "Shield" },
+      { href: "/crm/trust-review", label: "Trust Review", icon: "AlertCircle", super: true },
       { href: "/crm/funnel", label: "Funnel", icon: "BarChart" },
       { href: "/crm/demand", label: "Demand", icon: "TrendingUp" },
       { href: "/crm/rate-trends", label: "Rate Trends", icon: "BarChart" },

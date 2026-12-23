@@ -95,7 +95,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Match score 0–100 with reasons + gaps — deterministic engine `lib/match.ts` (skill overlap + location + work-auth presence, no protected characteristics; 6 unit tests in `lib/match.test.mjs`) at `/crm/matches` (works live, advisory only). Missing: semantic/embedding match, quarterly bias audit
 - [~] Recommendations — employer "new matches" overview `/crm/match-overview` + candidate "jobs for you" feed `/portal/jobs-for-you` (ranks list_open_jobs against job_preferences via the engine; needs migrations 012+016 applied). Missing: silver medallists, cold-start, behaviour blend
 - [ ] Learning loop (signal logging, weekly retrain, A/B framework)
-- [~] Search fraud filters — duplicate candidate detector (shared email/phone) at `/crm/duplicates` (works live). Missing: scam detector, auto-merge, spam/fake-profile score
+- [~] Search fraud filters — duplicate candidate detector `/crm/duplicates` + fake-profile/trust score `/crm/trust-review` (`lib/trust.ts`, 7 tests in `lib/trust.test.mjs`: disposable email, malformed email, fake name, bad phone; works live). Missing: scam detector, auto-merge
 
 ## 9. Messaging, notifications, scheduling, video
 - [~] Messaging — basic `messages` table + portal/CRM threads. Missing: per-job threads w/ linked application, credit-gated cold outreach, attachments+virus scan, email reply bridge, templates
