@@ -43,6 +43,8 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/portal/notification-settings", title: "Notification Settings" },
   { prefix: "/portal/network", title: "My Network" },
   { prefix: "/portal/feed", title: "Feed" },
+  { prefix: "/portal/companies", title: "Companies" },
+  { prefix: "/crm/company-pages", title: "Company Pages" },
   { prefix: "/portal/delete-account", title: "Delete Account" },
   { prefix: "/portal/privacy", title: "Privacy Centre" },
   { prefix: "/portal/share", title: "Share Documents" },

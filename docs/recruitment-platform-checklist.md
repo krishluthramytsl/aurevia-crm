@@ -84,7 +84,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 7. Network / social layer (LinkedIn side) — build after core loop
 - [~] Connections — request/accept/decline/block at `/portal/network` (migration 202612230038_connections.sql local: connections table + request_connection/respond_connection/network_connections/discoverable_people RPCs; respects the "discoverable" opt-in; notifies on request/accept). Missing: PYMK suggestions, follow (one-way)
 - [~] Feed — posts + like (toggle) + comments at `/portal/feed` (migration 202612230039_feed.sql local: posts/post_reactions/post_comments + feed_posts/toggle_reaction RPCs). Missing: reposts, ranking, moderation
-- [ ] Company pages (employees, updates, analytics)
+- [~] Company pages — staff create pages + post updates at `/crm/company-pages`; members browse/follow + see updates at `/portal/companies`; followers notified on each update (migration 202612230041_company_pages.sql local: company_pages/company_followers/company_updates + create_company_page/post_company_update/toggle_company_follow/list_companies RPCs). Missing: employees list, analytics
 - [~] Referrals — candidate refers a friend at `/portal/refer` (+ own tracking), staff outcome queue `/crm/referrals` with reward note (migration 202612190020_referrals.sql, local). Missing: referral links, per-job bonus, automated payout trigger
 - [~] Reviews & salaries — salary data points submitted at `/portal/salaries`, staff moderation `/crm/salaries`, published median/range aggregates by role (migration 202612190024_salary.sql, local). Missing: anonymous verified reviews, ≥5 threshold gating, company response, removal flow
 - [ ] Groups & events (industry/location groups, webinars, virtual career events)
