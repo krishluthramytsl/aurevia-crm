@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/access";
 import { Award, TrendingUp, AlertCircle, Refresh, Briefcase } from "@/components/crm/icons";
 import { tally, money } from "../shared";
-import { updatePlacement, updatePlacementStatus } from "./actions";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { placeSubmission, updatePlacement, updatePlacementStatus } from "./actions";
 
 const TABS = ["all", "active", "completed"] as const;
 const STATUSES = ["active", "completed", "backed_out", "refund"] as const;
@@ -75,6 +76,20 @@ export default async function Placements({
     });
   }
 
+  // Submissions ready to convert: at interview/offer stage and not already placed.
+  const [{ data: elig }, { data: placedRows }, { data: candRows }, { data: jobRows }] = await Promise.all([
+    db.from("submissions").select("id,stage,candidate_id,job_order_id").in("stage", ["interview", "offer"]).limit(500),
+    db.from("placements").select("submission_id"),
+    db.from("candidates").select("id,name").limit(100000),
+    db.from("job_orders").select("id,title").limit(100000),
+  ]);
+  const placedSet = new Set((placedRows ?? []).map((p) => p.submission_id as string));
+  const candName = new Map(((candRows as { id: string; name: string }[]) ?? []).map((c) => [c.id, c.name]));
+  const jobTitle = new Map(((jobRows as { id: string; title: string }[]) ?? []).map((j) => [j.id, j.title]));
+  const eligible = ((elig as { id: string; stage: string; candidate_id: string; job_order_id: string }[]) ?? []).filter(
+    (s) => !placedSet.has(s.id)
+  );
+
   const cards = [
     { l: "Active", v: activeCount, Icon: Briefcase },
     { l: "Completed", v: completedCount, Icon: Award },
@@ -101,7 +116,36 @@ export default async function Placements({
       </div>
 
       {query.status === "updated" && <div className="notice ok" role="status">Placement updated.</div>}
+      {query.status === "placed" && <div className="notice ok" role="status">Submission converted to a placement.</div>}
+      {query.status === "placeerror" && <div className="notice err" role="alert">Could not place — maybe already placed.</div>}
       {query.status === "error" && <div className="notice err" role="alert">The change was rejected. Refresh and try again.</div>}
+
+      {eligible.length > 0 && (
+        <section className="panel scroll">
+          <h2 style={{ marginTop: 0 }}>Ready to place ({eligible.length})</h2>
+          <table>
+            <thead><tr><th>Candidate</th><th>Job</th><th>Stage</th><th>Start</th><th>Bill</th><th>Pay</th><th></th></tr></thead>
+            <tbody>
+              {eligible.map((s) => (
+                <tr key={s.id}>
+                  <td colSpan={7} style={{ padding: 0 }}>
+                    <form className="form inline" action={placeSubmission} style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap", padding: "0.4rem 0" }}>
+                      <input type="hidden" name="submission_id" value={s.id} />
+                      <span style={{ minWidth: "9rem" }}>{candName.get(s.candidate_id) || "Candidate"}</span>
+                      <span style={{ minWidth: "9rem", color: "var(--ws-muted)" }}>{jobTitle.get(s.job_order_id) || "Role"}</span>
+                      <span className={`pill ${s.stage}`}>{s.stage}</span>
+                      <input name="start_date" type="date" required aria-label="Start date" />
+                      <input name="bill_rate" type="number" min={0} step="0.01" placeholder="Bill" aria-label="Bill rate" style={{ width: "5.5rem" }} />
+                      <input name="pay_rate" type="number" min={0} step="0.01" placeholder="Pay" aria-label="Pay rate" style={{ width: "5.5rem" }} />
+                      <SubmitButton pendingLabel="Placing…">Place</SubmitButton>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <div className="metric-grid">
         {cards.map((c) => (

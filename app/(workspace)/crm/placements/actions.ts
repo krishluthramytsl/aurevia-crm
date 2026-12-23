@@ -21,6 +21,29 @@ function emptyToNull(v: number | undefined): number | null {
   return v === undefined || Number.isNaN(v) ? null : v;
 }
 
+const placeSchema = z.object({
+  submission_id: z.string().uuid(),
+  start_date: z.string().trim().min(1).max(40),
+  bill_rate: z.coerce.number().min(0).max(100000000).optional(),
+  pay_rate: z.coerce.number().min(0).max(100000000).optional(),
+});
+
+export async function placeSubmission(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = placeSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/placements?status=error");
+  const d = input.data;
+  const { error } = await db.rpc("place_submission", {
+    p_submission: d.submission_id,
+    p_start: d.start_date,
+    p_bill: d.bill_rate === undefined || Number.isNaN(d.bill_rate) ? null : d.bill_rate,
+    p_pay: d.pay_rate === undefined || Number.isNaN(d.pay_rate) ? null : d.pay_rate,
+  });
+  if (error) redirect("/crm/placements?status=placeerror");
+  revalidatePath("/crm/placements");
+  redirect("/crm/placements?status=placed");
+}
+
 export async function updatePlacementStatus(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);
   const input = statusSchema.safeParse(Object.fromEntries(form));
