@@ -36,7 +36,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [x] Login + session via Supabase SSR
 - [x] Password reset: `/forgot` + `/reset` + `/auth/callback` (needs SMTP)
 - [x] Staff invite by super_admin (one-time temp password) → `/crm/users`
-- [ ] Phone OTP (SMS/WhatsApp), Google, LinkedIn, magic link — DEFERRED (phone/SMS); Google/LinkedIn/magic-link still buildable
+- [~] Social login — Google + LinkedIn (linkedin_oidc) OAuth buttons on `/login` via `signInWithOAuth` → existing `/auth/callback` exchanges code. Code complete; providers must be enabled in the Supabase dashboard to go live. Phone OTP/SMS/WhatsApp DEFERRED; magic link needs SMTP (deferred)
 - [ ] Limited mode until phone verified
 - [~] Password rules — `lib/password.ts` (min 8 + upper + lower + digit) enforced in signup + reset, hint shown. Missing: breached-password check, 2FA (mandatory for admins)
 - [~] Bot defence — disposable-email block at signup (`isDisposableEmail` in `lib/trust.ts`, enforced in `app/signup/actions.ts`; works live). Missing: rate limits, invisible CAPTCHA

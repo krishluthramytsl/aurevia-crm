@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { signIn } from "./actions";
+import { signIn, signInWithProvider } from "./actions";
 import { site } from "@/lib/site";
 import { PasswordField } from "./password-field";
 
@@ -29,6 +29,19 @@ export default async function Login({
           <PasswordField />
           <div><SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton></div>
         </form>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", margin: "1rem 0", color: "var(--ws-muted)", fontSize: "0.85rem" }}>
+          <span style={{ flex: 1, height: 1, background: "currentColor", opacity: 0.25 }} /> or <span style={{ flex: 1, height: 1, background: "currentColor", opacity: 0.25 }} />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          <form action={signInWithProvider}>
+            <input type="hidden" name="provider" value="google" />
+            <SubmitButton pendingLabel="Redirecting…">Continue with Google</SubmitButton>
+          </form>
+          <form action={signInWithProvider}>
+            <input type="hidden" name="provider" value="linkedin_oidc" />
+            <SubmitButton pendingLabel="Redirecting…">Continue with LinkedIn</SubmitButton>
+          </form>
+        </div>
         <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
           New candidate? <Link href="/signup">Create an account</Link>
         </p>
