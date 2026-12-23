@@ -21,6 +21,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/blind-review", title: "Blind Review" },
   { prefix: "/crm/trust-review", title: "Trust Review" },
   { prefix: "/crm/applications-report", title: "Applications Report" },
+  { prefix: "/crm/check-ins", title: "Post-hire Check-ins" },
   { prefix: "/crm/insights", title: "Insights" },
   { prefix: "/crm/job-moderation", title: "Job Moderation" },
   { prefix: "/crm/matches", title: "Candidate Matches" },

@@ -55,7 +55,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Interview flow — candidate "My Interviews" view (upcoming/past, join link, ICS) at `/portal/interviews`; prep kit (tips + upcoming) at `/portal/interview-prep` (works live). Missing: self-schedule/slots, reminders, in-platform/one-way video, rate experience
 - [~] Assessments (quiz/coding/typing/personality/upload, auto-score vs reviewer queue)
 - [~] Offer & hire — send offer (`/crm/offers`) + candidate accept/decline with reason (`/portal/offers`) + notifications. Missing: negotiate/counter, e-sign, pre-employment checklist, Aadhaar/PAN verification
-- [ ] Post-hire 30/90/180-day check-ins, review/salary prompt, referral program, return path
+- [~] Post-hire 30/90/180-day check-ins — `/crm/check-ins` lists active placements within a week of each milestone (read-only, works live). Missing: automated prompts (cron), review/salary capture, return path (referral program exists)
 - [~] Candidate tools: profile-strength `/portal/profile-score`; privacy centre `/portal/privacy`; document vault 7-day share links `/portal/share` (all work live, no migration); offer comparison done. Missing: CV builder, CV score vs job, salary checker, AI mock interview
 
 ## 5. Employer & recruiter flows
