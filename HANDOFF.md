@@ -267,3 +267,10 @@ Deterministic match engine (no external, has unit tests):
 - Company pages feature already complete pre-session (migration 009): staff profile+reviews at /crm/company-pages, public /companies.
 - Migrations: 003-039, 042 LOCAL (041 removed). Connections 038, feed 039, groups 042.
 - Next: groups events/posts, PYMK, then remaining analytics (role dashboards, behaviour trends) + client portal.
+
+## Batch 21 (2026-12-23, social depth)
+- /portal/groups: member-only group discussion posts (migration 043_group_posts, group_feed RPC). LOCAL.
+- /portal/network: People You May Know mutual-connection suggestions (migration 044_pymk, people_you_may_know RPC). LOCAL.
+- Migrations LOCAL: 003-039, 042-044 (040 referrals pre-existing? referrals routes pre-existed; 041 removed).
+- Social layer now: connections+PYMK, feed, company-pages(pre-existing), groups+posts, referrals(pre-existing).
+- Next: group events, follow (one-way), then analytics role dashboards + behaviour trends, client portal.
