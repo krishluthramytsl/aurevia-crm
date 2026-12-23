@@ -11,6 +11,7 @@ const newSubmissionSchema = z.object({
   job_order_id: z.string().uuid(),
   rate: z.coerce.number().min(0).max(100000000).optional(),
   notes: z.string().trim().max(4000).optional(),
+  consent: z.string().optional(),
 });
 
 const advanceSchema = z.object({
@@ -28,6 +29,8 @@ export async function createSubmission(form: FormData) {
   const input = newSubmissionSchema.safeParse(Object.fromEntries(form));
   if (!input.success) redirect("/crm/submissions?status=error");
   const d = input.data;
+  // Right-to-represent: refuse to submit without recorded candidate permission.
+  if (d.consent !== "on") redirect("/crm/submissions?status=consent");
   const { error } = await db.from("submissions").insert({
     candidate_id: d.candidate_id,
     job_order_id: d.job_order_id,
@@ -35,6 +38,8 @@ export async function createSubmission(form: FormData) {
     notes: d.notes || null,
     stage: "submitted",
     submitted_by: profile.id,
+    consent_to_represent: true,
+    consent_at: new Date().toISOString(),
   });
   if (error) {
     // 23505 = unique_violation on unique(job_order_id, candidate_id)

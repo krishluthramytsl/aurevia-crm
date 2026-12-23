@@ -107,6 +107,7 @@ export default async function Submissions({
       {query.status === "created" && <div className="notice ok" role="status">Submission created.</div>}
       {query.status === "moved" && <div className="notice ok" role="status">Submission stage updated.</div>}
       {query.status === "dupe" && <div className="notice err" role="alert">That candidate is already submitted to this job order.</div>}
+      {query.status === "consent" && <div className="notice err" role="alert">Confirm you have the candidate&apos;s permission to represent them.</div>}
       {query.status === "error" && <div className="notice err" role="alert">The change was rejected. Refresh and try again.</div>}
 
       <div className="metric-grid">

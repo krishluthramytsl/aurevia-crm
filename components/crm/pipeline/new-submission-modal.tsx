@@ -69,6 +69,10 @@ export function NewSubmissionModal({
                 Notes
                 <textarea name="notes" maxLength={4000} rows={3} placeholder="Context for this submission…" />
               </label>
+              <label style={{ gridColumn: "1 / -1", display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+                <input name="consent" type="checkbox" required />
+                <span>I have the candidate&apos;s permission to represent them for this role (right to represent).</span>
+              </label>
               <div className="ws-modal-actions">
                 <Button type="button" className="ghost" onClick={() => setOpen(false)}>
                   Cancel
