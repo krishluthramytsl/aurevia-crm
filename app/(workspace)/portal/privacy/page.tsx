@@ -36,8 +36,10 @@ export default async function PrivacyCentre({
       <section className="panel">
         <h2 style={{ marginTop: 0 }}>Your data</h2>
         <p style={{ fontSize: "0.9rem" }}>
-          Read our <Link href="/privacy">privacy notice</Link>. To request a copy of your data, a correction,
-          or deletion, raise a <Link href="/portal/support">support ticket</Link>.
+          Read our <Link href="/privacy">privacy notice</Link>. Under the DPDP Act you can{" "}
+          <a href="/portal/data-export">download a copy of your data</a> or{" "}
+          <Link href="/portal/delete-account">request account deletion</Link>. For a correction, raise a{" "}
+          <Link href="/portal/support">support ticket</Link>.
         </p>
       </section>
     </>

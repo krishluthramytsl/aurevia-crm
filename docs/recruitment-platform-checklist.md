@@ -130,7 +130,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Billing mechanics (Razorpay/Cashfree subs + one-off, GST e-invoices, dunning, credit ledger, refunds) — DEFERRED by user
 
 ## 13. India compliance (legal review before launch)
-- [ ] DPDP Act 2023 (consent notice, purpose limitation, consent-manager, data-principal rights: access/correction/erasure, grievance officer, consent withdrawal, children's data)
+- [~] DPDP Act 2023 — data-principal access (JSON export `/portal/data-export`, works live) + erasure request (`/portal/delete-account`, migration 202612230033_deletion_requests.sql local) wired into privacy centre. Missing: consent-manager, grievance officer, consent withdrawal log, children's data, staff erasure queue
 - [ ] IT Act 2000 + SPDI Rules 2011 (reasonable security practices for sensitive personal data — passwords, financial, biometric)
 - [ ] Retention auto-delete / re-consent after inactivity; data-breach notification to Data Protection Board
 - [x] Cookie/consent banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
