@@ -14,12 +14,14 @@ export default async function Network({
     requireRole(["user", "admin", "super_admin"]),
     searchParams,
   ]);
-  const [{ data: cData }, { data: pData }] = await Promise.all([
+  const [{ data: cData }, { data: pData }, { data: kData }] = await Promise.all([
     db.rpc("network_connections"),
     db.rpc("discoverable_people"),
+    db.rpc("people_you_may_know", { p_limit: 20 }),
   ]);
   const conns = (cData as Conn[]) ?? [];
   const people = (pData as Person[]) ?? [];
+  const pymk = (kData as (Person & { mutuals: number })[]) ?? [];
 
   const incoming = conns.filter((c) => c.incoming && c.status === "pending");
   const outgoing = conns.filter((c) => !c.incoming && c.status === "pending");
@@ -62,6 +64,21 @@ export default async function Network({
         ) : <p>No connections yet.</p>}
         {outgoing.length > 0 && <p style={{ fontSize: "0.85rem", color: "var(--ws-muted)" }}>{outgoing.length} request(s) awaiting a reply.</p>}
       </section>
+
+      {pymk.length > 0 && (
+        <section className="panel scroll">
+          <h2>People you may know ({pymk.length})</h2>
+          {pymk.map((p) => (
+            <div key={p.id} style={{ display: "flex", gap: "0.5rem", alignItems: "center", padding: "0.3rem 0" }}>
+              <span style={{ flex: 1 }}>{p.full_name || "Member"} <span style={{ fontSize: "0.78rem", color: "var(--ws-muted)" }}>· {p.mutuals} mutual</span></span>
+              <form action={requestConnection}>
+                <input type="hidden" name="addressee" value={p.id} />
+                <SubmitButton pendingLabel="…">Connect</SubmitButton>
+              </form>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="panel scroll">
         <h2>Discover people ({people.length})</h2>
