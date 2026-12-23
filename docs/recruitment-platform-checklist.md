@@ -83,7 +83,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 7. Network / social layer (LinkedIn side) — build after core loop
 - [~] Connections — request/accept/decline/block at `/portal/network` (migration 202612230038_connections.sql local: connections table + request_connection/respond_connection/network_connections/discoverable_people RPCs; respects the "discoverable" opt-in; notifies on request/accept). Missing: PYMK suggestions, follow (one-way)
-- [ ] Feed (posts, reactions, comments, reposts, ranking, moderation)
+- [~] Feed — posts + like (toggle) + comments at `/portal/feed` (migration 202612230039_feed.sql local: posts/post_reactions/post_comments + feed_posts/toggle_reaction RPCs). Missing: reposts, ranking, moderation
 - [ ] Company pages (employees, updates, analytics)
 - [~] Referrals — candidate refers a friend at `/portal/refer` (+ own tracking), staff outcome queue `/crm/referrals` with reward note (migration 202612190020_referrals.sql, local). Missing: referral links, per-job bonus, automated payout trigger
 - [~] Reviews & salaries — salary data points submitted at `/portal/salaries`, staff moderation `/crm/salaries`, published median/range aggregates by role (migration 202612190024_salary.sql, local). Missing: anonymous verified reviews, ≥5 threshold gating, company response, removal flow
