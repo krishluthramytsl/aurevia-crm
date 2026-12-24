@@ -344,3 +344,24 @@ jobs view to expose rate = migration); #9 audit-log viewer ALREADY EXISTED
 
 PUSH: commits 021b1e8..HEAD are local only — user runs `git push origin master`
 (auto-mode blocks the agent's push).
+
+## Batch 28 (2026-12-24) — more DB-free libs + helper wiring; clobber caught
+
+- lib/skills (canonicalise + matchSkills, 5 tests) — standalone, does NOT touch lib/match.ts
+- lib/pincode (6-digit validate + zone + circle, 3 tests)
+- lib/experience (free-text -> months, ranges/5+/fresher, 8 tests)
+- lib/redact (PII mask: email/phone/PAN/Aadhaar/GSTIN + containsPii, 5 tests) — DPDP
+- /crm/screening-helper extended with skill-match section (uses lib/skills)
+- checklist: multi-language UI marked partial
+
+NEAR-MISS (caught, reverted, nothing bad pushed): started a composite lib/match-india.ts
+that overwrote the tracked lib/match.ts (scoreMatch, used by /crm/matches,
+/crm/match-overview, /portal/jobs-for-you) and deleted its tracked test
+lib/match.test.mjs. Restored both via `git checkout HEAD --`; match engine 6 tests
+pass. Composite scorer dropped: the node --experimental-strip-types test harness
+only resolves leaf libs (no sibling imports; tsc forbids .ts extensions,
+moduleResolution=bundler without allowImportingTsExtensions). LESSON: never rm a
+file without `git ls-files <path>` first; a cross-lib pure module can't be unit-tested
+under the current harness.
+
+PUSH: `git push origin master` (user runs it; auto-mode blocks agent push).
