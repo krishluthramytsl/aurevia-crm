@@ -84,6 +84,7 @@ const groups: Group[] = [
       { href: "/crm/candidate-report", label: "Candidate Report", icon: "BarChart" },
       { href: "/crm/placements-report", label: "Placements Report", icon: "BarChart" },
       { href: "/crm/calculators", label: "Cost & Payout", icon: "BarChart" },
+      { href: "/crm/screening-helper", label: "Screening Helper", icon: "Target" },
       { href: "/crm/client-health", label: "Client Health", icon: "Buildings" },
       { href: "/crm/stale-jobs", label: "Stale Jobs", icon: "AlertCircle" },
       { href: "/crm/upcoming-interviews", label: "Upcoming Interviews", icon: "Clock" },
