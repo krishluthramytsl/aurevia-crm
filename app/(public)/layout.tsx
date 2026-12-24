@@ -3,6 +3,8 @@ import { SmoothScroll, ScrollProgress } from "@/components/motion";
 import { SiteHeader } from "@/components/site-header";
 import { CookieConsent } from "@/components/cookie-consent";
 import { optionalProfile } from "@/lib/access";
+import { getLocale } from "@/lib/i18n-server";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { site, nav } from "@/lib/site";
 import {
   Facebook,
@@ -19,7 +21,7 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await optionalProfile();
+  const [profile, locale] = await Promise.all([optionalProfile(), getLocale()]);
   const account = profile
     ? { name: profile.full_name, role: profile.role }
     : null;
@@ -71,7 +73,7 @@ export default async function PublicLayout({
           </div>
           <div className="footer-bottom">
             <span>{site.copyright}</span>
-            <span>US Staffing &amp; AI Tech Career Consulting</span>
+            <LanguageSwitcher current={locale} />
           </div>
         </div>
       </footer>
