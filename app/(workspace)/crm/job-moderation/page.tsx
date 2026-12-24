@@ -1,5 +1,6 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { scoreJobPosting } from "@/lib/scam";
 import { setModeration } from "./actions";
 
 type Job = {
@@ -9,7 +10,10 @@ type Job = {
   status: string;
   moderation: string;
   moderation_note: string | null;
+  description: string | null;
 };
+
+const RISK_PILL: Record<string, string> = { high: "no", medium: "maybe", low: "active" };
 
 const TABS = ["flagged", "all", "removed"] as const;
 
@@ -23,7 +27,7 @@ export default async function JobModeration({
 
   let q = db
     .from("job_orders")
-    .select("id,title,location,status,moderation,moderation_note")
+    .select("id,title,location,status,moderation,moderation_note,description")
     .order("created_at", { ascending: false })
     .limit(500);
   if (tab === "flagged") q = q.eq("moderation", "flagged");
@@ -55,13 +59,18 @@ export default async function JobModeration({
       <section className="panel scroll">
         {jobs.length ? (
           <table>
-            <thead><tr><th>Title</th><th>Location</th><th>Status</th><th>Moderation</th><th>Action</th></tr></thead>
+            <thead><tr><th>Title</th><th>Location</th><th>Status</th><th>Scam risk</th><th>Moderation</th><th>Action</th></tr></thead>
             <tbody>
-              {jobs.map((j) => (
+              {jobs.map((j) => {
+                const scam = scoreJobPosting({ title: j.title, description: j.description });
+                return (
                 <tr key={j.id}>
                   <td>{j.title}</td>
                   <td>{j.location || "—"}</td>
                   <td><span className={`pill ${j.status}`}>{j.status}</span></td>
+                  <td>
+                    <span className={`pill ${RISK_PILL[scam.risk]}`} title={scam.signals.map((s) => s.label).join("; ") || "No signals"}>{scam.risk} {scam.score}</span>
+                  </td>
                   <td>
                     <span className={`pill ${j.moderation === "ok" ? "active" : j.moderation === "flagged" ? "maybe" : "no"}`}>{j.moderation}</span>
                     {j.moderation_note && <div style={{ fontSize: "0.75rem", color: "var(--ws-muted)" }}>{j.moderation_note}</div>}
@@ -79,7 +88,7 @@ export default async function JobModeration({
                     </form>
                   </td>
                 </tr>
-              ))}
+              );})}
             </tbody>
           </table>
         ) : (
