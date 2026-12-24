@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { optionalProfile, requireRole } from "@/lib/access";
 import { database } from "@/lib/supabase";
+import { getLocale } from "@/lib/i18n-server";
+import { translator } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Open positions" };
@@ -20,7 +22,8 @@ async function apply(form: FormData) {
 
 type Job = { id:string; title:string; location:string|null; employment_type:string; openings:number; summary:string };
 export default async function Jobs({searchParams}:{searchParams:Promise<Record<string,string>>}) {
-  const [db, profile, params] = await Promise.all([database(), optionalProfile(), searchParams]);
+  const [db, profile, params, locale] = await Promise.all([database(), optionalProfile(), searchParams, getLocale()]);
+  const tr = translator(locale);
   const clean = (v:string) => typeof v==="string" ? v.trim().slice(0,100) : "";
   const q=clean(params.q), location=clean(params.location), jobId=clean(params.job);
   const types = {fulltime:"Full-time",contract:"Contract",contract_to_hire:"Contract to hire"};
@@ -44,14 +47,14 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
   const bookmarks=new Set(saved.data?.map(row=>row.job_id));
   const applied = new Set(own.data?.map(row=>row.job_id));
   return <main className="wrap section" style={{paddingTop:"10rem"}}>
-    <h1>Open positions</h1>
+    <h1>{tr("jobs.title")}</h1>
     <form className="sourcing" method="get"><label>Job title<input name="q" defaultValue={q} maxLength={100}/></label>
       <label>Location<input name="location" defaultValue={location} maxLength={100}/></label>
       <label>Employment type<select name="type" defaultValue={type}><option value="">All types</option>
         {Object.entries(types).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       {candidate && <Link href="/portal/saved-jobs">Saved jobs</Link>}
-      <Button>Search</Button><Link href="/jobs">Clear</Link><Link href="/companies">Explore companies</Link></form>
+      <Button>{tr("jobs.search")}</Button><Link href="/jobs">{tr("jobs.clear")}</Link><Link href="/companies">Explore companies</Link></form>
     {candidate && !jobId && (q || location || type) && <form action={changeAlert}>
       <input type="hidden" name="title" value={q}/>
       <input type="hidden" name="location" value={location}/>
@@ -61,14 +64,14 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
     {saved.error && <p role="alert">Bookmarks unavailable. You can still apply.</p>}
     {params.result && <p role="status" className="notice">{params.result==="sent"?"Application received.":params.result==="duplicate"?"You already applied.":"Could not apply. Check that the position is still open."}</p>}
     {jobs.error || own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
-      !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":"No published openings right now."}</p> :
+      !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":tr("jobs.none")}</p> :
       rows.map(job=><article key={job.id} style={{borderTop:"1px solid #ccd5e0",paddingBlock:"2rem"}}>
         <h2>{job.title}</h2>
         <p>{[job.location,job.employment_type.replaceAll("_"," "),job.openings+" open"].filter(Boolean).join(" / ")}</p>
         <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginBlock:"1rem"}}>{job.summary}</p>
         {candidate && !saved.error && <Bookmark job={job.id} saved={bookmarks.has(job.id)}/>}
-        {!profile ? <Link href="/login">Sign in to apply</Link> : profile.role!=="user" ? null : applied.has(job.id) ? <Link href="/portal/applications">Track application</Link> :
-          <details><summary>Apply for this position</summary><form action={apply} className="sourcing">
+        {!profile ? <Link href="/login">Sign in to apply</Link> : profile.role!=="user" ? null : applied.has(job.id) ? <Link href="/portal/applications">{tr("jobs.applied")}</Link> :
+          <details><summary>{tr("jobs.apply")}</summary><form action={apply} className="sourcing">
             <label>Tell us about your experience<textarea name="note" required maxLength={1500} rows={4}/></label>
             <Button name="job" value={job.id}>Submit application</Button>
           </form></details>}
