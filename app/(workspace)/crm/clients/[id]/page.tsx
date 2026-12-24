@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
-import { addContact, addClientNote } from "../actions";
+import { addContact, addClientNote, setClientKyc, decideClientKyc } from "../actions";
+
+const KYC_PILL: Record<string, string> = {
+  verified: "completed",
+  pending: "contacted",
+  rejected: "closed",
+  unverified: "new",
+};
 
 const CLIENT_PILL: Record<string, string> = {
   active: "active",
@@ -30,7 +37,7 @@ export default async function ClientDetail({
 
   const { data: client } = await db
     .from("clients")
-    .select("id,name,industry,website,status,location,notes,owner,created_at")
+    .select("id,name,industry,website,status,location,notes,owner,created_at,gstin,pan,cin,kyc_status,kyc_note")
     .eq("id", id)
     .maybeSingle();
 
@@ -64,6 +71,7 @@ export default async function ClientDetail({
           <h1>{client.name}</h1>
           <p>
             <span className={`pill ${CLIENT_PILL[client.status] || "new"}`}>{client.status}</span>
+            {client.kyc_status === "verified" && <span className="pill completed" style={{ marginLeft: "0.4rem" }}>✓ KYC verified</span>}
             {client.industry ? ` · ${client.industry}` : ""}
             {client.location ? ` · ${client.location}` : ""}
             {client.website ? <> · <a className="text-link" href={client.website} target="_blank" rel="noreferrer">Website</a></> : null}
@@ -76,6 +84,45 @@ export default async function ClientDetail({
       {query.status === "contact-error" && <div className="notice err" role="alert">Could not add the contact.</div>}
       {query.status === "note-added" && <div className="notice ok" role="status">Note added.</div>}
       {query.status === "note-error" && <div className="notice err" role="alert">Could not add the note.</div>}
+      {query.status === "kyc-saved" && <div className="notice ok" role="status">KYC identifiers saved — status set to pending review.</div>}
+      {query.status === "kyc-verified" && <div className="notice ok" role="status">KYC marked verified.</div>}
+      {query.status === "kyc-rejected" && <div className="notice ok" role="status">KYC marked rejected.</div>}
+      {query.status === "kyc-gstin" && <div className="notice err" role="alert">That GSTIN failed the format/checksum check.</div>}
+      {query.status === "kyc-pan" && <div className="notice err" role="alert">That PAN is not a valid format.</div>}
+      {query.status === "kyc-cin" && <div className="notice err" role="alert">That CIN is not a valid format.</div>}
+      {query.status === "kyc-mismatch" && <div className="notice err" role="alert">The PAN does not match the PAN embedded in the GSTIN.</div>}
+      {query.status === "kyc-error" && <div className="notice err" role="alert">Could not save KYC.</div>}
+
+      <div className="panel">
+        <h2>KYC & verification</h2>
+        <p style={{ color: "var(--ws-muted)", marginTop: 0 }}>
+          Status: <span className={`pill ${KYC_PILL[client.kyc_status] || "new"}`}>{client.kyc_status || "unverified"}</span>
+          {client.kyc_note ? ` · ${client.kyc_note}` : ""}
+        </p>
+        <p style={{ color: "var(--ws-muted)", fontSize: "0.85rem" }}>
+          Identifiers are format- and checksum-checked only; this does not confirm the entity is genuine. Verify against official sources before marking verified.
+        </p>
+        <form className="form" action={setClientKyc}>
+          <input type="hidden" name="client_id" value={id} />
+          <div className="form two">
+            <label>GSTIN<input name="gstin" maxLength={20} defaultValue={client.gstin || ""} placeholder="27AAPFU0939F1ZV" /></label>
+            <label>PAN<input name="pan" maxLength={12} defaultValue={client.pan || ""} placeholder="AAPFU0939F" /></label>
+            <label>CIN<input name="cin" maxLength={24} defaultValue={client.cin || ""} placeholder="L17110MH1973PLC019786" /></label>
+          </div>
+          <div className="ws-btn-row">
+            <Button type="submit">Save identifiers</Button>
+          </div>
+        </form>
+        <form className="form inline" action={decideClientKyc} style={{ marginTop: "0.8rem" }}>
+          <input type="hidden" name="client_id" value={id} />
+          <label style={{ flex: 1, minWidth: "min(320px, 100%)" }}>
+            Decision note
+            <input name="note" maxLength={500} placeholder="Checked GSTIN on GST portal…" />
+          </label>
+          <Button type="submit" name="decision" value="verified">Mark verified</Button>
+          <Button type="submit" name="decision" value="rejected" className="ghost">Reject</Button>
+        </form>
+      </div>
 
       {client.notes && (
         <div className="panel">

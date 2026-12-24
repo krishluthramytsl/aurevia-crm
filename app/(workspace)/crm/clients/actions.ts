@@ -1,5 +1,6 @@
 "use server";
 import { requireRole } from "@/lib/access";
+import { isValidGstin, isValidPan, isValidCin, panFromGstin } from "@/lib/kyc";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -59,6 +60,61 @@ export async function addContact(form: FormData) {
   if (error) redirect(`/crm/clients/${d.client_id}?status=contact-error`);
   revalidatePath(`/crm/clients/${d.client_id}`);
   redirect(`/crm/clients/${d.client_id}?status=contact-added`);
+}
+
+const kycSchema = z.object({
+  client_id: idSchema,
+  gstin: z.string().trim().max(20).optional(),
+  pan: z.string().trim().max(12).optional(),
+  cin: z.string().trim().max(24).optional(),
+});
+
+// Store India employer identifiers after format/checksum validation.
+// A GSTIN+PAN pair must be internally consistent (GSTIN embeds the PAN).
+export async function setClientKyc(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = kycSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/clients?status=kyc-error");
+  const d = input.data;
+  const gstin = d.gstin ? d.gstin.toUpperCase() : null;
+  const pan = d.pan ? d.pan.toUpperCase() : null;
+  const cin = d.cin ? d.cin.toUpperCase() : null;
+
+  if (gstin && !isValidGstin(gstin)) redirect(`/crm/clients/${d.client_id}?status=kyc-gstin`);
+  if (pan && !isValidPan(pan)) redirect(`/crm/clients/${d.client_id}?status=kyc-pan`);
+  if (cin && !isValidCin(cin)) redirect(`/crm/clients/${d.client_id}?status=kyc-cin`);
+  // If both given, the PAN inside the GSTIN must match the standalone PAN.
+  if (gstin && pan && panFromGstin(gstin) !== pan)
+    redirect(`/crm/clients/${d.client_id}?status=kyc-mismatch`);
+
+  const { error } = await db
+    .from("clients")
+    .update({ gstin, pan, cin, kyc_status: "pending", kyc_at: new Date().toISOString() })
+    .eq("id", d.client_id);
+  if (error) redirect(`/crm/clients/${d.client_id}?status=kyc-error`);
+  revalidatePath(`/crm/clients/${d.client_id}`);
+  redirect(`/crm/clients/${d.client_id}?status=kyc-saved`);
+}
+
+// Staff decision: mark the client's KYC verified or rejected, with an optional note.
+const kycDecideSchema = z.object({
+  client_id: idSchema,
+  decision: z.enum(["verified", "rejected"]),
+  note: z.string().trim().max(500).optional(),
+});
+
+export async function decideClientKyc(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = kycDecideSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/clients?status=kyc-error");
+  const d = input.data;
+  const { error } = await db
+    .from("clients")
+    .update({ kyc_status: d.decision, kyc_note: d.note || null, kyc_at: new Date().toISOString() })
+    .eq("id", d.client_id);
+  if (error) redirect(`/crm/clients/${d.client_id}?status=kyc-error`);
+  revalidatePath(`/crm/clients/${d.client_id}`);
+  redirect(`/crm/clients/${d.client_id}?status=kyc-${d.decision}`);
 }
 
 const noteSchema = z.object({
