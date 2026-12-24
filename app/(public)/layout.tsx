@@ -62,6 +62,7 @@ export default async function PublicLayout({
               <Link href="/how-it-works">How it works</Link>
               <Link href="/pricing">Pricing</Link>
               <Link href="/help">Help</Link>
+              <Link href="/candidate-charter">Candidate Charter</Link>
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/contact">Contact</Link>
