@@ -90,7 +90,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Groups & events — interest groups with join/leave + member-only discussion posts at `/portal/groups`, staff create at `/crm/groups` (migrations 202612230042_groups.sql + 202612230043_group_posts.sql local; create_group/toggle_group_membership/list_groups/group_feed RPCs). Missing: events, webinars, virtual career fairs
 
 ## 8. Search, matching, recommendation engine
-- [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise)
+- [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise) — salary normalise (lib/salary) + notice-period (lib/notice) done; CV parser/embeddings/geocode need accounts
 - [~] Search layers: keyword (typo+synonyms) + structured filters + semantic (pgvector/OpenSearch) + blended rank
 - [~] Match score 0–100 with reasons + gaps — deterministic engine `lib/match.ts` (skill overlap + location + work-auth presence, no protected characteristics; 6 unit tests in `lib/match.test.mjs`) at `/crm/matches` (works live, advisory only). Missing: semantic/embedding match, quarterly bias audit
 - [~] Recommendations — employer "new matches" overview `/crm/match-overview` + candidate "jobs for you" feed `/portal/jobs-for-you` (ranks list_open_jobs against job_preferences via the engine; needs migrations 012+016 applied). Missing: silver medallists, cold-start, behaviour blend
@@ -138,8 +138,8 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Equal Remuneration / non-discrimination — inclusive wording scanner (`lib/wording.ts`, 6 unit tests in `lib/wording.test.mjs`) at `/crm/wording-check`; match engine uses no protected ranking inputs (caste/religion/gender). blind-CV mode at `/crm/blind-review` (identity columns never selected; works live). Missing: scheduled bias audits
 - [~] No-fee-from-candidates rule + transparent terms (candidates never charged; fees on employers/clients only) — public Candidate Charter page + footer link done
 - [~] Right-to-work / identity: Aadhaar (DigiLocker) + PAN verification, date-stamped — no raw Aadhaar storage (mask, use reference) — lib/kyc: Aadhaar Verhoeff + maskAadhaar (last-4 only), PAN format done; DigiLocker/UIDAI live verification needs account
-- [ ] Contract staffing compliance (EPF, ESI, Professional Tax, gratuity, labour codes — Code on Wages / OSH / Social Security / IR codes)
-- [ ] GST on platform fees + e-invoicing; TDS u/s 194C/194J on vendor payouts; Form 16A
+- [~] Contract staffing compliance (EPF, ESI, Professional Tax, gratuity, labour codes — Code on Wages / OSH / Social Security / IR codes) — lib/statutory (EPF/ESI/PT/gratuity/CTC) + Cost & Payout calculator page done; labour-code workflows + real payroll run outstanding
+- [~] GST on platform fees + e-invoicing; TDS u/s 194C/194J on vendor payouts; Form 16A — lib/tax (GST 18% intra/inter, TDS by section + 206AA) + calculator done; e-invoicing/Form 16A need GST/IRP account
 - [~] Pay transparency — compliance report at `/crm/pay-transparency` lists open roles missing a salary band (LPA) + % compliant (works live). Missing: hard requirement in job-create form
 - [~] Accessibility WCAG 2.2 AA + GIGW (India govt guidelines) — skip-to-content link, visible focus outline, prefers-reduced-motion honoured (public). Missing: full audit, keyboard traps, ARIA on complex widgets, contrast pass, workspace coverage
 - [ ] Security (encryption in transit + at rest, RBAC, audit logs, VAPT / pen test, ISO 27001, CERT-In incident reporting within 6 hours)
