@@ -311,3 +311,36 @@ Loop STOPPED (ScheduleWakeup stop:true). Continuing requires a USER decision:
 1. Apply migrations 003-046 to live Supabase (unblocks ~all DB-backed partials). This writes to shared Supabase — explicit user go-ahead required; not done autonomously.
 2. Provide external accounts/credentials for: payments (Razorpay/Cashfree), SMS/WhatsApp (Twilio/Meta), video (Daily/LiveKit), CV parser, BGV provider, Aadhaar/PAN (DigiLocker), calendar OAuth (Google/M365), SMTP (password-reset + magic-link + client-portal invite).
 3. Decide on ML (recommendation learning loop, semantic/embedding search) and cron (nightly summary tables, automated check-in/alert sends) infra.
+
+---
+
+## Batch 27 (2026-12-24) — post-exhaustion, no-account build resumed on "continue"
+
+User pushed earlier batches live, then asked to keep building. Found the no-account
+queue was NOT fully exhausted — format-validation, pure-logic calculators, and
+DB-free UI are all buildable without applying migrations. All tsc-clean, all lib
+tests passing. Commits since 021b1e8 (pushed baseline de04bea..021b1e8 already live):
+
+- lib/kyc (PAN/GSTIN/Aadhaar-Verhoeff/CIN format+checksum, 6 tests) + client KYC
+  panel/verified badge (migration 202612230047_client_kyc.sql, LOCAL)
+- lib/scam (job-posting fraud heuristics, 5 tests) + risk column in /crm/job-moderation
+- public /candidate-charter page (no-fee promise) + footer link
+- lib/salary (LPA/lakh/crore/monthly->annual INR, 9 tests)
+- lib/notice (notice-period days/buckets/canJoinBy, 6 tests)
+- lib/statutory (EPF/ESI/PT/gratuity/CTC, 7 tests)
+- lib/tax (TDS 194C/194J + GST 18%, 8 tests)
+- /crm/calculators page (DB-FREE, live now) using lib/statutory + lib/tax
+- lib/i18n + lib/i18n-server + LanguageSwitcher (en/hi scaffold, 5 tests), footer-wired
+
+DB-FREE and working live immediately: calculators page, candidate-charter, scam
+risk column, i18n switcher, all libs. Migration-GATED (error live until
+202612230047 applied): client KYC panel.
+
+Of the "next 10 modules" list: #1 salary-into-job-filters DEFERRED (needs public
+jobs view to expose rate = migration); #9 audit-log viewer ALREADY EXISTED
+(/crm/audit, /crm/audit-log). Remaining migration-gated modules not yet built:
+#2 blue-collar quick-hire, #4 nightly summary views, #8 retention/re-consent,
+#10 CERT-In incident register.
+
+PUSH: commits 021b1e8..HEAD are local only — user runs `git push origin master`
+(auto-mode blocks the agent's push).
