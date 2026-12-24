@@ -5,6 +5,7 @@ import { parseNotice, noticeBucket, NOTICE_LABEL } from "@/lib/notice";
 import { parseExperience, formatMonths } from "@/lib/experience";
 import { cityTier, TIER_LABEL } from "@/lib/citytier";
 import { postalCircle, isValidPincode } from "@/lib/pincode";
+import { matchSkills } from "@/lib/skills";
 
 // DB-free screening helper: paste raw candidate fields, get normalised values.
 // Pure client-of-libs; computed from the GET query. No database.
@@ -19,13 +20,17 @@ export default async function ScreeningHelper({
   const expRaw = params.exp ?? "";
   const locationRaw = params.location ?? "";
   const pinRaw = params.pin ?? "";
-  const submitted = Boolean(salaryRaw || noticeRaw || expRaw || locationRaw || pinRaw);
+  const candSkillsRaw = params.cskills ?? "";
+  const reqSkillsRaw = params.rskills ?? "";
+  const submitted = Boolean(salaryRaw || noticeRaw || expRaw || locationRaw || pinRaw || candSkillsRaw || reqSkillsRaw);
 
   const sal = parseSalary(salaryRaw);
   const noti = parseNotice(noticeRaw);
   const exp = parseExperience(expRaw);
   const tier = cityTier(locationRaw);
   const circle = postalCircle(pinRaw);
+  const sk = matchSkills(candSkillsRaw, reqSkillsRaw);
+  const hasSkills = Boolean(candSkillsRaw || reqSkillsRaw);
 
   return (
     <>
@@ -45,6 +50,8 @@ export default async function ScreeningHelper({
             <label>Experience<input name="exp" defaultValue={expRaw} placeholder="5+ years / 3-5 yrs 6 mo" /></label>
             <label>Location<input name="location" defaultValue={locationRaw} placeholder="Pune, Maharashtra / Remote" /></label>
             <label>PIN code<input name="pin" defaultValue={pinRaw} placeholder="560001" /></label>
+            <label>Candidate skills<input name="cskills" defaultValue={candSkillsRaw} placeholder="JS, React, Node, AWS" /></label>
+            <label>Required skills<input name="rskills" defaultValue={reqSkillsRaw} placeholder="JavaScript, React, Go" /></label>
             <div className="ws-btn-row"><Button type="submit">Normalise</Button></div>
           </form>
         </section>
@@ -58,9 +65,17 @@ export default async function ScreeningHelper({
               <div className="metric"><span className="label">Experience (min)</span><span className="value">{exp.minMonths != null ? formatMonths(exp.minMonths) + (exp.maxMonths == null ? "+" : "") : "—"}</span></div>
               <div className="metric"><span className="label">City tier</span><span className="value">{locationRaw ? TIER_LABEL[tier] : "—"}</span></div>
               <div className="metric"><span className="label">PIN circle</span><span className="value">{pinRaw ? (isValidPincode(pinRaw) ? circle ?? "Valid (unmapped)" : "Invalid PIN") : "—"}</span></div>
+              {hasSkills && <div className="metric"><span className="label">Skill match</span><span className="value">{sk.score}%</span></div>}
             </div>
           ) : (
             <p>Enter fields and submit to see normalised values.</p>
+          )}
+          {hasSkills && submitted && (
+            <div style={{ marginTop: "1rem" }}>
+              {sk.matched.length > 0 && <p style={{ margin: "0.3rem 0" }}>Matched: {sk.matched.map((s) => <span key={s} className="pill completed" style={{ marginRight: "0.3rem" }}>{s}</span>)}</p>}
+              {sk.missing.length > 0 && <p style={{ margin: "0.3rem 0" }}>Missing: {sk.missing.map((s) => <span key={s} className="pill no" style={{ marginRight: "0.3rem" }}>{s}</span>)}</p>}
+              {sk.extra.length > 0 && <p style={{ margin: "0.3rem 0", color: "var(--ws-muted)" }}>Extra: {sk.extra.join(", ")}</p>}
+            </div>
           )}
         </section>
       </div>
