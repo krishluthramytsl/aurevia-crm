@@ -31,6 +31,7 @@ const TITLES: { prefix: string; title: string }[] = [
   { prefix: "/crm/demand", title: "Demand" },
   { prefix: "/crm/rate-trends", title: "Rate Trends" },
   { prefix: "/crm/placements-report", title: "Placements Report" },
+  { prefix: "/crm/calculators", title: "Cost & Payout" },
   { prefix: "/crm/client-health", title: "Client Health" },
   { prefix: "/crm/stale-jobs", title: "Stale Jobs" },
   { prefix: "/crm/upcoming-interviews", title: "Upcoming Interviews" },
