@@ -26,7 +26,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [ ] Multi-language UI (English, Hindi, regional), job-post translation, voice input
 - [~] City tiers, relocation, WFH/hybrid — `lib/citytier.ts` (metro/tier1/tier2/remote classifier, 7 tests in `lib/citytier.test.mjs`) + open-roles-by-tier report `/crm/city-tiers` (works live). Missing: tier filter wired into public job search + candidate relocation preference
 - [~] Offer-to-join tracking — `/crm/joining` turns accepted offers into tracked joinings (pending→confirmed→joined/no_show/backed_out) with join date + candidate notification (migration 202612190022_joining.sql, local). Missing: automated joining reminders, backup-pipeline suggestions
-- [~] Employer verification (GSTIN, MCA), no-fee-from-candidates, scam detector, verified badge — GSTIN/PAN/CIN format+checksum validation (lib/kyc), client KYC panel + staff verified badge done; live MCA/GST-portal lookup needs API
+- [~] Employer verification (GSTIN, MCA), no-fee-from-candidates, scam detector, verified badge — GSTIN/PAN/CIN format+checksum validation (lib/kyc), client KYC panel + staff verified badge done; scam-detector heuristics (lib/scam) + risk column in job moderation done; live MCA/GST-portal lookup needs API
 - [ ] Third-party payroll module (EPF, ESI, TDS, GST)
 - [ ] BGV integration (Aadhaar/PAN identity, education, employment, address, court/police verification) via Indian BGV providers
 - [ ] UPI payments (Razorpay / Cashfree), UPI AutoPay, GST invoices — DEFERRED
@@ -136,7 +136,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [x] Cookie/consent banner with granular choices + timestamped marketing opt-in — `components/cookie-consent.tsx` in public layout; non-essential default off, choice + ISO timestamp in localStorage
 - [x] Automated-decision human review — advisory banners on `/crm/matches` + `/crm/pipeline` (scores rank, never decide); pipeline rejection requires a human reason, appended to submission notes (works live)
 - [~] Equal Remuneration / non-discrimination — inclusive wording scanner (`lib/wording.ts`, 6 unit tests in `lib/wording.test.mjs`) at `/crm/wording-check`; match engine uses no protected ranking inputs (caste/religion/gender). blind-CV mode at `/crm/blind-review` (identity columns never selected; works live). Missing: scheduled bias audits
-- [ ] No-fee-from-candidates rule + transparent terms (candidates never charged; fees on employers/clients only)
+- [~] No-fee-from-candidates rule + transparent terms (candidates never charged; fees on employers/clients only) — public Candidate Charter page + footer link done
 - [~] Right-to-work / identity: Aadhaar (DigiLocker) + PAN verification, date-stamped — no raw Aadhaar storage (mask, use reference) — lib/kyc: Aadhaar Verhoeff + maskAadhaar (last-4 only), PAN format done; DigiLocker/UIDAI live verification needs account
 - [ ] Contract staffing compliance (EPF, ESI, Professional Tax, gratuity, labour codes — Code on Wages / OSH / Social Security / IR codes)
 - [ ] GST on platform fees + e-invoicing; TDS u/s 194C/194J on vendor payouts; Form 16A
