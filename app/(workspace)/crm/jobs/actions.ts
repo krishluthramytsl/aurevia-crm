@@ -21,7 +21,11 @@ const newJobSchema = z.object({
   max_rate: optionalRate,
   priority: z.enum(["low", "medium", "high"]).default("medium"),
   description: z.string().trim().max(8000).optional(),
-});
+})
+  // Pay-transparency: every new role must publish a band (at least a min rate),
+  // and a max, when given, must not be below the min.
+  .refine((d) => d.min_rate != null && d.min_rate > 0, { path: ["min_rate"] })
+  .refine((d) => d.max_rate == null || d.min_rate == null || d.max_rate >= d.min_rate, { path: ["max_rate"] });
 
 export async function createJob(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);

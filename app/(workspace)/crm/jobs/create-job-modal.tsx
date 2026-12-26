@@ -62,13 +62,16 @@ export function CreateJobModal({ clients }: { clients: ClientOption[] }) {
                   </select>
                 </label>
                 <label>
-                  Min Rate
-                  <input name="min_rate" type="number" min={0} step="0.01" placeholder="e.g. 60" />
+                  Min Rate <span aria-hidden style={{ color: "var(--gold-deep, #10b981)" }}>*</span>
+                  <input name="min_rate" type="number" min={0.01} step="0.01" required placeholder="e.g. 60" />
                 </label>
                 <label>
-                  Max Rate
-                  <input name="max_rate" type="number" min={0} step="0.01" placeholder="e.g. 80" />
+                  Max Rate <span aria-hidden style={{ color: "var(--gold-deep, #10b981)" }}>*</span>
+                  <input name="max_rate" type="number" min={0.01} step="0.01" required placeholder="e.g. 80" />
                 </label>
+                <p style={{ gridColumn: "1 / -1", margin: "-0.4rem 0 0", fontSize: "0.85rem", opacity: 0.75 }}>
+                  A pay band is required — every published role shows a salary range.
+                </p>
                 <label style={{ gridColumn: "1 / -1" }}>
                   Description
                   <textarea name="description" maxLength={8000} rows={4} />
