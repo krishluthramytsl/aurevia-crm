@@ -26,8 +26,30 @@ export default async function PublicLayout({
   const account = profile
     ? { name: profile.full_name, role: profile.role }
     : null;
+  const orgLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.name,
+    url: "https://aurevia.com",
+    email: site.email,
+    description: "US staffing & AI tech career consulting — recruitment, training and placement for the U.S. job market.",
+    sameAs: [site.social.facebook, site.social.instagram, site.social.tiktok, site.social.x],
+  };
+  const siteLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: site.name,
+    url: "https://aurevia.com",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "https://aurevia.com/jobs?q={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  };
   return (
     <SmoothScroll>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }} />
       <PageReveal />
       <CustomCursor />
       <ScrollProgress />

@@ -10,8 +10,18 @@ export const metadata = {
 };
 
 export default function FAQ() {
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(440px, 58vh, 560px)", textAlign: "center" }}>
         <span className="mesh" aria-hidden />
         <span className="ho-word" aria-hidden>FAQ</span>
