@@ -459,3 +459,19 @@ Distinct signature per page (no longer identical mesh+line-list):
 
 Verified tsc 0 + all routes 200. Commits bc1a110, 2dc327f, 8cada73, 8f5a8a6.
 PUSH: `git push origin master` (user runs it).
+
+## Batch 32 (2026-12-27) — finish per-page variety (autonomous)
+
+Remaining pages given distinct heroes/interactions:
+- Help centre: centered outline-word hero + spotlight category lists.
+- Jobs: mesh/kinetic hero (replaced bare top-padded heading); all filter/apply/
+  bookmark server-action functionality untouched.
+Confirmed already-distinct (no change): services/[slug] (parallax photo hero +
+sticky request card + timeline + mini-stats), how-it-works (split hero + two-col
+check-list), companies (module-CSS grid directory).
+
+Every public route now has its own hero style + signature interaction. Full sweep:
+home, approach, employers, services, about, faq, contact, how-it-works, pricing,
+for-agencies, candidate-charter, help, jobs, companies, services/[slug], privacy,
+terms all return 200; tsc clean. Commits b607520 (+ batch 31: bc1a110, 2dc327f,
+8cada73, 8f5a8a6, b51f8b9).
