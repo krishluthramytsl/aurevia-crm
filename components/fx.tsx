@@ -348,6 +348,155 @@ export function VelocityMarquee({
   );
 }
 
+/* ============================================================
+   Spotlight — radial glow follows the pointer across a block
+   ============================================================ */
+export function Spotlight({
+  children,
+  className,
+  style,
+}: {
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div
+      ref={ref}
+      className={`spot ${className ?? ""}`}
+      style={style}
+      onMouseMove={(e) => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* ============================================================
+   StickySteps — scrollytelling: pinned big index on the left that
+   advances as the step blocks scroll past on the right.
+   ============================================================ */
+function StepBlock({
+  index,
+  onActive,
+  children,
+}: {
+  index: number;
+  onActive: (i: number) => void;
+  children: ReactNode;
+}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { margin: "-48% 0px -48% 0px" });
+  useEffect(() => {
+    if (inView) onActive(index);
+  }, [inView, index, onActive]);
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0.25, filter: "blur(2px)" }}
+      whileInView={{ opacity: 1, filter: "blur(0px)" }}
+      viewport={{ margin: "-35% 0px -35% 0px" }}
+      transition={{ duration: 0.5, ease: EASE }}
+      className="ss-block"
+    >
+      {children}
+    </motion.div>
+  );
+}
+export function StickySteps({
+  steps,
+}: {
+  steps: { no?: string; title: string; body: string }[];
+}) {
+  const [active, setActive] = useState(0);
+  return (
+    <div className="ss">
+      <div className="ss-aside">
+        <div className="ss-num" aria-hidden>
+          {steps[active].no ?? String(active + 1).padStart(2, "0")}
+        </div>
+        <motion.h3
+          key={active}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE }}
+        >
+          {steps[active].title}
+        </motion.h3>
+        <div className="ss-bars" aria-hidden>
+          {steps.map((_, i) => (
+            <span key={i} className={i === active ? "on" : ""} />
+          ))}
+        </div>
+      </div>
+      <div className="ss-main">
+        {steps.map((s, i) => (
+          <StepBlock key={s.title} index={i} onActive={setActive}>
+            <span className="ss-k">{s.no ?? String(i + 1).padStart(2, "0")}</span>
+            <h4>{s.title}</h4>
+            <p>{s.body}</p>
+          </StepBlock>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   HoverPreviewList — index rows; hovering reveals a floating
+   stylized preview that tracks the cursor.
+   ============================================================ */
+export function HoverPreviewList({
+  items,
+}: {
+  items: { title: string; body: string }[];
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 250, damping: 28, mass: 0.5 });
+  const y = useSpring(my, { stiffness: 250, damping: 28, mass: 0.5 });
+  return (
+    <div
+      className="hpl"
+      onMouseMove={(e) => {
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        mx.set(e.clientX - r.left);
+        my.set(e.clientY - r.top);
+      }}
+      onMouseLeave={() => setHover(null)}
+    >
+      {items.map((it, i) => (
+        <div
+          key={it.title}
+          className={`hpl-row ${hover === i ? "on" : ""}`}
+          data-cursor
+          onMouseEnter={() => setHover(i)}
+        >
+          <span className="hpl-n">{String(i + 1).padStart(2, "0")}</span>
+          <h3 className="hpl-h">{it.title}</h3>
+          <p className="hpl-b">{it.body}</p>
+        </div>
+      ))}
+      <motion.div
+        className="hpl-preview"
+        aria-hidden
+        style={{ x, y, opacity: hover === null ? 0 : 1, scale: hover === null ? 0.8 : 1 }}
+      >
+        <span className="hpl-prev-n">{hover === null ? "" : String(hover + 1).padStart(2, "0")}</span>
+        <span className="starburst" style={{ inset: 0, width: "100%", height: "100%", "--sb-op": "0.7" } as CSSProperties} />
+      </motion.div>
+    </div>
+  );
+}
+
 /* Parallax Y wrapper driven by document scroll position of the element. */
 export function ParallaxY({
   children,

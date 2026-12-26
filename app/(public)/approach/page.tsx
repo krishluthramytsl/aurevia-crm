@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Kinetic } from "@/components/fx";
+import { Kinetic, StickySteps } from "@/components/fx";
 import { Reveal, Magnetic } from "@/components/motion";
 import { Arrow } from "@/components/icons";
 import { process } from "@/lib/site";
@@ -9,16 +9,11 @@ export const metadata = { title: "Our approach" };
 export default function Approach() {
   return (
     <main>
-      <section className="hero-mesh">
+      <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(460px, 64vh, 620px)" }}>
         <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "18%", right: "12%", zIndex: 0, "--sb-size": "200px" } as React.CSSProperties}
-        />
+        <span className="ho-word" aria-hidden>PROCESS</span>
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ position: "relative" }}>
             <Reveal>
               <p className="hero-eyebrow">Our approach</p>
             </Reveal>
@@ -33,24 +28,8 @@ export default function Approach() {
         </div>
       </section>
 
-      <section className="wrap section editorial">
-        <Reveal>
-          <p className="eyebrow">The process</p>
-        </Reveal>
-        <Kinetic as="h2" text="Four steps, fully transparent" />
-        <div className="line-list">
-          {process.map((step, i) => (
-            <Reveal key={step.no} delay={i * 0.05}>
-              <div className="line-row" data-cursor>
-                <span className="lr-n">{step.no}</span>
-                <div>
-                  <div className="lr-h">{step.title}</div>
-                  <p className="lr-p">{step.body}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      <section className="wrap section">
+        <StickySteps steps={process.map((p) => ({ no: p.no, title: p.title, body: p.body }))} />
       </section>
 
       <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>

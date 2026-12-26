@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Kinetic } from "@/components/fx";
+import { Kinetic, Spotlight, HoverPreviewList } from "@/components/fx";
 import { Reveal, Magnetic, CountUp } from "@/components/motion";
 import { Arrow } from "@/components/icons";
 import { employerPoints, stats } from "@/lib/site";
@@ -19,60 +19,48 @@ const models = [
 export default function Employers() {
   return (
     <main>
-      <section className="hero-mesh">
-        <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "16%", right: "11%", zIndex: 0, "--sb-size": "210px" } as React.CSSProperties}
-        />
-        <div className="wrap">
-          <div className="hero-inner">
-            <Reveal>
-              <p className="hero-eyebrow">For Employers</p>
-            </Reveal>
-            <Kinetic as="h1" text="Hire technology talent, faster" />
-            <Reveal delay={0.3}>
-              <p className="lead">
-                Vetted candidates matched to your stack and timeline. We source, screen
-                and coordinate — your team meets only qualified finalists.
-              </p>
-            </Reveal>
-            <Reveal delay={0.45}>
-              <div className="hero-actions">
-                <Magnetic>
-                  <Link className="button lg" href="/contact" data-cursor>
-                    Request talent <Arrow />
-                  </Link>
-                </Magnetic>
-                <Link className="button ghost lg" href="/services/employer-solutions" data-cursor>
-                  Employer solutions
-                </Link>
+      <Spotlight>
+        <section className="hero-mesh hero-split" style={{ minHeight: "clamp(480px, 70vh, 680px)" }}>
+          <span className="mesh" aria-hidden />
+          <span className="mesh-grid" aria-hidden />
+          <div className="wrap">
+            <div className="hero-split-grid">
+              <div className="hero-inner" style={{ maxWidth: "none" }}>
+                <Reveal>
+                  <p className="hero-eyebrow">For Employers</p>
+                </Reveal>
+                <Kinetic as="h1" text="Hire technology talent, faster" />
+                <Reveal delay={0.3}>
+                  <div className="hero-actions">
+                    <Magnetic>
+                      <Link className="button lg" href="/contact" data-cursor>
+                        Request talent <Arrow />
+                      </Link>
+                    </Magnetic>
+                    <Link className="button ghost lg" href="/services/employer-solutions" data-cursor>
+                      Employer solutions
+                    </Link>
+                  </div>
+                </Reveal>
               </div>
-            </Reveal>
+              <Reveal delay={0.2}>
+                <div className="hs-meta">
+                  <div className="hm"><b>Vetted</b><span>finalists only</span></div>
+                  <div className="hm"><b>48h</b><span>first response</span></div>
+                  <div className="hm"><b>Lower</b><span>hiring risk</span></div>
+                </div>
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Spotlight>
 
       <section className="wrap section editorial">
         <Reveal>
           <p className="eyebrow">Why Aurevia</p>
         </Reveal>
         <Kinetic as="h2" text="Built to de-risk hiring" />
-        <div className="line-list">
-          {employerPoints.map((p, i) => (
-            <Reveal key={p.title} delay={i * 0.05}>
-              <div className="line-row" data-cursor>
-                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <div className="lr-h">{p.title}</div>
-                  <p className="lr-p">{p.body}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <HoverPreviewList items={employerPoints.map((p) => ({ title: p.title, body: p.body }))} />
       </section>
 
       <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>
@@ -98,15 +86,20 @@ export default function Employers() {
           <p className="eyebrow">Engagement models</p>
         </Reveal>
         <Kinetic as="h2" text="Hire the way that fits" />
-        <div className="line-list">
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+            gap: "clamp(1.6rem, 4vw, 3rem)",
+            marginTop: "clamp(2rem, 5vw, 3.5rem)",
+          }}
+        >
           {models.map((m, i) => (
-            <Reveal key={m.name} delay={i * 0.05}>
-              <div className="line-row" data-cursor>
-                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <div className="lr-h">{m.name}</div>
-                  <p className="lr-p">{m.body}</p>
-                </div>
+            <Reveal key={m.name} delay={i * 0.1}>
+              <div style={{ borderTop: "2px solid var(--gold-deep)", paddingTop: "1.4rem" }} data-cursor>
+                <span className="hp-index" style={{ fontSize: "clamp(2.4rem,5vw,4rem)" }}>{String(i + 1).padStart(2, "0")}</span>
+                <h3 style={{ fontSize: "clamp(1.4rem,2.4vw,1.9rem)", marginTop: "0.6rem" }}>{m.name}</h3>
+                <p style={{ marginTop: "0.6rem" }}>{m.body}</p>
               </div>
             </Reveal>
           ))}
