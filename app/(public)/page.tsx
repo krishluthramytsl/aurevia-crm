@@ -47,6 +47,26 @@ export default async function Home() {
       {/* 2 — Kinetic velocity marquee */}
       <VelocityMarquee items={disciplines} />
 
+      {/* 2b — Unified role chooser (two-sided entry: candidate / employer / agency) */}
+      <section className="wrap section" aria-label="Choose your path">
+        <div className="doors">
+          {[
+            { n: "01", k: "I'm looking for a job", d: "Browse live U.S. roles and get matched and coached to the offer.", href: "/jobs", cta: "Find a job" },
+            { n: "02", k: "I'm hiring", d: "Source vetted technology talent — contract, contract-to-hire or direct.", href: "/employers", cta: "Hire talent" },
+            { n: "03", k: "I run an agency", d: "Run your whole desk — bench sales, submissions and placements in one place.", href: "/for-agencies", cta: "For agencies" },
+          ].map((o, i) => (
+            <Reveal key={o.n} delay={i * 0.08}>
+              <Link href={o.href} className="door" data-cursor>
+                <span className="door-n">{o.n}</span>
+                <h3>{o.k}</h3>
+                <p>{o.d}</p>
+                <span className="door-cta">{o.cta} <Arrow /></span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
       {/* 3 — Horizontal-scroll services showcase (full-bleed panels) */}
       <HorizontalScroll
         heightVh={500}
