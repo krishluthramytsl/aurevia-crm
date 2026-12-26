@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal, TextReveal } from "@/components/motion";
 
 export const metadata = {
   title: "Terms of service",
@@ -20,18 +21,34 @@ const SECTIONS: { h: string; p: string }[] = [
 
 export default function Terms() {
   return (
-    <main id="main-content" className="wrap" style={{ maxWidth: 760, margin: "0 auto", padding: "6rem 1.25rem 4rem" }}>
-      <h1>Terms of service</h1>
-      <p style={{ color: "var(--muted, #666)" }}>Please read these terms carefully before using the platform.</p>
-      {SECTIONS.map((s) => (
-        <section key={s.h} style={{ marginTop: "1.5rem" }}>
-          <h2 style={{ fontSize: "1.15rem" }}>{s.h}</h2>
-          <p style={{ lineHeight: 1.6 }}>{s.p}</p>
-        </section>
-      ))}
-      <p style={{ marginTop: "2rem" }}>
-        See also our <Link href="/privacy">privacy notice</Link> and <Link href="/contact">contact page</Link>.
-      </p>
+    <main>
+      <section className="hero-mesh" style={{ minHeight: "clamp(320px, 42vh, 420px)" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <div className="wrap">
+          <div className="hero-inner">
+            <Reveal>
+              <p className="hero-eyebrow">Legal</p>
+            </Reveal>
+            <TextReveal as="h1" text="Terms of service" />
+            <Reveal delay={0.25}>
+              <p className="lead">Please read these terms carefully before using the platform.</p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+      <div className="wrap-narrow section">
+        {SECTIONS.map((s) => (
+          <Reveal as="section" key={s.h}>
+            <h2 style={{ fontSize: "1.15rem", marginTop: "1.6rem" }}>{s.h}</h2>
+            <p style={{ lineHeight: 1.7 }}>{s.p}</p>
+          </Reveal>
+        ))}
+        <p style={{ marginTop: "2rem" }}>
+          See also our <Link className="text-link" href="/privacy">privacy notice</Link> and{" "}
+          <Link className="text-link" href="/contact">contact page</Link>.
+        </p>
+      </div>
     </main>
   );
 }

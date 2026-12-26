@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { database } from "@/lib/supabase";
+import { Reveal, TextReveal } from "@/components/motion";
+import { Arrow } from "@/components/icons";
 
 export const metadata = { title: "Help centre" };
 
@@ -22,23 +24,50 @@ export default async function Help() {
   }
 
   return (
-    <main className="wrap" style={{ maxWidth: 820, margin: "0 auto", padding: "6rem 1.25rem 4rem" }}>
-      <h1>Help centre</h1>
-      <p style={{ color: "var(--muted, #666)" }}>Answers to common questions.</p>
-      {rows.length ? (
-        [...byCat.entries()].map(([cat, items]) => (
-          <section key={cat} style={{ marginTop: "2rem" }}>
-            <h2 style={{ textTransform: "capitalize" }}>{cat}</h2>
-            <ul>
-              {items.map((a) => (
-                <li key={a.slug}><Link href={`/help/${a.slug}`}>{a.title}</Link></li>
-              ))}
-            </ul>
-          </section>
-        ))
-      ) : (
-        <p>No help articles yet.</p>
-      )}
+    <main>
+      <section className="hero-mesh" style={{ minHeight: "clamp(360px, 46vh, 460px)" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ top: "22%", right: "14%", zIndex: 0, "--sb-size": "150px", "--sb-op": "0.55" } as React.CSSProperties}
+        />
+        <div className="wrap">
+          <div className="hero-inner">
+            <Reveal>
+              <p className="hero-eyebrow">Help centre</p>
+            </Reveal>
+            <TextReveal as="h1" text="Answers to common questions" />
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        {rows.length ? (
+          [...byCat.entries()].map(([cat, items], i) => (
+            <div key={cat} style={{ marginBottom: "2.6rem" }}>
+              <Reveal>
+                <p className="eyebrow" style={{ textTransform: "capitalize" }}>{cat}</p>
+              </Reveal>
+              <div className="grid cols-2">
+                {items.map((a, j) => (
+                  <Reveal key={a.slug} delay={(i + j) * 0.05}>
+                    <Link className="card shine" href={`/help/${a.slug}`} style={{ display: "block" }}>
+                      <h3 style={{ fontSize: "1.05rem" }}>{a.title}</h3>
+                      <span className="text-link" style={{ marginTop: "0.9rem" }}>
+                        Read article <Arrow />
+                      </span>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          ))
+        ) : (
+          <p>No help articles yet.</p>
+        )}
+      </section>
     </main>
   );
 }

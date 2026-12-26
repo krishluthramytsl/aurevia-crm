@@ -1,39 +1,58 @@
 import { site } from "@/lib/site";
+import { Reveal, TextReveal } from "@/components/motion";
 
 export const metadata = { title: "Privacy notice" };
 
+const SECTIONS = [
+  {
+    h: "What we collect",
+    p: "Account details (name, email), the information you add to your profile and applications, documents you upload, and records of your activity on the platform.",
+  },
+  {
+    h: "Why we use it",
+    p: "To create and run your account, match you with services and roles, communicate about your applications, and meet legal obligations. We rely on your consent for optional marketing and for making your profile discoverable to employers.",
+  },
+  {
+    h: "Your choices",
+    p: "You can change your marketing and discoverability choices at any time from your account, and you can set cookie preferences from the banner. You can ask us to access, correct or delete your data, subject to records we must keep by law.",
+  },
+];
+
 export default function Privacy() {
   return (
-    <main className="wrap" style={{ maxWidth: 760, margin: "0 auto", padding: "6rem 1.25rem 4rem" }}>
-      <h1>Privacy notice</h1>
-      <p style={{ color: "var(--muted, #666)" }}>
-        How {site.name} handles your personal data. This is a summary; contact us for the full policy.
-      </p>
-
-      <h2>What we collect</h2>
-      <p>
-        Account details (name, email), the information you add to your profile and applications,
-        documents you upload, and records of your activity on the platform.
-      </p>
-
-      <h2>Why we use it</h2>
-      <p>
-        To create and run your account, match you with services and roles, communicate about your
-        applications, and meet legal obligations. We rely on your consent for optional marketing and
-        for making your profile discoverable to employers.
-      </p>
-
-      <h2>Your choices</h2>
-      <p>
-        You can change your marketing and discoverability choices at any time from your account, and
-        you can set cookie preferences from the banner. You can ask us to access, correct or delete
-        your data, subject to records we must keep by law.
-      </p>
-
-      <h2>Contact</h2>
-      <p>
-        For any privacy request, email <a href={`mailto:${site.email}`}>{site.email}</a>.
-      </p>
+    <main>
+      <section className="hero-mesh" style={{ minHeight: "clamp(320px, 42vh, 420px)" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <div className="wrap">
+          <div className="hero-inner">
+            <Reveal>
+              <p className="hero-eyebrow">Legal</p>
+            </Reveal>
+            <TextReveal as="h1" text="Privacy notice" />
+            <Reveal delay={0.25}>
+              <p className="lead">
+                How {site.name} handles your personal data. This is a summary; contact us for the full policy.
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+      <div className="wrap-narrow section">
+        {SECTIONS.map((s) => (
+          <Reveal as="section" key={s.h}>
+            <h2 style={{ fontSize: "1.15rem", marginTop: "1.6rem" }}>{s.h}</h2>
+            <p style={{ lineHeight: 1.7 }}>{s.p}</p>
+          </Reveal>
+        ))}
+        <Reveal as="section">
+          <h2 style={{ fontSize: "1.15rem", marginTop: "1.6rem" }}>Contact</h2>
+          <p style={{ lineHeight: 1.7 }}>
+            For any privacy request, email{" "}
+            <a className="text-link" href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        </Reveal>
+      </div>
     </main>
   );
 }

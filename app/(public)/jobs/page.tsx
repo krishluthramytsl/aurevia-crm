@@ -65,7 +65,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
     {params.result && <p role="status" className="notice">{params.result==="sent"?"Application received.":params.result==="duplicate"?"You already applied.":"Could not apply. Check that the position is still open."}</p>}
     {jobs.error || own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
       !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":tr("jobs.none")}</p> :
-      rows.map(job=><article key={job.id} style={{borderTop:"1px solid #ccd5e0",paddingBlock:"2rem"}}>
+      rows.map(job=><article key={job.id} style={{borderTop:"1px solid var(--border-strong)",paddingBlock:"2rem"}}>
         <h2>{job.title}</h2>
         <p>{[job.location,job.employment_type.replaceAll("_"," "),job.openings+" open"].filter(Boolean).join(" / ")}</p>
         <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginBlock:"1rem"}}>{job.summary}</p>
