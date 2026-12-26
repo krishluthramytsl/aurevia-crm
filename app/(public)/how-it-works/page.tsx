@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Reveal, TextReveal } from "@/components/motion";
+import { Arrow, Check } from "@/components/icons";
 
 export const metadata = {
   title: "How it works",
@@ -20,24 +22,69 @@ const EMPLOYER = [
 
 export default function HowItWorks() {
   return (
-    <main id="main-content" className="wrap" style={{ maxWidth: 860, margin: "0 auto", padding: "6rem 1.25rem 4rem" }}>
-      <header style={{ textAlign: "center", marginBottom: "3rem" }}>
-        <h1 style={{ fontSize: "2.4rem", margin: 0 }}>How it works</h1>
-        <p style={{ color: "var(--muted, #666)", fontSize: "1.1rem" }}>One platform for job seekers and the teams hiring them.</p>
-      </header>
+    <main>
+      <section className="hero-mesh" style={{ minHeight: "clamp(420px, 56vh, 560px)" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ top: "20%", right: "14%", zIndex: 0, "--sb-size": "170px", "--sb-op": "0.6" } as React.CSSProperties}
+        />
+        <div className="wrap">
+          <div className="hero-inner">
+            <Reveal>
+              <p className="hero-eyebrow">How it works</p>
+            </Reveal>
+            <TextReveal as="h1" text="One platform. Two sides of the hire." />
+            <Reveal delay={0.3}>
+              <p className="lead">
+                Built for job seekers and the teams hiring them — from first profile
+                to signed offer, in one place.
+              </p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "2rem" }}>
-        <section>
-          <h2>For candidates</h2>
-          <ol style={{ lineHeight: 1.8 }}>{CANDIDATE.map((s) => <li key={s}>{s}</li>)}</ol>
-          <Link className="btn-primary" href="/signup">Create your profile</Link>
-        </section>
-        <section>
-          <h2>For employers &amp; agencies</h2>
-          <ol style={{ lineHeight: 1.8 }}>{EMPLOYER.map((s) => <li key={s}>{s}</li>)}</ol>
-          <Link className="btn-secondary" href="/employers">Hire with us</Link>
-        </section>
-      </div>
+      <section className="wrap section">
+        <div className="grid cols-2">
+          <Reveal>
+            <article className="card glass">
+              <div className="num">01</div>
+              <h3>For candidates</h3>
+              <ul className="check-list">
+                {CANDIDATE.map((s) => (
+                  <li key={s}>
+                    <Check width={20} height={20} />
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link className="button" href="/signup" style={{ marginTop: "1.6rem" }}>
+                Create your profile <Arrow />
+              </Link>
+            </article>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <article className="card glass">
+              <div className="num">02</div>
+              <h3>For employers &amp; agencies</h3>
+              <ul className="check-list">
+                {EMPLOYER.map((s) => (
+                  <li key={s}>
+                    <Check width={20} height={20} />
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link className="button ghost" href="/employers" style={{ marginTop: "1.6rem" }}>
+                Hire with us <Arrow />
+              </Link>
+            </article>
+          </Reveal>
+        </div>
+      </section>
     </main>
   );
 }

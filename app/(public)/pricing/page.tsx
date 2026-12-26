@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Reveal, TextReveal } from "@/components/motion";
+import { Arrow, Check } from "@/components/icons";
 
 export const metadata = {
   title: "Pricing",
@@ -34,41 +36,75 @@ const PLANS = [
 
 export default function Pricing() {
   return (
-    <main id="main-content" className="wrap" style={{ maxWidth: 1000, margin: "0 auto", padding: "6rem 1.25rem 4rem" }}>
-      <header style={{ textAlign: "center", marginBottom: "3rem" }}>
-        <h1 style={{ fontSize: "2.4rem", margin: 0 }}>Pricing</h1>
-        <p style={{ color: "var(--muted, #666)", fontSize: "1.1rem" }}>Free for candidates. Flexible plans for employers and agencies.</p>
-      </header>
-
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1.5rem" }}>
-        {PLANS.map((p) => (
-          <div
-            key={p.name}
-            style={{
-              border: p.featured ? "2px solid var(--accent, #2b59ff)" : "1px solid var(--border, #eee)",
-              borderRadius: 14,
-              padding: "1.75rem",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1rem",
-            }}
-          >
-            <div>
-              <h2 style={{ margin: 0 }}>{p.name}</h2>
-              <p style={{ margin: "0.25rem 0 0", color: "var(--muted, #666)" }}>{p.tagline}</p>
-            </div>
-            <div style={{ fontSize: "1.8rem", fontWeight: 700 }}>{p.price}</div>
-            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.5rem", flex: 1 }}>
-              {p.features.map((f) => <li key={f}>✓ {f}</li>)}
-            </ul>
-            <Link className={p.featured ? "btn-primary" : "btn-secondary"} href={p.cta.href}>{p.cta.label}</Link>
+    <main>
+      <section className="hero-mesh" style={{ minHeight: "clamp(420px, 56vh, 560px)" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ top: "20%", right: "14%", zIndex: 0, "--sb-size": "170px", "--sb-op": "0.6" } as React.CSSProperties}
+        />
+        <div className="wrap">
+          <div className="hero-inner">
+            <Reveal>
+              <p className="hero-eyebrow">Pricing</p>
+            </Reveal>
+            <TextReveal as="h1" text="Free for candidates. Flexible for teams." />
+            <Reveal delay={0.3}>
+              <p className="lead">
+                No cost to job seekers, ever. Employers and agencies pay only for what
+                they need — talk to us and we&apos;ll scope it with you.
+              </p>
+            </Reveal>
           </div>
-        ))}
+        </div>
       </section>
 
-      <p style={{ textAlign: "center", marginTop: "2.5rem", color: "var(--muted, #666)" }}>
-        Questions about pricing? <Link href="/contact">Get in touch</Link>.
-      </p>
+      <section className="wrap section">
+        <div className="grid cols-3">
+          {PLANS.map((p, i) => (
+            <Reveal key={p.name} delay={i * 0.1}>
+              <article
+                className="card"
+                style={
+                  p.featured
+                    ? { borderColor: "var(--gold-deep)", boxShadow: "var(--shadow-card)" }
+                    : undefined
+                }
+              >
+                {p.featured && (
+                  <span className="pc-tag" style={{ position: "absolute", top: "1.2rem", right: "1.2rem", margin: 0 }}>
+                    Popular
+                  </span>
+                )}
+                <h3>{p.name}</h3>
+                <p style={{ marginTop: "0.3rem" }}>{p.tagline}</p>
+                <div
+                  className="stat-value"
+                  style={{ fontSize: "2.2rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ink)", margin: "0.6rem 0 1rem" }}
+                >
+                  {p.price}
+                </div>
+                <ul className="check-list" style={{ marginTop: 0 }}>
+                  {p.features.map((f) => (
+                    <li key={f}>
+                      <Check width={20} height={20} />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link className={p.featured ? "button" : "button ghost"} href={p.cta.href} style={{ marginTop: "1.6rem", width: "100%" }}>
+                  {p.cta.label} <Arrow />
+                </Link>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <p style={{ textAlign: "center", marginTop: "2.5rem", color: "var(--muted)" }}>
+          Questions about pricing? <Link className="text-link" href="/contact">Get in touch</Link>.
+        </p>
+      </section>
     </main>
   );
 }
