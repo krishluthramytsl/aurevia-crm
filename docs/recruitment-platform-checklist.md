@@ -15,7 +15,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Roles: candidate, admin (staff), super_admin exist. Blueprint needs: candidate, employer admin, hiring manager, in-house recruiter, agency recruiter, agency admin, client user, platform admin.
 - [x] Role switcher in top bar — account menu is role-aware (CRM for staff, portal for candidates) and staff get a "Candidate portal (preview)" switch. Works live (no DB).
 - [x] Two-sided home: "Find a job" / "Hire talent" / "I'm an agency" — `/employers` (hire) + `/for-agencies` (agency) landing pages live, plus a unified three-door role chooser on the home page (`.doors` → /jobs, /employers, /for-agencies)
-- [~] Public, Google-indexable job search (no login to browse)
+- [x] Public, Google-indexable job search (no login to browse) — public `/jobs` + `app/sitemap.ts` (static pages + service detail URLs) + `app/robots.ts` (allow public, disallow /crm /portal /auth) + JobPosting ItemList JSON-LD on the jobs listing
 
 ## 2. India market realities
 - [ ] Mobile-first candidate app + low-data mode (apply < 30s) — DEFERRED

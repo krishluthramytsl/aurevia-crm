@@ -47,7 +47,22 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
   ]) : [{data:[],error:null},{data:[],error:null}];
   const bookmarks=new Set(saved.data?.map(row=>row.job_id));
   const applied = new Set(own.data?.map(row=>row.job_id));
+  const schemaType:Record<string,string>={fulltime:"FULL_TIME",contract:"CONTRACTOR",contract_to_hire:"CONTRACTOR"};
+  const jobsLd = rows.length ? {
+    "@context":"https://schema.org","@type":"ItemList",
+    itemListElement: rows.map((j,i)=>({
+      "@type":"ListItem", position:i+1,
+      item:{
+        "@type":"JobPosting", title:j.title, description:j.summary,
+        ...(schemaType[j.employment_type]?{employmentType:schemaType[j.employment_type]}:{}),
+        ...(j.location?{jobLocation:{"@type":"Place",address:{"@type":"PostalAddress",addressLocality:j.location}}}:{}),
+        hiringOrganization:{"@type":"Organization",name:"Aurevia",sameAs:"https://aurevia.com"},
+        url:`https://aurevia.com/jobs?job=${j.id}`, directApply:true,
+      },
+    })),
+  } : null;
   return <main>
+    {jobsLd && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jobsLd)}}/>}
     <section className="hero-mesh" style={{minHeight:"clamp(340px,44vh,440px)"}}>
       <span className="mesh" aria-hidden/>
       <span className="mesh-grid" aria-hidden/>
