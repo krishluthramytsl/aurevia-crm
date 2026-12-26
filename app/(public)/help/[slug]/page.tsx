@@ -24,10 +24,10 @@ export default async function HelpArticle({ params }: { params: Promise<{ slug: 
   if (!article) notFound();
 
   return (
-    <main className="wrap" style={{ maxWidth: 760, margin: "0 auto", padding: "6rem 1.25rem 4rem" }}>
-      <p><Link href="/help">← Help centre</Link></p>
-      <h1>{article.title}</h1>
-      <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{article.body}</div>
+    <main className="wrap-narrow" style={{ margin: "0 auto", padding: "9rem 1.25rem 5rem" }}>
+      <p><Link className="text-link" href="/help">← Help centre</Link></p>
+      <h1 style={{ marginTop: "0.6rem" }}>{article.title}</h1>
+      <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.75, marginTop: "1.6rem", color: "var(--muted)" }}>{article.body}</div>
     </main>
   );
 }
