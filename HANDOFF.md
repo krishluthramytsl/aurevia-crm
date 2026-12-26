@@ -397,3 +397,37 @@ theme, blue accent) left as-is — offer to retheme to emerald if wanted.
 Commits: d0de7d2 (reskin+home), 5a1335a (hero flourish), d7d1073 (how-it-works/
 pricing/for-agencies), b417266 (help/jobs/privacy/terms), 8be0b6a (companies/help-art).
 PUSH: `git push origin master` (user runs it; auto-mode blocks agent push).
+
+## Batch 30 (2026-12-26) — flagship rebuild (user: "no cards, make it modern")
+
+User rejected the card-based reskin and asked for a modern immersive site
+(Lenis, parallax, scrollytelling, kinetic type, WebGL/3D, horizontal scroll,
+custom cursor, page transitions, micro-interactions). Rebuilt the whole public
+site around new FX primitives.
+
+- components/fx.tsx (NEW, client): AuroraCanvas (raw WebGL fbm shader, emerald,
+  dep-free, visibility+reduced-motion guarded), CustomCursor (dot + spring ring,
+  grows on interactive hover; .has-cursor hides native cursor; disabled on touch),
+  PageReveal (route-mount wipe), Kinetic (char-by-char reveal), HorizontalScroll
+  (vertical scroll -> sideways panels, optional pinned head), VelocityMarquee
+  (scroll-velocity-reactive), ParallaxY. NOTE: hooks must stay at component top
+  level — do NOT reintroduce a render-prop ScrollScene (removed; broke rules of
+  hooks). Pinned hero does its own useScroll in home-hero.tsx.
+- components/home-hero.tsx (NEW, client): 320vh pinned cinematic hero — WebGL
+  backdrop + scroll-scrubbed 3D glass crystal (scale/rotate/fade) + kinetic
+  headline lifting to reveal a statement.
+- app/(public)/layout.tsx: mounts CustomCursor + PageReveal.
+- Home + every nav page (services, employers, about, approach, faq, contact) and
+  secondary pages (how-it-works, pricing, for-agencies, candidate-charter, help,
+  service detail [slug]) rebuilt: kinetic mesh heroes, horizontal-scroll service
+  panels, editorial .line-list rows (NO .card boxes), gradient .kpi counters,
+  parallax image reveal, editorial accordion (.faq-item). Removed .card/
+  .focus-item/.steps/.photo-card from public pages (only .contact-card info panel
+  + svc aside remain, intentionally).
+- app/style.css: added FX CSS (cursor, page-wipe, aurora-canvas, vmarquee, scene,
+  scroll-cue, hpanel, line-row, kpi, faq-item); all motion behind reduced-motion.
+
+Verified: tsc exit 0 each slice; dev server (next dev -p 3137) all public routes
+200; signature markup present in SSR HTML. Commits db9c08a, 2e02408, 8a8ce5f,
+c36cc2d, 42408a1 (+ earlier reskin d0de7d2..8be0b6a).
+PUSH: `git push origin master` (user runs it; auto-mode blocks agent push).
