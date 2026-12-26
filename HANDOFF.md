@@ -431,3 +431,31 @@ Verified: tsc exit 0 each slice; dev server (next dev -p 3137) all public routes
 200; signature markup present in SSR HTML. Commits db9c08a, 2e02408, 8a8ce5f,
 c36cc2d, 42408a1 (+ earlier reskin d0de7d2..8be0b6a).
 PUSH: `git push origin master` (user runs it; auto-mode blocks agent push).
+
+## Batch 31 (2026-12-26) — per-page variety + fixes (user: "all look the same")
+
+Fixes: HorizontalScroll heading no longer overlaps panels (sticky flex-column,
+head above track), gentler spring + longer scroll distance (slower), smaller
+readable panels, solid index/body text; velocity marquee filled & slower; footer
+trimmed to major pages (Explore) + legal row; creative full-screen mobile menu
+(circle clip-path reveal, mesh bg, staggered big index links, hamburger→X);
+desktop nav scoped to .desktop-nav.
+
+New interaction toolkit in fx.tsx: Spotlight (pointer radial glow), StickySteps
+(scrollytelling pinned index), HoverPreviewList (hover index rows + floating
+preview). New hero variants in CSS: .hero-outline (giant outline word), .hero-split
+(editorial + meta column).
+
+Distinct signature per page (no longer identical mesh+line-list):
+- Home: cinematic WebGL hero + horizontal scroll + KPI + parallax crystal.
+- Services: title+velocity-marquee hero + horizontal scroll + spotlight "expect".
+- Employers: spotlight split hero + HoverPreviewList + oversized models.
+- About: parallax photo hero (mixed media) + HoverPreviewList values + KPI.
+- Approach: outline-word hero + StickySteps scrollytelling.
+- FAQ: centered outline-word hero + spotlight accordion.
+- Contact: split hero w/ live meta + spotlight form.
+- How-it-works: split hero. Pricing/For-agencies/Candidate-charter: outline-word
+  hero + spotlight sections.
+
+Verified tsc 0 + all routes 200. Commits bc1a110, 2dc327f, 8cada73, 8f5a8a6.
+PUSH: `git push origin master` (user runs it).
