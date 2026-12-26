@@ -6,7 +6,7 @@ import { CookieConsent } from "@/components/cookie-consent";
 import { optionalProfile } from "@/lib/access";
 import { getLocale } from "@/lib/i18n-server";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { site, nav } from "@/lib/site";
+import { site } from "@/lib/site";
 import {
   Facebook,
   Instagram,
@@ -58,24 +58,24 @@ export default async function PublicLayout({
               <span className="line"><Pin style={{ display: "inline", marginRight: 8, verticalAlign: "-3px" }} />{site.location}</span>
             </div>
             <div className="footer-col">
-              <h4>Navigation</h4>
-              {nav.map((item) => (
-                <Link key={item.href} href={item.href}>{item.label}</Link>
-              ))}
-              <Link href="/companies">Companies</Link>
-              <Link href="/for-agencies">For agencies</Link>
-              <Link href="/how-it-works">How it works</Link>
+              <h4>Explore</h4>
+              <Link href="/jobs">Jobs</Link>
+              <Link href="/services">Services</Link>
+              <Link href="/employers">For Employers</Link>
+              <Link href="/about">About us</Link>
               <Link href="/pricing">Pricing</Link>
-              <Link href="/help">Help</Link>
-              <Link href="/candidate-charter">Candidate Charter</Link>
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/terms">Terms</Link>
               <Link href="/contact">Contact</Link>
-              <Link href="/login">Sign in</Link>
             </div>
           </div>
           <div className="footer-bottom">
             <span>{site.copyright}</span>
+            <nav className="footer-legal" aria-label="Legal">
+              <Link href="/candidate-charter">Candidate Charter</Link>
+              <Link href="/help">Help</Link>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/login">Sign in</Link>
+            </nav>
             <LanguageSwitcher current={locale} />
           </div>
         </div>

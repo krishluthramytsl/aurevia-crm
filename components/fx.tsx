@@ -266,14 +266,25 @@ export function HorizontalScroll({
     return () => window.removeEventListener("resize", measure);
   }, [children]);
   const x = useTransform(scrollYProgress, [0, 1], [0, -shift]);
-  const xs = useSpring(x, { stiffness: 120, damping: 30, mass: 0.5 });
+  const xs = useSpring(x, { stiffness: 70, damping: 30, mass: 0.6 });
   return (
     <section ref={ref} className={className} style={{ height: `${heightVh}vh`, position: "relative" }}>
-      <div style={{ position: "sticky", top: 0, height: "100vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
+      <div
+        style={{
+          position: "sticky",
+          top: 0,
+          height: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
         {head ? <div className="hscroll-head">{head}</div> : null}
-        <motion.div ref={trackRef} style={{ x: xs, display: "flex", willChange: "transform" }}>
-          {children}
-        </motion.div>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", overflow: "hidden", minHeight: 0 }}>
+          <motion.div ref={trackRef} style={{ x: xs, display: "flex", willChange: "transform" }}>
+            {children}
+          </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -284,7 +295,7 @@ export function HorizontalScroll({
    ============================================================ */
 export function VelocityMarquee({
   items,
-  baseSpeed = 0.6,
+  baseSpeed = 0.28,
   className,
 }: {
   items: string[];

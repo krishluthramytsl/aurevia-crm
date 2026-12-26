@@ -49,7 +49,7 @@ export default async function Home() {
 
       {/* 3 — Horizontal-scroll services showcase (full-bleed panels) */}
       <HorizontalScroll
-        heightVh={360}
+        heightVh={500}
         head={
           <div className="editorial">
             <p className="eyebrow">What we do</p>

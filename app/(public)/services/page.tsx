@@ -41,7 +41,7 @@ export default function Services() {
       </section>
 
       <HorizontalScroll
-        heightVh={380}
+        heightVh={500}
         head={
           <div className="editorial">
             <p className="eyebrow">What we offer</p>

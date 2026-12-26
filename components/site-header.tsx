@@ -2,12 +2,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { nav, site } from "@/lib/site";
 import { Magnetic } from "@/components/motion";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountMenu } from "@/components/account-menu";
+import { Arrow } from "@/components/icons";
 
 type Account = { name: string | null; role: "super_admin" | "admin" | "user" } | null;
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const mobileLinks = [
+  ...nav.map((n) => ({ href: n.href, label: n.label })),
+  { href: "/pricing", label: "Pricing" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function SiteHeader({ account }: { account?: Account }) {
   const pathname = usePathname();
@@ -41,7 +51,7 @@ export function SiteHeader({ account }: { account?: Account }) {
           <span className="mark">{site.name.charAt(0)}</span>
           {site.name}
         </Link>
-        <nav className={open ? "open" : ""} aria-label="Main">
+        <nav className="desktop-nav" aria-label="Main">
           {nav.map((item) => (
             <Link
               key={item.href}
@@ -68,8 +78,8 @@ export function SiteHeader({ account }: { account?: Account }) {
           )}
         </nav>
         <button
-          className="nav-toggle"
-          aria-label="Menu"
+          className={`nav-toggle ${open ? "is-open" : ""}`}
+          aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
@@ -78,13 +88,69 @@ export function SiteHeader({ account }: { account?: Account }) {
           <span />
         </button>
       </div>
-      {open && (
-        <div
-          className="nav-backdrop"
-          aria-hidden
-          onClick={() => setOpen(false)}
-        />
-      )}
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="mobile-menu"
+            initial={{ clipPath: "circle(0% at calc(100% - 2.6rem) 2.6rem)" }}
+            animate={{ clipPath: "circle(145% at calc(100% - 2.6rem) 2.6rem)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 2.6rem) 2.6rem)" }}
+            transition={{ duration: 0.6, ease: EASE }}
+          >
+            <span className="mesh" aria-hidden />
+            <span className="mesh-grid" aria-hidden />
+            <div className="mm-inner">
+              <nav aria-label="Mobile">
+                {mobileLinks.map((item, i) => (
+                  <motion.div
+                    key={item.href}
+                    initial={{ y: 40, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 20, opacity: 0 }}
+                    transition={{ duration: 0.5, ease: EASE, delay: 0.12 + i * 0.05 }}
+                  >
+                    <Link
+                      href={item.href}
+                      className={`mm-link ${pathname === item.href ? "active" : ""}`}
+                    >
+                      <span className="mm-index">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="mm-label">{item.label}</span>
+                      <Arrow />
+                    </Link>
+                  </motion.div>
+                ))}
+              </nav>
+              <motion.div
+                className="mm-foot"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: EASE, delay: 0.5 }}
+              >
+                {account ? (
+                  <Link className="button lg" href="/portal">
+                    Open workspace <Arrow />
+                  </Link>
+                ) : (
+                  <>
+                    <Link className="button lg" href="/signup">
+                      Get started <Arrow />
+                    </Link>
+                    <Link className="mm-signin" href="/login">
+                      Sign in
+                    </Link>
+                  </>
+                )}
+                <div className="mm-meta">
+                  <a href={`mailto:${site.email}`}>{site.email}</a>
+                  <ThemeToggle />
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
