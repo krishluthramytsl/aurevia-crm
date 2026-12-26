@@ -50,14 +50,15 @@ export default async function Help() {
               <Reveal>
                 <p className="eyebrow" style={{ textTransform: "capitalize" }}>{cat}</p>
               </Reveal>
-              <div className="grid cols-2">
+              <div className="line-list" style={{ marginTop: "0.6rem" }}>
                 {items.map((a, j) => (
-                  <Reveal key={a.slug} delay={(i + j) * 0.05}>
-                    <Link className="card shine" href={`/help/${a.slug}`} style={{ display: "block" }}>
-                      <h3 style={{ fontSize: "1.05rem" }}>{a.title}</h3>
-                      <span className="text-link" style={{ marginTop: "0.9rem" }}>
-                        Read article <Arrow />
-                      </span>
+                  <Reveal key={a.slug} delay={(i + j) * 0.04}>
+                    <Link className="line-row" href={`/help/${a.slug}`} data-cursor style={{ textDecoration: "none" }}>
+                      <span className="lr-n">↳</span>
+                      <div className="lr-h" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
+                        {a.title}
+                        <Arrow />
+                      </div>
                     </Link>
                   </Reveal>
                 ))}

@@ -48,12 +48,12 @@ export default function HowItWorks() {
       </section>
 
       <section className="wrap section">
-        <div className="grid cols-2">
+        <div className="media-split" style={{ alignItems: "start" }}>
           <Reveal>
-            <article className="card glass">
-              <div className="num">01</div>
-              <h3>For candidates</h3>
-              <ul className="check-list">
+            <div className="editorial">
+              <span className="hp-index" style={{ WebkitTextStroke: "1px var(--gold)", fontSize: "3.4rem" }}>01</span>
+              <h2 style={{ fontSize: "clamp(1.6rem,3vw,2.4rem)", marginTop: "0.6rem" }}>For candidates</h2>
+              <ul className="check-list" style={{ marginTop: "1.4rem" }}>
                 {CANDIDATE.map((s) => (
                   <li key={s}>
                     <Check width={20} height={20} />
@@ -61,16 +61,16 @@ export default function HowItWorks() {
                   </li>
                 ))}
               </ul>
-              <Link className="button" href="/signup" style={{ marginTop: "1.6rem" }}>
+              <Link className="button" href="/signup" style={{ marginTop: "1.8rem" }} data-cursor>
                 Create your profile <Arrow />
               </Link>
-            </article>
+            </div>
           </Reveal>
           <Reveal delay={0.12}>
-            <article className="card glass">
-              <div className="num">02</div>
-              <h3>For employers &amp; agencies</h3>
-              <ul className="check-list">
+            <div className="editorial">
+              <span className="hp-index" style={{ WebkitTextStroke: "1px var(--gold)", fontSize: "3.4rem" }}>02</span>
+              <h2 style={{ fontSize: "clamp(1.6rem,3vw,2.4rem)", marginTop: "0.6rem" }}>For employers &amp; agencies</h2>
+              <ul className="check-list" style={{ marginTop: "1.4rem" }}>
                 {EMPLOYER.map((s) => (
                   <li key={s}>
                     <Check width={20} height={20} />
@@ -78,10 +78,10 @@ export default function HowItWorks() {
                   </li>
                 ))}
               </ul>
-              <Link className="button ghost" href="/employers" style={{ marginTop: "1.6rem" }}>
+              <Link className="button ghost" href="/employers" style={{ marginTop: "1.8rem" }} data-cursor>
                 Hire with us <Arrow />
               </Link>
-            </article>
+            </div>
           </Reveal>
         </div>
       </section>

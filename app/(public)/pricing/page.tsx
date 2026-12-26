@@ -62,31 +62,33 @@ export default function Pricing() {
       </section>
 
       <section className="wrap section">
-        <div className="grid cols-3">
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+            gap: "clamp(1.6rem, 4vw, 3.5rem)",
+          }}
+        >
           {PLANS.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.1}>
-              <article
-                className="card"
-                style={
-                  p.featured
-                    ? { borderColor: "var(--gold-deep)", boxShadow: "var(--shadow-card)" }
-                    : undefined
-                }
+              <div
+                style={{
+                  paddingTop: "1.6rem",
+                  borderTop: `2px solid ${p.featured ? "var(--gold-deep)" : "var(--border-strong)"}`,
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
+                }}
               >
-                {p.featured && (
-                  <span className="pc-tag" style={{ position: "absolute", top: "1.2rem", right: "1.2rem", margin: 0 }}>
-                    Popular
-                  </span>
-                )}
-                <h3>{p.name}</h3>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                  <h3 style={{ fontSize: "1.3rem" }}>{p.name}</h3>
+                  {p.featured && <span className="lr-n">Popular</span>}
+                </div>
                 <p style={{ marginTop: "0.3rem" }}>{p.tagline}</p>
-                <div
-                  className="stat-value"
-                  style={{ fontSize: "2.2rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--ink)", margin: "0.6rem 0 1rem" }}
-                >
+                <div style={{ fontSize: "clamp(2.4rem,5vw,3.2rem)", fontWeight: 800, letterSpacing: "-0.03em", color: "var(--ink)", margin: "0.8rem 0 1.4rem" }}>
                   {p.price}
                 </div>
-                <ul className="check-list" style={{ marginTop: 0 }}>
+                <ul className="check-list" style={{ marginTop: 0, flex: 1 }}>
                   {p.features.map((f) => (
                     <li key={f}>
                       <Check width={20} height={20} />
@@ -94,10 +96,10 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
-                <Link className={p.featured ? "button" : "button ghost"} href={p.cta.href} style={{ marginTop: "1.6rem", width: "100%" }}>
+                <Link className={p.featured ? "button" : "button ghost"} href={p.cta.href} style={{ marginTop: "1.8rem", width: "100%" }} data-cursor>
                   {p.cta.label} <Arrow />
                 </Link>
-              </article>
+              </div>
             </Reveal>
           ))}
         </div>

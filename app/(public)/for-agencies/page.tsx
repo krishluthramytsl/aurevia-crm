@@ -60,42 +60,45 @@ export default function ForAgencies() {
         </div>
       </section>
 
-      <section className="wrap section">
-        <div className="section-head">
-          <Reveal>
-            <p className="eyebrow">Why agencies choose us</p>
-          </Reveal>
-          <TextReveal as="h2" text="Everything your desk runs on" />
-        </div>
-        <div className="focus-grid" style={{ marginTop: "2.6rem" }}>
+      <section className="wrap section editorial">
+        <Reveal>
+          <p className="eyebrow">Why agencies choose us</p>
+        </Reveal>
+        <TextReveal as="h2" text="Everything your desk runs on" />
+        <div className="line-list">
           {FEATURES.map((f, i) => (
-            <Reveal key={f.h} delay={i * 0.08}>
-              <article className="focus-item">
-                <h3>{f.h}</h3>
-                <p>{f.p}</p>
-              </article>
+            <Reveal key={f.h} delay={i * 0.05}>
+              <div className="line-row" data-cursor>
+                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <div className="lr-h">{f.h}</div>
+                  <p className="lr-p">{f.p}</p>
+                </div>
+              </div>
             </Reveal>
           ))}
         </div>
       </section>
 
       <section className="band">
-        <div className="wrap section">
-          <div className="section-head">
-            <Reveal>
-              <p className="eyebrow">How it works</p>
-            </Reveal>
-            <TextReveal as="h2" text="Live in minutes, not weeks" />
-          </div>
-          <ol className="steps">
+        <div className="wrap section editorial">
+          <Reveal>
+            <p className="eyebrow">How it works</p>
+          </Reveal>
+          <TextReveal as="h2" text="Live in minutes, not weeks" />
+          <div className="line-list">
             {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.t} delay={i * 0.08}>
-                <span className="no">{String(i + 1).padStart(2, "0")}</span>
-                <h3>{s.t}</h3>
-                <p>{s.b}</p>
+              <Reveal key={s.t} delay={i * 0.05}>
+                <div className="line-row" data-cursor>
+                  <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
+                  <div>
+                    <div className="lr-h">{s.t}</div>
+                    <p className="lr-p">{s.b}</p>
+                  </div>
+                </div>
               </Reveal>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 

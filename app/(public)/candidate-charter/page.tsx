@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Reveal, TextReveal } from "@/components/motion";
-import { images } from "@/lib/site";
+import { Kinetic } from "@/components/fx";
+import { Reveal } from "@/components/motion";
 
 export const metadata = {
   title: "Candidate Charter",
@@ -38,20 +38,20 @@ const PROMISES: { title: string; body: string }[] = [
 export default function CandidateCharter() {
   return (
     <main>
-      <section className="page-hero">
-        <img className="hero-bg" src={images.heroAbout} alt="" aria-hidden />
+      <section className="hero-mesh" style={{ minHeight: "clamp(440px, 60vh, 580px)" }}>
+        <span className="mesh" aria-hidden />
         <span className="mesh-grid" aria-hidden />
         <span
           className="starburst"
           aria-hidden
-          style={{ top: "16%", right: "9%", zIndex: 0, "--sb-size": "150px", "--sb-op": "0.55" } as React.CSSProperties}
+          style={{ top: "20%", right: "13%", zIndex: 0, "--sb-size": "190px" } as React.CSSProperties}
         />
         <div className="wrap">
           <div className="hero-inner">
             <Reveal>
               <p className="hero-eyebrow">Candidate Charter</p>
             </Reveal>
-            <TextReveal as="h1" text="You never pay to get hired" />
+            <Kinetic as="h1" text="You never pay to get hired" />
             <Reveal delay={0.3}>
               <p className="lead">
                 Our promises to every candidate on Aurevia. If anyone breaks them in our name, tell us.
@@ -61,15 +61,20 @@ export default function CandidateCharter() {
         </div>
       </section>
 
-      <section className="wrap-narrow section">
-        {PROMISES.map((p, i) => (
-          <Reveal key={p.title} delay={i * 0.05}>
-            <div className="card" style={{ marginBottom: "1rem" }}>
-              <h2 style={{ fontSize: "1.15rem", marginTop: 0 }}>{p.title}</h2>
-              <p style={{ marginBottom: 0 }}>{p.body}</p>
-            </div>
-          </Reveal>
-        ))}
+      <section className="wrap section editorial">
+        <div className="line-list" style={{ marginTop: 0 }}>
+          {PROMISES.map((p, i) => (
+            <Reveal key={p.title} delay={i * 0.05}>
+              <div className="line-row" data-cursor>
+                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <div className="lr-h">{p.title}</div>
+                  <p className="lr-p">{p.body}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
 
         <Reveal>
           <p style={{ marginTop: "2rem" }}>
