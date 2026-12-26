@@ -10,6 +10,12 @@ export default function Approach() {
     <main>
       <section className="page-hero">
         <img className="hero-bg" src={images.heroApproach} alt="" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ top: "16%", right: "9%", zIndex: 0, "--sb-size": "150px", "--sb-op": "0.55" } as React.CSSProperties}
+        />
         <div className="wrap">
           <div className="hero-inner">
             <Reveal>
