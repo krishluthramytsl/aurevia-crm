@@ -1,8 +1,9 @@
 import { catalog } from "@/lib/catalog";
 import { InquiryForm } from "@/components/inquiry-form";
+import { Kinetic } from "@/components/fx";
 import { Reveal, TextReveal } from "@/components/motion";
 import { Mail, Phone, Pin } from "@/components/icons";
-import { site, images } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export const metadata = { title: "Contact Us" };
 
@@ -17,24 +18,23 @@ export default async function Contact({
   ]);
   return (
     <main>
-      <section className="page-hero">
-        <img className="hero-bg" src={images.heroContact} alt="" aria-hidden />
+      <section className="hero-mesh" style={{ minHeight: "clamp(420px, 56vh, 560px)" }}>
+        <span className="mesh" aria-hidden />
         <span className="mesh-grid" aria-hidden />
         <span
           className="starburst"
           aria-hidden
-          style={{ top: "16%", right: "9%", zIndex: 0, "--sb-size": "150px", "--sb-op": "0.55" } as React.CSSProperties}
+          style={{ top: "20%", right: "13%", zIndex: 0, "--sb-size": "190px" } as React.CSSProperties}
         />
         <div className="wrap">
           <div className="hero-inner">
             <Reveal>
               <p className="hero-eyebrow">Contact</p>
             </Reveal>
-            <TextReveal as="h1" text="Ready to become our next success story?" />
+            <Kinetic as="h1" text="Ready to become our next success story?" />
             <Reveal delay={0.3}>
               <p className="lead">
-                Fill out the form to start your service. We respond within about 48
-                hours.
+                Fill out the form to start your service. We respond within about 48 hours.
               </p>
             </Reveal>
           </div>
@@ -55,7 +55,7 @@ export default async function Contact({
         )}
         <div className="split">
           <Reveal>
-            <div className="contact-card">
+            <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
               <p className="eyebrow">Start your service</p>
               <InquiryForm services={services} selected={service} />
             </div>

@@ -1935,6 +1935,37 @@ html.has-cursor * { cursor: none !important; }
   color: var(--muted-2);
 }
 
+/* Editorial accordion (FAQ) — no cards */
+.faq-item { border-top: 1px solid var(--border-strong); }
+.faq-item:last-of-type { border-bottom: 1px solid var(--border-strong); }
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: clamp(1.2rem, 3vw, 2rem) 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  transition: color 0.3s var(--ease);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  color: var(--gold);
+  font-weight: 300;
+  font-size: 1.9rem;
+  line-height: 1;
+  transition: transform 0.35s var(--ease);
+  flex: none;
+}
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item summary:hover { color: var(--gold); }
+.faq-item p { margin: 0 0 clamp(1.2rem, 3vw, 2rem); max-width: 72ch; }
+
 @media (max-width: 760px) {
   html.has-cursor,
   html.has-cursor * { cursor: auto !important; }
