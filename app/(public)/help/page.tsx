@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { database } from "@/lib/supabase";
-import { Reveal, TextReveal } from "@/components/motion";
+import { Kinetic, Spotlight } from "@/components/fx";
+import { Reveal } from "@/components/motion";
 import { Arrow } from "@/components/icons";
 
 export const metadata = { title: "Help centre" };
@@ -25,25 +26,20 @@ export default async function Help() {
 
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(360px, 46vh, 460px)" }}>
+      <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(380px, 50vh, 480px)", textAlign: "center" }}>
         <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "22%", right: "14%", zIndex: 0, "--sb-size": "150px", "--sb-op": "0.55" } as React.CSSProperties}
-        />
+        <span className="ho-word" aria-hidden>HELP</span>
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ maxWidth: "none", margin: "0 auto", position: "relative" }}>
             <Reveal>
-              <p className="hero-eyebrow">Help centre</p>
+              <p className="hero-eyebrow" style={{ justifyContent: "center" }}>Help centre</p>
             </Reveal>
-            <TextReveal as="h1" text="Answers to common questions" />
+            <Kinetic as="h1" text="Answers, by topic" />
           </div>
         </div>
       </section>
 
-      <section className="wrap section">
+      <Spotlight><section className="wrap section">
         {rows.length ? (
           [...byCat.entries()].map(([cat, items], i) => (
             <div key={cat} style={{ marginBottom: "2.6rem" }}>
@@ -68,7 +64,7 @@ export default async function Help() {
         ) : (
           <p>No help articles yet.</p>
         )}
-      </section>
+      </section></Spotlight>
     </main>
   );
 }

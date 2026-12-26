@@ -9,6 +9,7 @@ import { database } from "@/lib/supabase";
 import { getLocale } from "@/lib/i18n-server";
 import { translator } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { Kinetic } from "@/components/fx";
 
 export const metadata = { title: "Open positions" };
 
@@ -46,8 +47,16 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
   ]) : [{data:[],error:null},{data:[],error:null}];
   const bookmarks=new Set(saved.data?.map(row=>row.job_id));
   const applied = new Set(own.data?.map(row=>row.job_id));
-  return <main className="wrap section" style={{paddingTop:"10rem"}}>
-    <h1>{tr("jobs.title")}</h1>
+  return <main>
+    <section className="hero-mesh" style={{minHeight:"clamp(340px,44vh,440px)"}}>
+      <span className="mesh" aria-hidden/>
+      <span className="mesh-grid" aria-hidden/>
+      <div className="wrap"><div className="hero-inner">
+        <p className="hero-eyebrow">Careers</p>
+        <Kinetic as="h1" text={tr("jobs.title")}/>
+      </div></div>
+    </section>
+    <section className="wrap section">
     <form className="sourcing" method="get"><label>Job title<input name="q" defaultValue={q} maxLength={100}/></label>
       <label>Location<input name="location" defaultValue={location} maxLength={100}/></label>
       <label>Employment type<select name="type" defaultValue={type}><option value="">All types</option>
@@ -81,5 +90,6 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
       {page>1 && <Link href={href(page-1)}>Previous</Link>}
       {jobs.data?.length>12 && <Link href={href(page+1)}>Next</Link>}
     </nav>
+    </section>
   </main>;
 }
