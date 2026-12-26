@@ -7,7 +7,7 @@ import {
   TextReveal,
   Magnetic,
   CountUp,
-  Parallax,
+  Float,
   TiltCard,
 } from "@/components/motion";
 import {
@@ -30,7 +30,6 @@ import {
   site,
   stats,
   process,
-  images,
   focusAreas,
   placements,
   testimonials,
@@ -68,21 +67,46 @@ const marqueeItems = [
   "Visa Sponsorship",
 ];
 
+const outcomes = [
+  { title: "A profile recruiters actually open", body: "Résumé and LinkedIn rebuilt for ATS and the six-second scan." },
+  { title: "Real interview reps, not theory", body: "Mock coding, system design and behavioral rounds with candid feedback." },
+  { title: "Access to live openings", body: "Matched and advocated for across our U.S. employer network." },
+  { title: "Clarity on sponsorship", body: "Targeting and timelines for OPT, CPT and H-1B — guidance, not legalese." },
+  { title: "A stronger final offer", body: "Negotiation frameworks that capture the full value of your next move." },
+];
+
 export default async function Home() {
   const services = await catalog();
   return (
     <main>
-      {/* Hero */}
-      <section className="hero-home">
-        <Parallax distance={60} className="hero-bg">
-          <img
-            src={images.heroHome}
-            alt=""
-            aria-hidden
-            style={{ width: "100%", height: "120%", objectFit: "cover" }}
-          />
-        </Parallax>
-        <span className="aurora" aria-hidden />
+      {/* Hero — mesh + 3D glass crystal */}
+      <section className="hero-mesh">
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ top: "16%", right: "28%", "--sb-size": "260px" } as React.CSSProperties}
+        />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ bottom: "18%", left: "6%", "--sb-size": "120px", "--sb-op": "0.5" } as React.CSSProperties}
+        />
+        <div className="hero-visual" aria-hidden>
+          <Float amplitude={16} duration={7}>
+            <div className="glass-crystal" style={{ "--gc-size": "440px" } as React.CSSProperties}>
+              <div className="gc-spin">
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+              </div>
+            </div>
+          </Float>
+        </div>
         <div className="wrap">
           <div className="hero-inner">
             <Reveal>
@@ -217,7 +241,36 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Recent placements — dark navy showcase */}
+      {/* Outcomes — numbered results band (editorial) */}
+      <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>
+        <span className="mesh" aria-hidden style={{ opacity: 0.6 }} />
+        <span
+          className="starburst"
+          aria-hidden
+          style={{ top: "12%", right: "8%", "--sb-size": "180px", "--sb-op": "0.6" } as React.CSSProperties}
+        />
+        <div className="wrap section">
+          <div className="section-head">
+            <Reveal>
+              <p className="eyebrow">Result for candidates</p>
+            </Reveal>
+            <TextReveal as="h2" text="What you walk away with" />
+          </div>
+          <div className="results-grid">
+            {outcomes.map((o, i) => (
+              <Reveal key={o.title} delay={i * 0.07}>
+                <article className="result">
+                  <span className="rn">{String(i + 1).padStart(2, "0")}</span>
+                  <h4>{o.title}</h4>
+                  <p>{o.body}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Recent placements — dark showcase */}
       <section className="band-navy">
         <div className="wrap section">
           <div className="section-head">
@@ -365,6 +418,11 @@ export default async function Home() {
           </Reveal>
         </div>
       </section>
+
+      {/* Ghost wordmark flourish */}
+      <div className="wrap" style={{ overflow: "hidden", paddingBottom: "1rem" }} aria-hidden>
+        <span className="ghost-word">{site.name}</span>
+      </div>
     </main>
   );
 }
