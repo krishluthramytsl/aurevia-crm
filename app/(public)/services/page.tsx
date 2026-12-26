@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HorizontalScroll, Kinetic } from "@/components/fx";
+import { HorizontalScroll, Kinetic, VelocityMarquee, Spotlight } from "@/components/fx";
 import { Reveal, Magnetic } from "@/components/motion";
 import { Arrow, Check } from "@/components/icons";
 import { fallbackServices } from "@/lib/site";
@@ -16,27 +16,21 @@ const promises = [
 export default function Services() {
   return (
     <main>
-      <section className="hero-mesh">
+      <section className="hero-mesh" style={{ minHeight: "clamp(500px, 74vh, 700px)", paddingBottom: 0 }}>
         <span className="mesh" aria-hidden />
         <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "18%", right: "12%", zIndex: 0, "--sb-size": "200px" } as React.CSSProperties}
-        />
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ maxWidth: "26ch" }}>
             <Reveal>
               <p className="hero-eyebrow">Career services</p>
             </Reveal>
             <Kinetic as="h1" text="The right support, matched to your goal" />
-            <Reveal delay={0.3}>
-              <p className="lead">
-                A focused set of engagements that move you from where you are to the
-                U.S. tech role you want. Choose one, or let an advisor recommend a path.
-              </p>
-            </Reveal>
           </div>
+        </div>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+          <VelocityMarquee
+            items={["Résumé", "LinkedIn", "Training", "Interviews", "Placement", "Sponsorship", "Coaching", "Strategy"]}
+          />
         </div>
       </section>
 
@@ -64,24 +58,26 @@ export default function Services() {
         ))}
       </HorizontalScroll>
 
-      <section className="wrap section editorial">
-        <Reveal>
-          <p className="eyebrow">Every engagement</p>
-        </Reveal>
-        <Kinetic as="h2" text="What you can expect" />
-        <div className="line-list">
-          {promises.map((p, i) => (
-            <Reveal key={p} delay={i * 0.05}>
-              <div className="line-row" data-cursor>
-                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
-                <div className="lr-h" style={{ display: "flex", gap: "0.7rem", alignItems: "center" }}>
-                  <Check width={22} height={22} /> {p}
+      <Spotlight>
+        <section className="wrap section editorial">
+          <Reveal>
+            <p className="eyebrow">Every engagement</p>
+          </Reveal>
+          <Kinetic as="h2" text="What you can expect" />
+          <div className="line-list">
+            {promises.map((p, i) => (
+              <Reveal key={p} delay={i * 0.05}>
+                <div className="line-row" data-cursor>
+                  <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
+                  <div className="lr-h" style={{ display: "flex", gap: "0.7rem", alignItems: "center" }}>
+                    <Check width={22} height={22} /> {p}
+                  </div>
                 </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      </Spotlight>
 
       <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>
         <span className="mesh" aria-hidden />

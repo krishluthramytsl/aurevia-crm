@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Kinetic, ParallaxY } from "@/components/fx";
-import { Reveal, Magnetic, CountUp, ImageReveal } from "@/components/motion";
+import { Kinetic, ParallaxY, HoverPreviewList } from "@/components/fx";
+import { Reveal, Magnetic, CountUp, ImageReveal, Parallax } from "@/components/motion";
 import { Arrow } from "@/components/icons";
 import { site, stats, images } from "@/lib/site";
 
@@ -24,13 +24,15 @@ const values = [
 export default function About() {
   return (
     <main>
-      <section className="hero-mesh">
-        <span className="mesh" aria-hidden />
+      <section className="hero-home" style={{ minHeight: "clamp(560px, 82vh, 760px)" }}>
+        <Parallax distance={70} className="hero-bg">
+          <img src={images.heroAbout} alt="" aria-hidden style={{ width: "100%", height: "120%", objectFit: "cover" }} />
+        </Parallax>
         <span className="mesh-grid" aria-hidden />
         <span
           className="starburst"
           aria-hidden
-          style={{ top: "16%", right: "11%", zIndex: 0, "--sb-size": "200px" } as React.CSSProperties}
+          style={{ top: "18%", right: "10%", zIndex: 0, "--sb-size": "180px", "--sb-op": "0.6" } as React.CSSProperties}
         />
         <div className="wrap">
           <div className="hero-inner">
@@ -96,19 +98,7 @@ export default function About() {
           <p className="eyebrow">What drives us</p>
         </Reveal>
         <Kinetic as="h2" text="Our values" />
-        <div className="line-list">
-          {values.map((v, i) => (
-            <Reveal key={v.title} delay={i * 0.05}>
-              <div className="line-row" data-cursor>
-                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <div className="lr-h">{v.title}</div>
-                  <p className="lr-p">{v.body}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <HoverPreviewList items={values.map((v) => ({ title: v.title, body: v.body }))} />
       </section>
 
       <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>

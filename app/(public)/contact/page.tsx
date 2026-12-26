@@ -1,6 +1,6 @@
 import { catalog } from "@/lib/catalog";
 import { InquiryForm } from "@/components/inquiry-form";
-import { Kinetic } from "@/components/fx";
+import { Kinetic, Spotlight } from "@/components/fx";
 import { Reveal, TextReveal } from "@/components/motion";
 import { Mail, Phone, Pin } from "@/components/icons";
 import { site } from "@/lib/site";
@@ -18,30 +18,29 @@ export default async function Contact({
   ]);
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(420px, 56vh, 560px)" }}>
+      <section className="hero-mesh hero-split" style={{ minHeight: "clamp(460px, 64vh, 620px)" }}>
         <span className="mesh" aria-hidden />
         <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "20%", right: "13%", zIndex: 0, "--sb-size": "190px" } as React.CSSProperties}
-        />
         <div className="wrap">
-          <div className="hero-inner">
-            <Reveal>
-              <p className="hero-eyebrow">Contact</p>
-            </Reveal>
-            <Kinetic as="h1" text="Ready to become our next success story?" />
-            <Reveal delay={0.3}>
-              <p className="lead">
-                Fill out the form to start your service. We respond within about 48 hours.
-              </p>
+          <div className="hero-split-grid">
+            <div className="hero-inner" style={{ maxWidth: "none" }}>
+              <Reveal>
+                <p className="hero-eyebrow">Contact</p>
+              </Reveal>
+              <Kinetic as="h1" text="Let's start your next move" />
+            </div>
+            <Reveal delay={0.2}>
+              <div className="hs-meta">
+                <div className="hm"><b>~48h</b><span>response time</span></div>
+                <a className="hm" href={`mailto:${site.email}`} data-cursor><b style={{ fontSize: "1.1rem" }}>{site.email}</b><span>email us</span></a>
+                <div className="hm"><b style={{ fontSize: "1.1rem" }}>{site.location}</b><span>based in</span></div>
+              </div>
             </Reveal>
           </div>
         </div>
       </section>
 
-      <section className="wrap section">
+      <Spotlight><section className="wrap section">
         {status === "sent" && (
           <div className="notice ok" role="status">
             Your inquiry has been received. We&apos;ll be in touch within 48 hours.
@@ -94,7 +93,7 @@ export default async function Contact({
             </div>
           </Reveal>
         </div>
-      </section>
+      </section></Spotlight>
     </main>
   );
 }

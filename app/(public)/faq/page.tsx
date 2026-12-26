@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Kinetic } from "@/components/fx";
+import { Kinetic, Spotlight } from "@/components/fx";
 import { Reveal, Magnetic } from "@/components/motion";
 import { Arrow } from "@/components/icons";
 import { faqs } from "@/lib/site";
@@ -12,37 +12,31 @@ export const metadata = {
 export default function FAQ() {
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(440px, 60vh, 580px)" }}>
+      <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(440px, 58vh, 560px)", textAlign: "center" }}>
         <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "20%", right: "13%", zIndex: 0, "--sb-size": "180px" } as React.CSSProperties}
-        />
+        <span className="ho-word" aria-hidden>FAQ</span>
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ maxWidth: "none", margin: "0 auto", position: "relative" }}>
             <Reveal>
-              <p className="hero-eyebrow">FAQ</p>
+              <p className="hero-eyebrow" style={{ justifyContent: "center" }}>Questions &amp; answers</p>
             </Reveal>
-            <Kinetic as="h1" text="Questions, answered" />
-            <Reveal delay={0.3}>
-              <p className="lead">Everything you need to know before you start.</p>
-            </Reveal>
+            <Kinetic as="h1" text="Everything, before you start" />
           </div>
         </div>
       </section>
 
-      <section className="wrap-narrow section">
-        {faqs.map((f, i) => (
-          <Reveal key={f.q} delay={i * 0.04}>
-            <details className="faq-item" data-cursor>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          </Reveal>
-        ))}
-      </section>
+      <Spotlight>
+        <section className="wrap-narrow section">
+          {faqs.map((f, i) => (
+            <Reveal key={f.q} delay={i * 0.04}>
+              <details className="faq-item" data-cursor>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            </Reveal>
+          ))}
+        </section>
+      </Spotlight>
 
       <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>
         <span className="mesh" aria-hidden />
