@@ -6,6 +6,7 @@ import {
   useSpring,
   useScroll,
   useTransform,
+  useReducedMotion,
   animate,
   type Variants,
 } from "framer-motion";
@@ -53,14 +54,15 @@ export function Reveal({
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-12% 0px" });
+  const reduced = useReducedMotion();
   const MotionTag = motion[as];
   return (
     <MotionTag
       ref={ref}
       className={className}
-      initial={{ opacity: 0, y }}
-      animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.85, ease: EASE, delay }}
+      initial={reduced ? false : { opacity: 0, y }}
+      animate={reduced ? { opacity: 1, y: 0 } : inView ? { opacity: 1, y: 0 } : undefined}
+      transition={reduced ? { duration: 0 } : { duration: 0.85, ease: EASE, delay }}
     >
       {children}
     </MotionTag>
@@ -88,7 +90,12 @@ export function TextReveal({
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const reduced = useReducedMotion();
   const MotionTag = motion[as];
+  if (reduced) {
+    const Plain = as;
+    return <Plain className={className}>{text}</Plain>;
+  }
   return (
     <MotionTag
       ref={ref}
@@ -172,6 +179,14 @@ export function Parallax({
     offset: ["start end", "end start"],
   });
   const y = useTransform(scrollYProgress, [0, 1], [-distance, distance]);
+  const reduced = useReducedMotion();
+  if (reduced) {
+    return (
+      <div className={className} style={{ overflow: "hidden" }}>
+        {children}
+      </div>
+    );
+  }
   return (
     <div ref={ref} className={className} style={{ overflow: "hidden" }}>
       <motion.div style={{ y, willChange: "transform", height: "100%" }}>
@@ -195,6 +210,14 @@ export function ImageReveal({
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-12% 0px" });
+  const reduced = useReducedMotion();
+  if (reduced) {
+    return (
+      <div className={className} style={{ overflow: "hidden" }}>
+        <img src={src} alt={alt} style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
+      </div>
+    );
+  }
   return (
     <motion.div
       ref={ref}
@@ -264,6 +287,10 @@ export function Float({
   duration?: number;
   className?: string;
 }) {
+  const reduced = useReducedMotion();
+  if (reduced) {
+    return <div className={className}>{children}</div>;
+  }
   return (
     <motion.div
       className={className}
@@ -287,16 +314,21 @@ export function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const reduced = useReducedMotion();
   const [display, setDisplay] = useState(0);
   useEffect(() => {
     if (!inView) return;
+    if (reduced) {
+      setDisplay(value);
+      return;
+    }
     const controls = animate(0, value, {
       duration: 1.4,
       ease: EASE,
       onUpdate: (v) => setDisplay(Math.round(v)),
     });
     return () => controls.stop();
-  }, [inView, value]);
+  }, [inView, value, reduced]);
   return (
     <span ref={ref}>
       {prefix}
