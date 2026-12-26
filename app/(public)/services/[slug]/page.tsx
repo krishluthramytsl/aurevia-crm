@@ -6,8 +6,8 @@ import {
   TextReveal,
   Magnetic,
   Parallax,
-  TiltCard,
 } from "@/components/motion";
+import { Kinetic } from "@/components/fx";
 import {
   Arrow,
   Check,
@@ -80,7 +80,7 @@ export default async function Detail({ params }: Props) {
                 <Icon width={26} height={26} />
               </span>
             </Reveal>
-            <TextReveal as="h1" text={row.title} />
+            <Kinetic as="h1" text={row.title} />
             {d?.tagline && (
               <Reveal delay={0.25}>
                 <p className="lead" style={{ fontWeight: 600, color: "#fff" }}>
@@ -142,14 +142,16 @@ export default async function Detail({ params }: Props) {
                 <Reveal delay={0.1}>
                   <h3 style={{ marginTop: "2.6rem" }}>What you get</h3>
                 </Reveal>
-                <div className="deliver-grid">
+                <div className="line-list" style={{ marginTop: "1.2rem" }}>
                   {d.deliverables.map((item, i) => (
-                    <Reveal key={item.title} delay={i * 0.07}>
-                      <TiltCard className="deliver tilt" max={6}>
-                        <span className="n">0{i + 1}</span>
-                        <h4>{item.title}</h4>
-                        <p>{item.body}</p>
-                      </TiltCard>
+                    <Reveal key={item.title} delay={i * 0.05}>
+                      <div className="line-row" data-cursor>
+                        <span className="lr-n">0{i + 1}</span>
+                        <div>
+                          <div className="lr-h" style={{ fontSize: "clamp(1.1rem,2vw,1.5rem)" }}>{item.title}</div>
+                          <p className="lr-p">{item.body}</p>
+                        </div>
+                      </div>
                     </Reveal>
                   ))}
                 </div>
@@ -179,12 +181,12 @@ export default async function Detail({ params }: Props) {
                 <Reveal delay={0.1}>
                   <h3 style={{ marginTop: "2.8rem" }}>Good to know</h3>
                 </Reveal>
-                <div className="grid" style={{ marginTop: "1.4rem" }}>
+                <div style={{ marginTop: "1.4rem" }}>
                   {d.faqs.map((f, i) => (
                     <Reveal key={f.q} delay={i * 0.06}>
-                      <details className="card">
+                      <details className="faq-item" data-cursor>
                         <summary>{f.q}</summary>
-                        <p style={{ marginBottom: 0 }}>{f.a}</p>
+                        <p>{f.a}</p>
                       </details>
                     </Reveal>
                   ))}
@@ -249,16 +251,18 @@ export default async function Detail({ params }: Props) {
               </Reveal>
               <TextReveal as="h2" text="Other services" />
             </div>
-            <div className="grid cols-3" style={{ marginTop: "2.4rem" }}>
+            <div className="line-list" style={{ marginTop: "1.4rem" }}>
               {others.map((s, i) => (
-                <Reveal key={s.slug} delay={i * 0.08}>
-                  <article className="card shine">
-                    <h3>{s.title}</h3>
-                    <p>{s.summary}</p>
-                    <Link className="text-link" href={"/services/" + s.slug}>
-                      Explore service <Arrow />
-                    </Link>
-                  </article>
+                <Reveal key={s.slug} delay={i * 0.06}>
+                  <Link className="line-row" href={"/services/" + s.slug} data-cursor style={{ textDecoration: "none" }}>
+                    <span className="lr-n">↳</span>
+                    <div>
+                      <div className="lr-h" style={{ display: "flex", justifyContent: "space-between", gap: "1rem", alignItems: "center" }}>
+                        {s.title} <Arrow />
+                      </div>
+                      <p className="lr-p">{s.summary}</p>
+                    </div>
+                  </Link>
                 </Reveal>
               ))}
             </div>
