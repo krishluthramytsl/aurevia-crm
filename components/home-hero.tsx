@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { AuroraCanvas, Kinetic } from "@/components/fx";
 import { Magnetic } from "@/components/motion";
 import { Arrow } from "@/components/icons";
@@ -31,6 +31,36 @@ export function HomeHero({
   const stOpacity = useTransform(p, [0.44, 0.6, 0.85, 1], [0, 1, 1, 0]);
   const stScale = useTransform(p, [0.44, 0.7], [0.92, 1]);
   const cueOpacity = useTransform(p, [0, 0.08], [1, 0]);
+  const reduced = useReducedMotion();
+
+  if (reduced) {
+    // Reduced motion: static single-screen hero, no scroll pin or scrubbing.
+    return (
+      <section className="scene" style={{ minHeight: "88vh", position: "relative", overflow: "hidden" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <div className="scene-stage" style={{ position: "relative", minHeight: "88vh" }}>
+          <div style={{ padding: "0 1.25rem" }}>
+            <p className="hero-eyebrow" style={{ justifyContent: "center", color: "#8af0c8" }}>
+              {eyebrow}
+            </p>
+            <Kinetic as="h1" text={title} />
+            <p className="scene-sub">{sub}</p>
+            <div className="hero-actions" style={{ justifyContent: "center", marginTop: "2.2rem" }}>
+              <Magnetic>
+                <Link className="button lg" href="/contact" data-cursor>
+                  Start your service <Arrow />
+                </Link>
+              </Magnetic>
+              <Link className="button ghost lg" href="/services" data-cursor>
+                Explore services
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section ref={ref} className="scene" style={{ height: "320vh", position: "relative" }}>

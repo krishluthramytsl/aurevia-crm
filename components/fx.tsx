@@ -8,6 +8,7 @@ import {
   useMotionValueEvent,
   useVelocity,
   useInView,
+  useReducedMotion,
 } from "framer-motion";
 import {
   useEffect,
@@ -214,8 +215,13 @@ export function Kinetic({
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
+  const reduced = useReducedMotion();
   const Tag = motion[as];
   const chars = Array.from(text);
+  if (reduced) {
+    const Plain = as;
+    return <Plain className={className}>{text}</Plain>;
+  }
   return (
     <Tag ref={ref} className={className} aria-label={text}>
       {chars.map((c, i) => (
@@ -251,6 +257,7 @@ export function HorizontalScroll({
   const ref = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState(0);
+  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
@@ -267,6 +274,18 @@ export function HorizontalScroll({
   }, [children]);
   const x = useTransform(scrollYProgress, [0, 1], [0, -shift]);
   const xs = useSpring(x, { stiffness: 70, damping: 30, mass: 0.6 });
+  if (reduced) {
+    // Reduced motion: no scroll hijack — head above a normal horizontally
+    // scrollable row the user controls.
+    return (
+      <section className={className} style={{ position: "relative" }}>
+        {head ? <div className="hscroll-head">{head}</div> : null}
+        <div style={{ display: "flex", gap: "1rem", overflowX: "auto", padding: "0 6vw 2rem", scrollSnapType: "x mandatory" }}>
+          {children}
+        </div>
+      </section>
+    );
+  }
   return (
     <section ref={ref} className={className} style={{ height: `${heightVh}vh`, position: "relative" }}>
       <div
@@ -308,11 +327,13 @@ export function VelocityMarquee({
   const factor = useTransform(smooth, [-2000, 0, 2000], [-4, 1, 4], { clamp: false });
   const x = useMotionValue(0);
   const dirRef = useRef(1);
+  const reduced = useReducedMotion();
   useMotionValueEvent(factor, "change", (v) => {
     if (v < 0) dirRef.current = -1;
     else if (v > 0) dirRef.current = 1;
   });
   useEffect(() => {
+    if (reduced) return;
     let raf = 0;
     let last = performance.now();
     const loop = (t: number) => {
@@ -328,7 +349,7 @@ export function VelocityMarquee({
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [baseSpeed, factor, x]);
+  }, [baseSpeed, factor, x, reduced]);
   const pct = useTransform(x, (v) => `${v}%`);
   return (
     <div className={`vmarquee ${className ?? ""}`} aria-hidden>
@@ -394,9 +415,17 @@ function StepBlock({
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { margin: "-48% 0px -48% 0px" });
+  const reduced = useReducedMotion();
   useEffect(() => {
     if (inView) onActive(index);
   }, [inView, index, onActive]);
+  if (reduced) {
+    return (
+      <div ref={ref} className="ss-block">
+        {children}
+      </div>
+    );
+  }
   return (
     <motion.div
       ref={ref}
@@ -515,6 +544,14 @@ export function ParallaxY({
     offset: ["start end", "end start"],
   });
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
+  const reduced = useReducedMotion();
+  if (reduced) {
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    );
+  }
   return (
     <div ref={ref} className={className} style={style}>
       <motion.div style={{ y, willChange: "transform" }}>{children}</motion.div>

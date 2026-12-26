@@ -2032,6 +2032,26 @@ html.has-cursor * { cursor: none !important; }
   .hpl-row .hpl-h { color: var(--ink); }
 }
 
+/* Reduced-motion: stop decorative/looping animation, make transitions instant */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .mesh,
+  .mesh-grid,
+  .starburst,
+  .gc-spin,
+  .vmarquee-track,
+  .aurora-canvas {
+    animation: none !important;
+  }
+}
+
 /* Role chooser — three doors (two-sided entry) */
 .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
 .door {
