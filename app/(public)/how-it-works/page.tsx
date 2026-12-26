@@ -23,25 +23,23 @@ const EMPLOYER = [
 export default function HowItWorks() {
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(420px, 56vh, 560px)" }}>
+      <section className="hero-mesh hero-split" style={{ minHeight: "clamp(460px, 62vh, 600px)" }}>
         <span className="mesh" aria-hidden />
         <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "20%", right: "14%", zIndex: 0, "--sb-size": "170px", "--sb-op": "0.6" } as React.CSSProperties}
-        />
         <div className="wrap">
-          <div className="hero-inner">
-            <Reveal>
-              <p className="hero-eyebrow">How it works</p>
-            </Reveal>
-            <TextReveal as="h1" text="One platform. Two sides of the hire." />
-            <Reveal delay={0.3}>
-              <p className="lead">
-                Built for job seekers and the teams hiring them — from first profile
-                to signed offer, in one place.
-              </p>
+          <div className="hero-split-grid">
+            <div className="hero-inner" style={{ maxWidth: "none" }}>
+              <Reveal>
+                <p className="hero-eyebrow">How it works</p>
+              </Reveal>
+              <TextReveal as="h1" text="One platform. Two sides of the hire." />
+            </div>
+            <Reveal delay={0.2}>
+              <div className="hs-meta">
+                <div className="hm"><b>Candidates</b><span>profile → offer</span></div>
+                <div className="hm"><b>Employers</b><span>post → place</span></div>
+                <div className="hm"><b>One</b><span>shared workspace</span></div>
+              </div>
             </Reveal>
           </div>
         </div>

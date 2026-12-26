@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Reveal, TextReveal } from "@/components/motion";
+import { Spotlight, Kinetic } from "@/components/fx";
+import { Reveal } from "@/components/motion";
 import { Arrow, Check } from "@/components/icons";
 
 export const metadata = {
@@ -37,22 +38,17 @@ const PLANS = [
 export default function Pricing() {
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(420px, 56vh, 560px)" }}>
+      <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(440px, 58vh, 560px)", textAlign: "center" }}>
         <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "20%", right: "14%", zIndex: 0, "--sb-size": "170px", "--sb-op": "0.6" } as React.CSSProperties}
-        />
+        <span className="ho-word" aria-hidden>PLANS</span>
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ maxWidth: "none", margin: "0 auto", position: "relative" }}>
             <Reveal>
-              <p className="hero-eyebrow">Pricing</p>
+              <p className="hero-eyebrow" style={{ justifyContent: "center" }}>Pricing</p>
             </Reveal>
-            <TextReveal as="h1" text="Free for candidates. Flexible for teams." />
+            <Kinetic as="h1" text="Free for candidates" />
             <Reveal delay={0.3}>
-              <p className="lead">
+              <p className="lead" style={{ marginInline: "auto" }}>
                 No cost to job seekers, ever. Employers and agencies pay only for what
                 they need — talk to us and we&apos;ll scope it with you.
               </p>
@@ -61,7 +57,7 @@ export default function Pricing() {
         </div>
       </section>
 
-      <section className="wrap section">
+      <Spotlight><section className="wrap section">
         <div
           style={{
             display: "grid",
@@ -106,7 +102,7 @@ export default function Pricing() {
         <p style={{ textAlign: "center", marginTop: "2.5rem", color: "var(--muted)" }}>
           Questions about pricing? <Link className="text-link" href="/contact">Get in touch</Link>.
         </p>
-      </section>
+      </section></Spotlight>
     </main>
   );
 }

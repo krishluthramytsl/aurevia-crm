@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Kinetic } from "@/components/fx";
+import { Kinetic, Spotlight } from "@/components/fx";
 import { Reveal } from "@/components/motion";
 
 export const metadata = {
@@ -38,16 +38,11 @@ const PROMISES: { title: string; body: string }[] = [
 export default function CandidateCharter() {
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(440px, 60vh, 580px)" }}>
+      <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(460px, 64vh, 600px)" }}>
         <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "20%", right: "13%", zIndex: 0, "--sb-size": "190px" } as React.CSSProperties}
-        />
+        <span className="ho-word" aria-hidden>NO&nbsp;FEE</span>
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ position: "relative" }}>
             <Reveal>
               <p className="hero-eyebrow">Candidate Charter</p>
             </Reveal>
@@ -61,7 +56,7 @@ export default function CandidateCharter() {
         </div>
       </section>
 
-      <section className="wrap section editorial">
+      <Spotlight><section className="wrap section editorial">
         <div className="line-list" style={{ marginTop: 0 }}>
           {PROMISES.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.05}>
@@ -85,7 +80,7 @@ export default function CandidateCharter() {
             .
           </p>
         </Reveal>
-      </section>
+      </section></Spotlight>
     </main>
   );
 }

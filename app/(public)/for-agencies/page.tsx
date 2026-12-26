@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Spotlight } from "@/components/fx";
 import { Reveal, TextReveal, Magnetic } from "@/components/motion";
 import { Arrow } from "@/components/icons";
 
@@ -24,16 +25,11 @@ const STEPS = [
 export default function ForAgencies() {
   return (
     <main>
-      <section className="hero-mesh" style={{ minHeight: "clamp(440px, 60vh, 600px)" }}>
+      <section className="hero-mesh hero-outline" style={{ minHeight: "clamp(460px, 64vh, 620px)" }}>
         <span className="mesh" aria-hidden />
-        <span className="mesh-grid" aria-hidden />
-        <span
-          className="starburst"
-          aria-hidden
-          style={{ top: "18%", right: "12%", zIndex: 0, "--sb-size": "190px", "--sb-op": "0.6" } as React.CSSProperties}
-        />
+        <span className="ho-word" aria-hidden>DESK</span>
         <div className="wrap">
-          <div className="hero-inner">
+          <div className="hero-inner" style={{ position: "relative" }}>
             <Reveal>
               <p className="hero-eyebrow">For staffing agencies</p>
             </Reveal>
@@ -60,7 +56,7 @@ export default function ForAgencies() {
         </div>
       </section>
 
-      <section className="wrap section editorial">
+      <Spotlight><section className="wrap section editorial">
         <Reveal>
           <p className="eyebrow">Why agencies choose us</p>
         </Reveal>
@@ -78,7 +74,7 @@ export default function ForAgencies() {
             </Reveal>
           ))}
         </div>
-      </section>
+      </section></Spotlight>
 
       <section className="band">
         <div className="wrap section editorial">
