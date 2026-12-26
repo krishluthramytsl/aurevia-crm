@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SmoothScroll, ScrollProgress } from "@/components/motion";
+import { CustomCursor, PageReveal } from "@/components/fx";
 import { SiteHeader } from "@/components/site-header";
 import { CookieConsent } from "@/components/cookie-consent";
 import { optionalProfile } from "@/lib/access";
@@ -27,6 +28,8 @@ export default async function PublicLayout({
     : null;
   return (
     <SmoothScroll>
+      <PageReveal />
+      <CustomCursor />
       <ScrollProgress />
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader account={account} />

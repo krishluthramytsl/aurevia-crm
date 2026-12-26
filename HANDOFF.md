@@ -365,3 +365,35 @@ file without `git ls-files <path>` first; a cross-lib pure module can't be unit-
 under the current harness.
 
 PUSH: `git push origin master` (user runs it; auto-mode blocks agent push).
+
+## Batch 29 (2026-12-26) — full public UI reskin (reference aesthetic)
+
+User gave UI refs (Downloads/ui1.jpg PRO_TEAM deck, ui2.jpg NestiFi deck): dark
+premium base + emerald/mint/lime glass, aurora mesh, 3D glass crystal, starbursts,
+big editorial type, numbered results grids, ghost wordmark. Converted the whole
+public marketing site page by page. Lenis + framer-motion were already wired.
+
+- app/style.css: retheme :root + light tokens navy/blue -> near-black emerald
+  (#070a09 canvas, #10b981 emerald, #4fe3a6 mint, #c6f24a lime); header lux tokens
+  champagne -> mint; recolored all hero/band/photo-card overlays & stray blues to
+  green-black. Added signature primitives: .mesh (animated aurora), .mesh-grid,
+  .starburst (CSS 4-point spark), .glass-crystal (pure-CSS 3D spinning asterisk,
+  6 .bar faces, gcSpin keyframes), .ghost-word, .results-grid/.result, .glass,
+  .hero-mesh, .hero-visual, .text-lime. All gated behind prefers-reduced-motion.
+- Home (app/(public)/page.tsx): photo hero -> mesh hero + Float'd 3D glass crystal
+  + starbursts; added numbered outcomes band (ui1 "01-05" style) + ghost wordmark.
+- Added starburst + mesh-grid flourish to all photo page-heroes (services, employers,
+  about, approach, candidate-charter, contact, faq).
+- Rebuilt how-it-works, pricing, for-agencies (were using undefined btn-primary/
+  btn-secondary + ad-hoc inline styles) on the design system w/ mesh heroes.
+- Reskinned help (mesh header + card list), privacy & terms (mesh headers + narrow
+  body), help article; fixed jobs list separator (hardcoded light border -> token);
+  rethemed companies/directory.module.css (hardcoded light colors -> tokens).
+
+Verified: tsc exit 0 each slice; dev server (next dev -p 3137) Ready, home 200,
+all signature classes present in SSR HTML. Workspace/CRM (separate light admin
+theme, blue accent) left as-is — offer to retheme to emerald if wanted.
+
+Commits: d0de7d2 (reskin+home), 5a1335a (hero flourish), d7d1073 (how-it-works/
+pricing/for-agencies), b417266 (help/jobs/privacy/terms), 8be0b6a (companies/help-art).
+PUSH: `git push origin master` (user runs it; auto-mode blocks agent push).
