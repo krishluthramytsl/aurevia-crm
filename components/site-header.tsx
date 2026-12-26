@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { nav, site } from "@/lib/site";
 import { Magnetic } from "@/components/motion";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -23,6 +23,9 @@ export function SiteHeader({ account }: { account?: Account }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
+  const closed = "circle(0% at calc(100% - 2.6rem) 2.6rem)";
+  const opened = reduced ? "circle(150% at 50% 50%)" : "circle(145% at calc(100% - 2.6rem) 2.6rem)";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -81,6 +84,7 @@ export function SiteHeader({ account }: { account?: Account }) {
           className={`nav-toggle ${open ? "is-open" : ""}`}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
         >
           <span />
@@ -92,11 +96,12 @@ export function SiteHeader({ account }: { account?: Account }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-menu"
             className="mobile-menu"
-            initial={{ clipPath: "circle(0% at calc(100% - 2.6rem) 2.6rem)" }}
-            animate={{ clipPath: "circle(145% at calc(100% - 2.6rem) 2.6rem)" }}
-            exit={{ clipPath: "circle(0% at calc(100% - 2.6rem) 2.6rem)" }}
-            transition={{ duration: 0.6, ease: EASE }}
+            initial={{ clipPath: closed }}
+            animate={{ clipPath: opened }}
+            exit={{ clipPath: closed }}
+            transition={{ duration: reduced ? 0.2 : 0.6, ease: EASE }}
           >
             <span className="mesh" aria-hidden />
             <span className="mesh-grid" aria-hidden />
