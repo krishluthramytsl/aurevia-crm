@@ -12,6 +12,14 @@ export function CreateJobModal({ clients }: { clients: ClientOption[] }) {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const findings = scanWording(`${title} ${desc}`.trim());
+  const starter = () =>
+    setDesc(
+      `About the role\nWe're hiring a ${title || "[role]"}. [One or two lines on the team and mission.]\n\n` +
+      `What you'll do\n- \n- \n- \n\n` +
+      `What we're looking for\n- \n- \n- \n\n` +
+      `Nice to have\n- \n\n` +
+      `What we offer\n- Competitive pay band (set above)\n- [Benefits, growth, work mode]`
+    );
   return (
     <>
       <Button type="button" onClick={() => setOpen(true)}>
@@ -77,7 +85,10 @@ export function CreateJobModal({ clients }: { clients: ClientOption[] }) {
                   A pay band is required — every published role shows a salary range.
                 </p>
                 <label style={{ gridColumn: "1 / -1" }}>
-                  Description
+                  <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
+                    Description
+                    <button type="button" className="text-link" onClick={starter} style={{ fontSize: "0.82rem" }}>Insert starter outline</button>
+                  </span>
                   <textarea name="description" maxLength={8000} rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} />
                 </label>
                 {findings.length > 0 && (
