@@ -15,6 +15,7 @@ const STATIC_PATHS = [
   "/pricing",
   "/contact",
   "/jobs",
+  "/quick-apply",
   "/companies",
   "/help",
   "/candidate-charter",

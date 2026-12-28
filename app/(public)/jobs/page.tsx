@@ -102,7 +102,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
         {Object.entries(types).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
       {candidate && <Link href="/portal/saved-jobs">Saved jobs</Link>}
-      <Button>{tr("jobs.search")}</Button><Link href="/jobs">{tr("jobs.clear")}</Link><Link href="/companies">Explore companies</Link></form>
+      <Button>{tr("jobs.search")}</Button><Link href="/jobs">{tr("jobs.clear")}</Link><Link href="/companies">Explore companies</Link><Link href="/quick-apply">No CV? Quick apply</Link></form>
     {candidate && !jobId && (q || location || type) && <form action={changeAlert}>
       <input type="hidden" name="title" value={q}/>
       <input type="hidden" name="location" value={location}/>
