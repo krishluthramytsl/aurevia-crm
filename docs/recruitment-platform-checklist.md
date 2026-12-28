@@ -60,7 +60,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 5. Employer & recruiter flows
 - [x] Hiring need → job request → approval → publish — `/crm/job-requests` (raise request; super-admin approves via `decide_job_request` RPC which creates a job_order + links it, or rejects; audit-logged). migration 202612230034_job_requests.sql (local)
-- [~] Job creation wizard — `job_orders` table + create modal exist; full wizard (pay warnings, AI draft, bias checker, screening questions, pipeline template, promotion, compliance check) [ ]
+- [~] Job creation wizard — `job_orders` table + create modal exist; pay band now required (pay warning) + live inclusive-wording / bias checker in the create form (`scanWording`, advisory). Still missing: AI draft, screening questions, pipeline template, promotion
 - [x] Lead queue: claim, status, enroll, convert-to-client → `/crm/leads`
 - [~] Sourcing: talent search (keyword+boolean+semantic), match reasons, contact-unlock credits, talent pools, saved-search alerts, outreach sequences; bench rediscovery (candidates idle 90+ days) at `/crm/rediscovery` (works live). Missing: semantic search, match reasons, outreach sequences
 - [~] Application review — basic lists; missing side-by-side parsed CV, keyboard shortcuts, bulk actions, reject templates (delayed send), fraud signals, blind-review toggle

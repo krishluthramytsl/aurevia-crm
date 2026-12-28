@@ -3,11 +3,15 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "@/components/crm/icons";
 import { createJob } from "./actions";
+import { scanWording } from "@/lib/wording";
 
 type ClientOption = { id: string; name: string };
 
 export function CreateJobModal({ clients }: { clients: ClientOption[] }) {
   const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const findings = scanWording(`${title} ${desc}`.trim());
   return (
     <>
       <Button type="button" onClick={() => setOpen(true)}>
@@ -35,7 +39,7 @@ export function CreateJobModal({ clients }: { clients: ClientOption[] }) {
                 </label>
                 <label style={{ gridColumn: "1 / -1" }}>
                   Title
-                  <input name="title" required maxLength={200} placeholder="e.g. Senior Java Developer" />
+                  <input name="title" required maxLength={200} placeholder="e.g. Senior Java Developer" value={title} onChange={(e) => setTitle(e.target.value)} />
                 </label>
                 <label>
                   Location
@@ -74,8 +78,21 @@ export function CreateJobModal({ clients }: { clients: ClientOption[] }) {
                 </p>
                 <label style={{ gridColumn: "1 / -1" }}>
                   Description
-                  <textarea name="description" maxLength={8000} rows={4} />
+                  <textarea name="description" maxLength={8000} rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} />
                 </label>
+                {findings.length > 0 && (
+                  <div className="ws-wording-check" style={{ gridColumn: "1 / -1", border: "1px solid var(--border-strong)", borderRadius: 8, padding: "0.8rem 1rem", fontSize: "0.85rem" }} role="status">
+                    <strong>Inclusive-wording check — {findings.length} flagged</strong>
+                    <ul style={{ margin: "0.5rem 0 0", paddingLeft: "1.1rem" }}>
+                      {findings.slice(0, 8).map((f, i) => (
+                        <li key={i}>
+                          “{f.term}” ({f.category}) → {f.suggestion}
+                        </li>
+                      ))}
+                    </ul>
+                    <span style={{ opacity: 0.7 }}>Advisory only — you can still save.</span>
+                  </div>
+                )}
                 <div className="ws-modal-actions">
                   <Button type="button" className="ghost" onClick={() => setOpen(false)}>
                     Cancel

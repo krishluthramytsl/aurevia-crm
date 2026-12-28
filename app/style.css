@@ -1795,7 +1795,8 @@ html.has-cursor * { cursor: none !important; }
 }
 .scene h1 {
   /* Height-aware so title, copy and buttons all fit one screen. */
-  font-size: clamp(2.4rem, min(9vw, 14vh), 9rem);
+  font-size: clamp(2.4rem, min(8.4vw, 12.5vh), 9rem);
+  text-wrap: balance;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.92;
@@ -2057,6 +2058,7 @@ html.has-cursor * { cursor: none !important; }
 }
 
 /* Role chooser — three doors (two-sided entry) */
+.doors > * { display: grid; }
 .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
 .door {
   position: relative;
@@ -3042,7 +3044,8 @@ html.has-cursor * { cursor: none !important; }
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto;
   gap: 2rem;
   padding: clamp(5rem, 14vh, 8rem) clamp(1.5rem, 6vw, 3rem) clamp(2rem, 6vh, 3rem);
 }
@@ -3101,16 +3104,18 @@ html.has-cursor * { cursor: none !important; }
 .nav-toggle.is-open span:nth-child(2) { opacity: 0; }
 .nav-toggle.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (min-width: 761px) {
+@media (min-width: 1061px) {
   .mobile-menu { display: none; }
 }
-@media (max-width: 760px) {
-  .desktop-nav { display: none; }
+@media (max-width: 1060px) {
+  .site-header .desktop-nav { display: none; }
   .nav-toggle {
     display: flex;
     position: relative;
     z-index: 1;
   }
+}
+@media (max-width: 760px) {
   .steps li {
     grid-template-columns: 1fr;
     gap: 0.5rem;
@@ -3289,3 +3294,12 @@ html.has-cursor * { cursor: none !important; }
 .sjob-skills{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1.4rem}
 .sjob-skills li{padding:.3rem .75rem;border-radius:999px;border:1px solid var(--border-strong);font-size:.82rem;color:var(--ink)}
 .sample-tag{display:inline-block;padding:.25rem .7rem;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink);font-size:.75rem;font-weight:600}
+
+/* Readable controls on always-dark sections, whichever theme is active */
+.scene .button.ghost,.hero-mesh .button.ghost,.band-navy .button.ghost{color:#fff;border-color:#ffffff66}
+.band-navy .text-link,.hpanel .text-link{color:#8af0c8}
+.hpanel .hp-index{color:#4fe3a6}
+.band-navy .form.form input,.band-navy .form.form select,.band-navy .form.form textarea{background:#ffffff12;color:#fff;border-color:#ffffff3d}
+.band-navy .form ::placeholder{color:#a9c4b8;opacity:1}
+.band-navy .form option{background:#0a1512;color:#fff}
+.sjob a.button{color:#fff}
