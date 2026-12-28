@@ -49,6 +49,20 @@ export async function createJob(form: FormData) {
   redirect("/crm/jobs?status=job-created");
 }
 
+export async function setJobQuestions(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.parse(form.get("id"));
+  const qs = String(form.get("questions") ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 10);
+  const { error } = await db.rpc("set_job_questions", { p_job: id, p_qs: qs });
+  revalidatePath(`/crm/jobs/${id}`);
+  revalidatePath("/jobs");
+  redirect(`/crm/jobs/${id}?status=` + (error ? "status-error" : "questions-saved"));
+}
+
 export async function updateJobStatus(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);
   const input = z

@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { money } from "../../shared";
 import { ApplicationReview } from "../../applications/review";
-import { publishJob, updateJobStatus } from "../actions";
+import { publishJob, updateJobStatus, setJobQuestions } from "../actions";
 
 const STATUS_PILL: Record<string, string> = {
   open: "qualified",
@@ -53,7 +53,7 @@ export default async function JobDetail({
 
   const { data: job } = await db
     .from("job_orders")
-    .select("id,client_id,title,location,employment_type,openings,min_rate,max_rate,status,description,priority,created_at")
+    .select("id,client_id,title,location,employment_type,openings,min_rate,max_rate,status,description,priority,created_at,screening_questions")
     .eq("id", id)
     .maybeSingle();
 
@@ -137,6 +137,23 @@ export default async function JobDetail({
             <Button name="id" value={id}>Save listing</Button>
           </form>
         </>}
+      </section>
+
+      <section className="panel">
+        <h2>Screening questions</h2>
+        <p>Up to 10, one per line. Shown on the public apply form; answers arrive inside each application.</p>
+        {query.status === "questions-saved" && <p role="status">Screening questions saved.</p>}
+        <form action={setJobQuestions} className="sourcing">
+          <input type="hidden" name="id" value={id} />
+          <label>
+            Questions (one per line)
+            <textarea name="questions" rows={4} maxLength={3200} defaultValue={(job.screening_questions as string[] | null ?? []).join("\n")} />
+          </label>
+          <Button>Save questions</Button>
+        </form>
+      </section>
+
+      <section className="panel">
         <h2>Website applications</h2>
         {query.status==="reviewed" && <p role="status">Update sent to the candidate.</p>}
         {query.status==="review-error" && <p role="alert">Update failed. Refresh and check the latest review.</p>}

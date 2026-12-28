@@ -18,7 +18,16 @@ export const metadata = { title: "Open positions" };
 async function apply(form: FormData) {
   "use server";
   const { db } = await requireRole(["user"]);
-  const { error } = await db.rpc("apply_for_job", { p_job: form.get("job"), p_note: form.get("note") });
+  const note = String(form.get("note") ?? "");
+  const qc = Math.min(10, parseInt(String(form.get("qcount") ?? "0"), 10) || 0);
+  let extra = "";
+  for (let i = 0; i < qc; i++) {
+    const p = String(form.get("q" + i) ?? "").trim();
+    const a = String(form.get("a" + i) ?? "").trim();
+    if (p) extra += `\nQ: ${p}\nA: ${a || "—"}`;
+  }
+  const composed = (extra ? note + "\n\nScreening:" + extra : note).slice(0, 1500);
+  const { error } = await db.rpc("apply_for_job", { p_job: form.get("job"), p_note: composed });
   revalidatePath("/jobs");
   redirect("/jobs?result=" + (error ? error.code === "23505" ? "duplicate" : "error" : "sent"));
 }
@@ -57,6 +66,11 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
   ]) : [{data:[],error:null},{data:[],error:null}];
   const bookmarks=new Set(saved.data?.map(row=>row.job_id));
   const applied = new Set(own.data?.map(row=>row.job_id));
+  const qmap=new Map<string,string[]>();
+  if(candidate && ids.length){
+    const qres=await Promise.all(ids.map(id=>db.rpc("job_questions",{p_job:id})));
+    ids.forEach((id,i)=>{ const d=qres[i]; if(!d.error && Array.isArray(d.data)) qmap.set(id, d.data as string[]); });
+  }
   const schemaType:Record<string,string>={fulltime:"FULL_TIME",contract:"CONTRACTOR",contract_to_hire:"CONTRACTOR"};
   const jobsLd = rows.length ? {
     "@context":"https://schema.org","@type":"ItemList",
@@ -110,6 +124,11 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
         {!profile ? <Link href="/login">Sign in to apply</Link> : profile.role!=="user" ? null : applied.has(job.id) ? <Link href="/portal/applications">{tr("jobs.applied")}</Link> :
           <details><summary>{tr("jobs.apply")}</summary><form action={apply} className="sourcing">
             <label>Tell us about your experience<textarea name="note" required maxLength={1500} rows={4}/></label>
+            {(qmap.get(job.id)??[]).map((qq,i)=><label key={i}>{qq}
+              <input type="hidden" name={`q${i}`} value={qq}/>
+              <input name={`a${i}`} maxLength={500} required/>
+            </label>)}
+            <input type="hidden" name="qcount" value={(qmap.get(job.id)??[]).length}/>
             <Button name="job" value={job.id}>Submit application</Button>
           </form></details>}
         {candidate && <ReportJob job={job.id}/>}
