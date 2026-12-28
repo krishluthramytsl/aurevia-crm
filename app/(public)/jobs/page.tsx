@@ -32,7 +32,7 @@ async function apply(form: FormData) {
   redirect("/jobs?result=" + (error ? error.code === "23505" ? "duplicate" : "error" : "sent"));
 }
 
-type Job = { id:string; title:string; location:string|null; employment_type:string; openings:number; summary:string };
+type Job = { id:string; title:string; location:string|null; employment_type:string; openings:number; summary:string; featured?:boolean };
 export default async function Jobs({searchParams}:{searchParams:Promise<Record<string,string>>}) {
   const [db, profile, params, locale] = await Promise.all([database(), optionalProfile(), searchParams, getLocale()]);
   const tr = translator(locale);
@@ -117,6 +117,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
     </> : own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
       !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":tr("jobs.none")}</p> :
       rows.map(job=><article key={job.id} style={{borderTop:"1px solid var(--border-strong)",paddingBlock:"2rem"}}>
+        {job.featured && <span className="pill qualified" style={{marginBottom:"0.5rem",display:"inline-block"}}>Featured</span>}
         <h2>{job.title}</h2>
         <p>{[job.location,job.employment_type.replaceAll("_"," "),job.openings+" open"].filter(Boolean).join(" / ")}</p>
         <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginBlock:"1rem"}}>{job.summary}</p>

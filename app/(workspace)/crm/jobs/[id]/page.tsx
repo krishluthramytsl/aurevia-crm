@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { money } from "../../shared";
 import { ApplicationReview } from "../../applications/review";
-import { publishJob, updateJobStatus, setJobQuestions } from "../actions";
+import { publishJob, updateJobStatus, setJobQuestions, setJobFeatured } from "../actions";
 
 const STATUS_PILL: Record<string, string> = {
   open: "qualified",
@@ -53,7 +53,7 @@ export default async function JobDetail({
 
   const { data: job } = await db
     .from("job_orders")
-    .select("id,client_id,title,location,employment_type,openings,min_rate,max_rate,status,description,priority,created_at,screening_questions")
+    .select("id,client_id,title,location,employment_type,openings,min_rate,max_rate,status,description,priority,created_at,screening_questions,featured")
     .eq("id", id)
     .maybeSingle();
 
@@ -123,6 +123,12 @@ export default async function JobDetail({
             </select>
           </label>
           <Button type="submit">Save</Button>
+        </form>
+        {query.status === "featured-saved" && <p role="status">Promotion updated.</p>}
+        <form className="form inline" action={setJobFeatured} style={{ marginTop: "0.8rem" }}>
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="on" value={job.featured ? "0" : "1"} />
+          <Button type="submit" className="ghost">{job.featured ? "Remove from featured" : "Feature on job board"}</Button>
         </form>
       </div>
 
