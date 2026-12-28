@@ -1,6 +1,8 @@
 import Directory from "../directory";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SampleJobCard } from "@/components/sample-job";
+import { sampleCompany, sampleJobs } from "@/lib/sample-listings";
 import { publicDb, heading, offset, website } from "../data";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +10,17 @@ export default async function Profile({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }>;
 }) {
   const { id } = await params;
+  const sample = sampleCompany(id);
+  if (sample) return <Directory>
+    <span className="sample-tag">Sample employer</span>
+    <h1>{sample.name}</h1>
+    <p>{sample.industry} &middot; {sample.location} &middot; {sample.size}</p>
+    <p>{sample.about}</p>
+    <section><h2>Culture</h2><p>{sample.culture}</p></section>
+    <section><h2>Benefits</h2><ul>{sample.benefits.map(b => <li key={b}>{b}</li>)}</ul></section>
+    <h2>Open roles</h2>
+    {sampleJobs.filter(j => j.company === sample.slug).map(j => <SampleJobCard key={j.id} job={j}/>)}
+  </Directory>;
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) notFound();
   const db = publicDb();
   const { data: company, error } = await db.from("company_pages")

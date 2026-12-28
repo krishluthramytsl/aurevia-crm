@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { InquiryForm } from "@/components/inquiry-form";
 import { HomeHero } from "@/components/home-hero";
-import { VelocityMarquee, HorizontalScroll, ParallaxY, Kinetic } from "@/components/fx";
+import { OutcomeWizard } from "@/components/outcome-wizard";
+import { Marquee, HorizontalScroll, ParallaxY, Kinetic } from "@/components/fx";
 import { Reveal, CountUp, Magnetic, Float } from "@/components/motion";
 import { Arrow, Check, Mail, Phone, Pin } from "@/components/icons";
 import { catalog } from "@/lib/catalog";
@@ -44,8 +45,8 @@ export default async function Home() {
         statement="Talent and opportunity, matched faster."
       />
 
-      {/* 2 — Kinetic velocity marquee */}
-      <VelocityMarquee items={disciplines} />
+      {/* 2 — Slow marquee, pauses on hover */}
+      <Marquee items={disciplines} />
 
       {/* 2b — Unified role chooser (two-sided entry: candidate / employer / agency) */}
       <section className="wrap section" aria-label="Choose your path">
@@ -69,7 +70,7 @@ export default async function Home() {
 
       {/* 3 — Horizontal-scroll services showcase (full-bleed panels) */}
       <HorizontalScroll
-        heightVh={500}
+        heightVh={320}
         head={
           <div className="editorial">
             <p className="eyebrow">What we do</p>
@@ -92,24 +93,18 @@ export default async function Home() {
         ))}
       </HorizontalScroll>
 
-      {/* 4 — Outcomes, editorial line list (no cards) */}
-      <section className="wrap section editorial">
-        <Reveal>
-          <p className="eyebrow">Result for candidates</p>
-        </Reveal>
-        <Kinetic as="h2" text="What you walk away with" />
-        <div className="line-list">
-          {outcomes.map((o, i) => (
-            <Reveal key={o.title} delay={i * 0.05}>
-              <div className="line-row" data-cursor>
-                <span className="lr-n">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <div className="lr-h">{o.title}</div>
-                  <p className="lr-p">{o.body}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
+      {/* 4 — Outcomes, animated step wizard on a dark band */}
+      <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>
+        <span className="mesh" aria-hidden />
+        <span className="mesh-grid" aria-hidden />
+        <div className="wrap section editorial">
+          <Reveal>
+            <p className="eyebrow">Result for candidates</p>
+          </Reveal>
+          <Kinetic as="h2" text="What you walk away with" />
+          <Reveal delay={0.1}>
+            <OutcomeWizard items={outcomes} />
+          </Reveal>
         </div>
       </section>
 
@@ -133,8 +128,9 @@ export default async function Home() {
       </section>
 
       {/* 6 — Approach, editorial split with parallax glass visual */}
-      <section className="wrap section">
-        <div className="media-split">
+      <section className="band-navy" style={{ position: "relative", overflow: "hidden" }}>
+        <span className="mesh" aria-hidden />
+        <div className="wrap section media-split">
           <div className="editorial">
             <Reveal>
               <p className="eyebrow">How it works</p>
@@ -174,36 +170,33 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 7 — Editorial testimonials (no cards) */}
-      <section className="band">
-        <div className="wrap section editorial">
+      {/* 7 — Testimonials, slow slider that pauses on hover */}
+      <section className="band section" style={{ overflow: "hidden" }}>
+        <div className="wrap editorial">
           <Reveal>
             <p className="eyebrow">What people say</p>
           </Reveal>
-          <div className="line-list" style={{ marginTop: "2rem" }}>
-            {testimonials.map((t, i) => (
-              <Reveal key={t.name} delay={i * 0.06}>
-                <figure className="line-row" style={{ gridTemplateColumns: "1fr", margin: 0 }}>
-                  <blockquote
-                    style={{
-                      fontSize: "clamp(1.3rem, 2.6vw, 2.1rem)",
-                      fontWeight: 500,
-                      letterSpacing: "-0.015em",
-                      color: "var(--ink)",
-                      lineHeight: 1.35,
-                      margin: 0,
-                      maxWidth: "26ch",
-                    }}
-                  >
+        </div>
+        <div className="tslider" role="region" aria-label="What people say" tabIndex={0}>
+          <div className="tslider-track">
+            {/* Repeated so the loop has no gap on wide screens; copies are hidden from screen readers. */}
+            {[0, 1, 2, 3].flatMap((k) =>
+              testimonials.map((t) => (
+                <figure className="tslide" key={t.name + k} aria-hidden={k > 0 || undefined}>
+                  <blockquote>
                     <span className="text-gold">“</span>
-                    {t.quote}
+                    {t.quote}”
                   </blockquote>
-                  <figcaption style={{ marginTop: "1rem", color: "var(--muted-2)", fontSize: "0.92rem" }}>
-                    <b style={{ color: "var(--ink)" }}>{t.name}</b> — {t.role}
+                  <figcaption>
+                    <span className="tslide-av" aria-hidden>{t.initials}</span>
+                    <span>
+                      <b>{t.name}</b>
+                      {t.role}
+                    </span>
                   </figcaption>
                 </figure>
-              </Reveal>
-            ))}
+              )),
+            )}
           </div>
         </div>
       </section>
@@ -249,10 +242,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      <div className="wrap" style={{ overflow: "hidden", paddingBottom: "1rem" }} aria-hidden>
-        <span className="ghost-word">{site.name}</span>
-      </div>
     </main>
   );
 }

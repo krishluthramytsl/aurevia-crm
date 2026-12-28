@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HorizontalScroll, Kinetic, VelocityMarquee, Spotlight } from "@/components/fx";
+import { HorizontalScroll, Kinetic, Marquee, Spotlight } from "@/components/fx";
 import { Reveal, Magnetic } from "@/components/motion";
 import { Arrow, Check } from "@/components/icons";
 import { fallbackServices } from "@/lib/site";
@@ -28,7 +28,7 @@ export default function Services() {
           </div>
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
-          <VelocityMarquee
+          <Marquee
             items={["Résumé", "LinkedIn", "Training", "Interviews", "Placement", "Sponsorship", "Coaching", "Strategy"]}
           />
         </div>

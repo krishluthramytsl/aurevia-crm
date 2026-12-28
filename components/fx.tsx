@@ -5,12 +5,11 @@ import {
   useTransform,
   useSpring,
   useMotionValue,
-  useMotionValueEvent,
-  useVelocity,
   useInView,
   useReducedMotion,
 } from "framer-motion";
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -217,24 +216,32 @@ export function Kinetic({
   const inView = useInView(ref, { once: true, margin: "-8% 0px" });
   const reduced = useReducedMotion();
   const Tag = motion[as];
-  const chars = Array.from(text);
+  const words = text.split(" ");
+  let n = 0;
   if (reduced) {
     const Plain = as;
     return <Plain className={className}>{text}</Plain>;
   }
   return (
     <Tag ref={ref} className={className} aria-label={text}>
-      {chars.map((c, i) => (
-        <span key={i} aria-hidden style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top" }}>
-          <motion.span
-            style={{ display: "inline-block", willChange: "transform" }}
-            initial={{ y: "120%", opacity: 0 }}
-            animate={inView ? { y: 0, opacity: 1 } : undefined}
-            transition={{ duration: 0.7, ease: EASE, delay: i * 0.028 }}
-          >
-            {c === " " ? "\u00A0" : c}
-          </motion.span>
-        </span>
+      {words.map((word, w) => (
+        // Letters animate one by one, but the word is the unit that wraps.
+        <Fragment key={w}>
+          {w > 0 && " "}
+          <span className="kin-word" aria-hidden>
+            {Array.from(word).map((c, i) => (
+              <motion.span
+                key={i}
+                style={{ display: "inline-block", willChange: "transform" }}
+                initial={{ y: "120%", opacity: 0 }}
+                animate={inView ? { y: 0, opacity: 1 } : undefined}
+                transition={{ duration: 0.7, ease: EASE, delay: n++ * 0.028 }}
+              >
+                {c}
+              </motion.span>
+            ))}
+          </span>
+        </Fragment>
       ))}
     </Tag>
   );
@@ -310,61 +317,23 @@ export function HorizontalScroll({
 }
 
 /* ============================================================
-   Velocity marquee — speed reacts to scroll velocity
+   Marquee — slow endless strip, pauses on hover (motion is in CSS)
    ============================================================ */
-export function VelocityMarquee({
-  items,
-  baseSpeed = 0.28,
-  className,
-}: {
-  items: string[];
-  baseSpeed?: number;
-  className?: string;
-}) {
-  const { scrollY } = useScroll();
-  const vel = useVelocity(scrollY);
-  const smooth = useSpring(vel, { stiffness: 300, damping: 50 });
-  const factor = useTransform(smooth, [-2000, 0, 2000], [-4, 1, 4], { clamp: false });
-  const x = useMotionValue(0);
-  const dirRef = useRef(1);
-  const reduced = useReducedMotion();
-  useMotionValueEvent(factor, "change", (v) => {
-    if (v < 0) dirRef.current = -1;
-    else if (v > 0) dirRef.current = 1;
-  });
-  useEffect(() => {
-    if (reduced) return;
-    let raf = 0;
-    let last = performance.now();
-    const loop = (t: number) => {
-      const dt = t - last;
-      last = t;
-      const f = factor.get();
-      let next = x.get() - (baseSpeed * dt * 0.06 * (f === 0 ? 1 : Math.abs(f))) * dirRef.current;
-      // wrap within -50%..0 of the doubled track
-      if (next <= -50) next += 50;
-      if (next > 0) next -= 50;
-      x.set(next);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [baseSpeed, factor, x, reduced]);
-  const pct = useTransform(x, (v) => `${v}%`);
+export function Marquee({ items, className }: { items: string[]; className?: string }) {
   return (
     <div className={`vmarquee ${className ?? ""}`} aria-hidden>
-      <motion.div className="vmarquee-track" style={{ x: pct }}>
+      <div className="vmarquee-track">
         {[0, 1].map((k) => (
           <span className="vmarquee-group" key={k}>
             {items.map((it) => (
-              <span className="vmarquee-item" key={it + k}>
+              <span className="vmarquee-item" key={it}>
                 {it}
                 <i className="vmarquee-dot">✦</i>
               </span>
             ))}
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }

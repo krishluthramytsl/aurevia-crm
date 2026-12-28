@@ -1,4 +1,6 @@
 import { ReportJob } from "./report";
+import { SampleJobCard } from "@/components/sample-job";
+import { sampleJobs } from "@/lib/sample-listings";
 import { changeAlert } from "@/app/(workspace)/portal/saved-jobs/actions";
 import { Bookmark } from "@/app/(workspace)/portal/saved-jobs/bookmark";
 import Link from "next/link";
@@ -39,6 +41,14 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
   if(type) query=query.eq("employment_type",type);
   const jobs=await query.range((page-1)*12,page*12);
   const rows=((jobs.data??[]) as Job[]).slice(0,12);
+  // Samples appear only while no real job is published (or the job list is not set up yet).
+  let useSamples=!!jobs.error;
+  if(!jobs.error && !rows.length && !jobId) {
+    const any=q||location||type||page>1 ? await db.rpc("list_open_jobs").limit(1) : jobs;
+    useSamples=!any.error && !any.data?.length;
+  }
+  const has=(text:string,part:string)=>text.toLowerCase().includes(part.toLowerCase());
+  const samples=useSamples ? sampleJobs.filter(j=>has(j.title,q)&&has(j.location,location)&&(!type||j.employment_type===type)) : [];
   const ids=rows.map(j=>j.id);
   const candidate=profile?.role==="user";
   const [own,saved]=candidate && ids.length ? await Promise.all([
@@ -87,7 +97,10 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
     </form>}
     {saved.error && <p role="alert">Bookmarks unavailable. You can still apply.</p>}
     {params.result && <p role="status" className="notice">{params.result==="sent"?"Application received.":params.result==="duplicate"?"You already applied.":"Could not apply. Check that the position is still open."}</p>}
-    {jobs.error || own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
+    {useSamples ? <>
+      <p className="notice">These are sample listings that show how roles appear here. Tell us your goals and we&apos;ll contact you about live openings.</p>
+      {samples.length ? samples.map(job=><SampleJobCard key={job.id} job={job}/>) : <p>No matching positions.</p>}
+    </> : own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
       !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":tr("jobs.none")}</p> :
       rows.map(job=><article key={job.id} style={{borderTop:"1px solid var(--border-strong)",paddingBlock:"2rem"}}>
         <h2>{job.title}</h2>
