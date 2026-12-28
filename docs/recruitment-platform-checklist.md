@@ -77,7 +77,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Job order flow — `job_orders` exist; brief intake, fee estimate, split partners, confidential posting, auto-longlist [ ]
 - [~] Candidate submission flow — `submissions` with dup-block (unique job+candidate → 23505) and right-to-represent consent (required checkbox; `consent_to_represent`+`consent_at`, migration 202612230037_submission_consent.sql local). Missing: branded CV, client-portal reply, auto-chase
 - [ ] Client portal (dashboard, shortlist w/ ratings, one-click interview request, feedback history, docs, magic-link login)
-- [~] Placement & fee flow — submission→placement conversion on `/crm/placements` ("Ready to place" panel; `place_submission` RPC pulls candidate/job/client, sets stage=placed, audit-logs; migration 202612230036_place_submission.sql local). Missing: fee/GST/commission split, invoice+chase, guarantee-period rebate, contract timesheets/margin/TDS
+- [~] Placement & fee flow — submission→placement conversion on `/crm/placements` ("Ready to place" panel; `place_submission` RPC pulls candidate/job/client, sets stage=placed, audit-logs; migration 202612230036_place_submission.sql local). fee estimator at `/crm/fee-estimator` (perm fee + GST 18% CGST/SGST or IGST via `lib/tax`, and contract margin). Missing: commission split, invoice+chase, guarantee-period rebate, contract timesheets/TDS on payout
 - [~] Agency analytics — `/crm/client-insights`: open/total roles and active/total placements per client (read-only over existing tables, no migration). Missing: per-consultant league table, forecast
 - [ ] White-label job board on agency domain
 
