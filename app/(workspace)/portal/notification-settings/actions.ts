@@ -2,8 +2,7 @@
 import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-
-export const CHANNELS = ["interviews", "offers", "job_matches", "messages", "announcements"] as const;
+import { CHANNELS } from "./channels";
 
 export async function updateNotificationPrefs(form: FormData) {
   const { db } = await requireRole(["user"]);

@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { updateNotificationPrefs, CHANNELS } from "./actions";
+import { updateNotificationPrefs } from "./actions";
+import { CHANNELS } from "./channels";
 
 const LABEL: Record<(typeof CHANNELS)[number], string> = {
   interviews: "Interview invites and updates",
