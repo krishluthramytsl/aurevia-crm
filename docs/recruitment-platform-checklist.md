@@ -161,4 +161,4 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Taxonomy — `taxonomy_terms` (role_family/skill/city/industry) + staff CRUD at `/crm/taxonomy` (add + activate/deactivate), readable for filters (migration 202612190021_taxonomy.sql, local). Missing: synonyms, merge/rename, hierarchy UI
 - [~] Analytics: `activities`, `audit_events`. Missing: raw events + daily_*_stats + market_stats
 - [x] Admin: `audit_events`. Missing: reports, moderation_actions, feature_flags
-- [ ] Rules: soft-delete + purge job, tenant column + RLS everywhere, encrypt candidate email/phone/salary, append-only application events
+- [~] Rules: append-only application events done (`application_events` table + immutability guard trigger + status-change log triggers on `job_applications`, migration 202612290055, live; RLS: staff + own). Still [ ]: soft-delete + purge job, tenant column + RLS everywhere, encrypt candidate email/phone/salary
