@@ -64,6 +64,22 @@ export default async function ClientDetail({
   const jobs = jobsRes.error ? [] : jobsRes.data ?? [];
   const activity = activityRes.error ? [] : activityRes.data ?? [];
 
+  // Client health score — heuristic from live signals, no stored value.
+  const openJobs = jobs.filter((j) => j.status === "open").length;
+  const filled = jobs.filter((j) => j.status === "filled").length;
+  const decided = jobs.filter((j) => j.status === "filled" || j.status === "closed").length;
+  const lastActivityMs = activity[0]?.created_at ? Date.now() - new Date(activity[0].created_at as string).getTime() : Infinity;
+  const days = lastActivityMs / 86_400_000;
+  let health = 50;
+  health += Math.min(openJobs * 5, 20);
+  if (decided > 0) health += Math.round((filled / decided) * 20) - 10;
+  if (days <= 14) health += 15; else if (days <= 30) health += 5; else if (days !== Infinity) health -= 10; else health -= 5;
+  if (client.preferred_supplier) health += 10;
+  if (client.kyc_status === "verified") health += 10;
+  health = Math.max(0, Math.min(100, health));
+  const healthLabel = health >= 75 ? "Strong" : health >= 50 ? "Healthy" : health >= 30 ? "Watch" : "At risk";
+  const healthPill = health >= 75 ? "completed" : health >= 50 ? "qualified" : health >= 30 ? "contacted" : "closed";
+
   return (
     <>
       <div className="ws-head">
@@ -94,6 +110,16 @@ export default async function ClientDetail({
       {query.status === "kyc-error" && <div className="notice err" role="alert">Could not save KYC.</div>}
       {query.status === "terms-saved" && <div className="notice ok" role="status">Terms of business saved.</div>}
       {query.status === "terms-error" && <div className="notice err" role="alert">Could not save terms.</div>}
+
+      <div className="panel">
+        <h2>Client health <span className={`pill ${healthPill}`} style={{ marginLeft: "0.5rem" }}>{healthLabel} · {health}</span></h2>
+        <p style={{ color: "var(--ws-muted)", marginTop: 0, fontSize: "0.9rem" }}>
+          {openJobs} open {openJobs === 1 ? "role" : "roles"} · {decided > 0 ? `${Math.round((filled / decided) * 100)}% fill rate` : "no closed roles yet"} ·{" "}
+          {days === Infinity ? "no activity logged" : days < 1 ? "active today" : `last activity ${Math.round(days)}d ago`}
+          {client.preferred_supplier ? " · preferred supplier" : ""}
+        </p>
+        <p style={{ color: "var(--ws-muted)", fontSize: "0.8rem" }}>Indicative, computed from open roles, fill rate, recency, PSA and KYC.</p>
+      </div>
 
       <div className="panel">
         <h2>KYC & verification</h2>
