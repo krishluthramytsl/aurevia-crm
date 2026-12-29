@@ -73,6 +73,16 @@ export async function setJobFeatured(form: FormData) {
   redirect(`/crm/jobs/${id}?status=` + (error ? "status-error" : "featured-saved"));
 }
 
+export async function setJobConfidential(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.parse(form.get("id"));
+  const on = form.get("on") === "1";
+  const { error } = await db.rpc("set_job_confidential", { p_job: id, p_on: on });
+  revalidatePath(`/crm/jobs/${id}`);
+  revalidatePath("/jobs");
+  redirect(`/crm/jobs/${id}?status=` + (error ? "status-error" : "confidential-saved"));
+}
+
 export async function updateJobStatus(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);
   const input = z
