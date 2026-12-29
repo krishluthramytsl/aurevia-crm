@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { money } from "../../shared";
+import { scoreMatch } from "@/lib/match";
 import { ApplicationReview } from "../../applications/review";
 import { publishJob, updateJobStatus, setJobQuestions, setJobFeatured, setJobConfidential } from "../actions";
 
@@ -88,6 +89,19 @@ export default async function JobDetail({
     for (const c of cs ?? []) candNames.set(c.id as string, c.name as string);
   }
 
+  // Auto-longlist: score CRM candidates against this role (suggestions only).
+  const matchJob = { title: job.title as string, description: (job.description as string | null) ?? null, location: (job.location as string | null) ?? null };
+  const { data: pool } = await db
+    .from("candidates")
+    .select("id,name,domain,visa_status,timezone,status")
+    .limit(300);
+  const alreadyIn = new Set(candIds);
+  const longlist = (pool ?? [])
+    .map((c) => ({ c, m: scoreMatch(matchJob, { domain: c.domain as string | null, visa_status: c.visa_status as string | null, location: c.timezone as string | null }) }))
+    .filter((x) => x.m.score > 0 && !alreadyIn.has(x.c.id as string))
+    .sort((a, b) => b.m.score - a.m.score)
+    .slice(0, 10);
+
   return (
     <>
       <div className="ws-head">
@@ -136,6 +150,32 @@ export default async function JobDetail({
           <input type="hidden" name="on" value={job.confidential ? "0" : "1"} />
           <Button type="submit" className="ghost">{job.confidential ? "Reveal title on board" : "Post confidentially (mask title)"}</Button>
         </form>
+      </div>
+
+      <div className="panel">
+        <h2>Auto-longlist</h2>
+        <p style={{ color: "var(--ws-muted)", marginTop: 0, fontSize: "0.9rem" }}>
+          Top CRM candidates scored against this role by domain, work authorization and keyword overlap. Suggestions only — review before submitting.
+        </p>
+        {longlist.length ? (
+          <div className="scroll">
+            <table>
+              <thead><tr><th>Candidate</th><th>Score</th><th>Why</th><th></th></tr></thead>
+              <tbody>
+                {longlist.map(({ c, m }) => (
+                  <tr key={c.id as string}>
+                    <td>{c.name as string}{c.domain ? <span style={{ color: "var(--ws-muted)" }}> · {c.domain as string}</span> : null}</td>
+                    <td><span className={`pill ${m.score >= 60 ? "completed" : m.score >= 30 ? "qualified" : "contacted"}`}>{m.score}</span></td>
+                    <td style={{ fontSize: "0.85rem" }}>{m.reasons.slice(0, 3).join(", ") || "—"}</td>
+                    <td><Link className="text-link" href={`/crm/talent-pool?candidate=${c.id}`}>Add to pool</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p>No matching candidates found in the CRM yet.</p>
+        )}
       </div>
 
       <section className="panel">
