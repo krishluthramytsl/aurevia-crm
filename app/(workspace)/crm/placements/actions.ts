@@ -72,3 +72,35 @@ export async function updatePlacement(form: FormData) {
   revalidatePath("/crm/placements");
   redirect("/crm/placements?status=updated");
 }
+
+export async function addSplit(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const d = z
+    .object({
+      placement_id: z.string().uuid(),
+      partner: z.string().trim().min(1).max(120),
+      role: z.string().trim().max(60).optional(),
+      pct: z.coerce.number().min(0).max(100),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!d.success) redirect("/crm/placements?status=error");
+  const { placement_id, partner, role, pct } = d.data;
+  // Keep the total share at or below 100%.
+  const { data: existing } = await db.from("placement_splits").select("pct").eq("placement_id", placement_id);
+  const used = (existing ?? []).reduce((s, r) => s + Number(r.pct || 0), 0);
+  if (used + pct > 100.0001) redirect("/crm/placements?status=splitover");
+  const { error } = await db.from("placement_splits").insert({ placement_id, partner, role: role || null, pct });
+  if (error) redirect("/crm/placements?status=error");
+  revalidatePath("/crm/placements");
+  redirect("/crm/placements?status=splitadded");
+}
+
+export async function removeSplit(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = z.string().uuid().safeParse(form.get("id"));
+  if (!id.success) redirect("/crm/placements?status=error");
+  const { error } = await db.from("placement_splits").delete().eq("id", id.data);
+  if (error) redirect("/crm/placements?status=error");
+  revalidatePath("/crm/placements");
+  redirect("/crm/placements?status=splitremoved");
+}

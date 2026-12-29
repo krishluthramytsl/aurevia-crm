@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/access";
 import { Award, TrendingUp, AlertCircle, Refresh, Briefcase } from "@/components/crm/icons";
 import { tally, money } from "../shared";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { placeSubmission, updatePlacement, updatePlacementStatus } from "./actions";
+import { placeSubmission, updatePlacement, updatePlacementStatus, addSplit, removeSplit } from "./actions";
 
 const TABS = ["all", "active", "completed"] as const;
 const STATUSES = ["active", "completed", "backed_out", "refund"] as const;
@@ -76,6 +76,22 @@ export default async function Placements({
     });
   }
 
+  // Fee splits for the visible placements, grouped by placement.
+  type Split = { id: string; placement_id: string; partner: string; role: string | null; pct: number };
+  const splitsByPlacement = new Map<string, Split[]>();
+  const visibleIds = rows.map((r) => r.id as string);
+  if (visibleIds.length) {
+    const { data: splitRows } = await db
+      .from("placement_splits")
+      .select("id,placement_id,partner,role,pct")
+      .in("placement_id", visibleIds);
+    for (const s of (splitRows as Split[]) ?? []) {
+      const arr = splitsByPlacement.get(s.placement_id) ?? [];
+      arr.push(s);
+      splitsByPlacement.set(s.placement_id, arr);
+    }
+  }
+
   // Submissions ready to convert: at interview/offer stage and not already placed.
   const [{ data: elig }, { data: placedRows }, { data: candRows }, { data: jobRows }] = await Promise.all([
     db.from("submissions").select("id,stage,candidate_id,job_order_id").in("stage", ["interview", "offer"]).limit(500),
@@ -119,6 +135,9 @@ export default async function Placements({
       {query.status === "placed" && <div className="notice ok" role="status">Submission converted to a placement.</div>}
       {query.status === "placeerror" && <div className="notice err" role="alert">Could not place — maybe already placed.</div>}
       {query.status === "error" && <div className="notice err" role="alert">The change was rejected. Refresh and try again.</div>}
+      {query.status === "splitadded" && <div className="notice ok" role="status">Fee split added.</div>}
+      {query.status === "splitremoved" && <div className="notice ok" role="status">Fee split removed.</div>}
+      {query.status === "splitover" && <div className="notice err" role="alert">That split would push the total over 100%.</div>}
 
       {eligible.length > 0 && (
         <section className="panel scroll">
@@ -187,6 +206,7 @@ export default async function Placements({
               <th>Pay Rate</th>
               <th>Revenue</th>
               <th>Status</th>
+              <th>Fee split</th>
               <th>Edit</th>
             </tr>
           </thead>
@@ -218,6 +238,33 @@ export default async function Placements({
                       <Button type="submit" className="ghost">Set</Button>
                     </form>
                     <span className={`pill ${PILL[status] || "new"}`}>{status.replace("_", " ")}</span>
+                  </td>
+                  <td>
+                    {(() => {
+                      const splits = splitsByPlacement.get(id) ?? [];
+                      const total = splits.reduce((s, x) => s + Number(x.pct || 0), 0);
+                      return (
+                        <details>
+                          <summary style={{ cursor: "pointer" }}>{splits.length ? `${splits.length} · ${total}%` : "Add"}</summary>
+                          <div style={{ marginTop: "0.4rem", fontSize: "0.85rem" }}>
+                            {splits.map((s) => (
+                              <form key={s.id} className="form inline" action={removeSplit} style={{ gap: "0.3rem", alignItems: "center" }}>
+                                <span>{s.partner}{s.role ? ` (${s.role})` : ""} — {s.pct}%</span>
+                                <input type="hidden" name="id" value={s.id} />
+                                <Button type="submit" className="ghost" aria-label="Remove split">×</Button>
+                              </form>
+                            ))}
+                            <form className="form inline" action={addSplit} style={{ gap: "0.3rem", marginTop: "0.3rem", flexWrap: "wrap" }}>
+                              <input type="hidden" name="placement_id" value={id} />
+                              <input name="partner" required maxLength={120} placeholder="Partner" aria-label="Partner" style={{ width: "7rem" }} />
+                              <input name="role" maxLength={60} placeholder="Role" aria-label="Role" style={{ width: "5rem" }} />
+                              <input name="pct" type="number" min={0} max={100} step="0.01" required placeholder="%" aria-label="Percent" style={{ width: "4rem" }} />
+                              <Button type="submit" className="ghost">Add</Button>
+                            </form>
+                          </div>
+                        </details>
+                      );
+                    })()}
                   </td>
                   <td>
                     <form className="form inline" action={updatePlacement}>
