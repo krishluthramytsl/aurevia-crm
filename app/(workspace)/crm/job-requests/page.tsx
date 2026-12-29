@@ -11,6 +11,11 @@ type Request = {
   employment_type: string;
   status: string;
   created_at: string;
+  seniority: string | null;
+  work_mode: string | null;
+  must_haves: string | null;
+  nice_to_haves: string | null;
+  target_budget: string | null;
 };
 
 export default async function JobRequests({
@@ -21,7 +26,7 @@ export default async function JobRequests({
   const [{ db }, { status }] = await Promise.all([requireRole(["super_admin", "admin"]), searchParams]);
   const [{ data: cl }, { data: rq }] = await Promise.all([
     db.from("clients").select("id,name").order("name", { ascending: true }).limit(500),
-    db.from("job_requests").select("id,client_id,title,openings,employment_type,status,created_at").order("status", { ascending: true }).order("created_at", { ascending: false }).limit(500),
+    db.from("job_requests").select("id,client_id,title,openings,employment_type,status,created_at,seniority,work_mode,must_haves,nice_to_haves,target_budget").order("status", { ascending: true }).order("created_at", { ascending: false }).limit(500),
   ]);
   const clients = (cl as Client[]) ?? [];
   const requests = (rq as Request[]) ?? [];
@@ -60,6 +65,20 @@ export default async function JobRequests({
               </select>
             </label>
           </div>
+          <div className="form two">
+            <label>Seniority<input name="seniority" maxLength={60} placeholder="e.g. Senior, Lead" /></label>
+            <label>Work mode
+              <select name="work_mode" defaultValue="">
+                <option value="">Unspecified</option>
+                <option value="onsite">On-site</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="remote">Remote</option>
+              </select>
+            </label>
+            <label>Target budget / pay<input name="target_budget" maxLength={120} placeholder="e.g. 18–24 LPA" /></label>
+          </div>
+          <label>Must-haves<textarea name="must_haves" rows={2} maxLength={2000} placeholder="Non-negotiable skills / criteria" /></label>
+          <label>Nice-to-haves<textarea name="nice_to_haves" rows={2} maxLength={2000} /></label>
           <label>Description<textarea name="description" rows={3} maxLength={8000} /></label>
           <div><SubmitButton pendingLabel="Saving…">Raise request</SubmitButton></div>
         </form>
@@ -69,13 +88,25 @@ export default async function JobRequests({
         <h2>Requests</h2>
         {requests.length ? (
           <table>
-            <thead><tr><th>Title</th><th>Client</th><th>Openings</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Title</th><th>Client</th><th>Openings</th><th>Brief</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>
               {requests.map((r) => (
                 <tr key={r.id}>
                   <td>{r.title}</td>
                   <td>{r.client_id ? clientName.get(r.client_id) || "—" : <span style={{ color: "var(--ws-muted)" }}>unassigned</span>}</td>
                   <td>{r.openings}</td>
+                  <td>
+                    {(r.seniority || r.work_mode || r.must_haves || r.nice_to_haves || r.target_budget) ? (
+                      <details>
+                        <summary style={{ cursor: "pointer" }}>{[r.seniority, r.work_mode].filter(Boolean).join(" · ") || "View"}</summary>
+                        <div style={{ fontSize: "0.85rem", opacity: 0.9, marginTop: "0.4rem" }}>
+                          {r.target_budget && <p>Budget: {r.target_budget}</p>}
+                          {r.must_haves && <p>Must: {r.must_haves}</p>}
+                          {r.nice_to_haves && <p>Nice: {r.nice_to_haves}</p>}
+                        </div>
+                      </details>
+                    ) : <span style={{ color: "var(--ws-muted)" }}>—</span>}
+                  </td>
                   <td><span className={`pill ${r.status}`}>{r.status}</span></td>
                   <td style={{ display: "flex", gap: "0.3rem" }}>
                     {r.status === "pending" ? (

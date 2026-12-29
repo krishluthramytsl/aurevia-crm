@@ -10,6 +10,11 @@ const createSchema = z.object({
   description: z.string().trim().max(8000).optional(),
   openings: z.coerce.number().int().min(1).max(9999).default(1),
   employment_type: z.enum(["fulltime", "contract", "contract_to_hire"]).default("fulltime"),
+  seniority: z.string().trim().max(60).optional(),
+  work_mode: z.enum(["onsite", "hybrid", "remote"]).optional().or(z.literal("")),
+  must_haves: z.string().trim().max(2000).optional(),
+  nice_to_haves: z.string().trim().max(2000).optional(),
+  target_budget: z.string().trim().max(120).optional(),
 });
 
 export async function createRequest(form: FormData) {
@@ -23,6 +28,11 @@ export async function createRequest(form: FormData) {
     description: d.description || null,
     openings: d.openings,
     employment_type: d.employment_type,
+    seniority: d.seniority || null,
+    work_mode: d.work_mode || null,
+    must_haves: d.must_haves || null,
+    nice_to_haves: d.nice_to_haves || null,
+    target_budget: d.target_budget || null,
     requested_by: profile.id,
   });
   if (error) redirect("/crm/job-requests?status=error");
