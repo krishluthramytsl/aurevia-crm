@@ -73,7 +73,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 6. Agency flows (CRM + client portal)
 - [x] Client management base — `clients` + `client_contacts` tables + create modal; contacts manager at `/crm/contacts` (add/remove per client, migration 202612190028_contacts.sql local)
-- [~] Terms of business, fee structure, rebate scale, payment terms, preferred-supplier, BD pipeline, client health score
+- [~] Terms of business — client detail captures placement fee %, payment-terms days, rebate scale, preferred-supplier flag, terms note (migration 202612290052_client_terms.sql, live). BD pipeline + client health score still [~]
 - [~] Job order flow — `job_orders` exist. Brief intake: `/crm/job-requests` captures seniority / work-mode / must-haves / nice-to-haves / target-budget (migration 202612290051_job_request_brief.sql, live), shown per request. Fee estimate: `/crm/fee-estimator`. Still [ ]: split partners, confidential posting, auto-longlist
 - [~] Candidate submission flow — `submissions` with dup-block (unique job+candidate → 23505) and right-to-represent consent (required checkbox; `consent_to_represent`+`consent_at`, migration 202612230037_submission_consent.sql local). Missing: branded CV, client-portal reply, auto-chase
 - [ ] Client portal (dashboard, shortlist w/ ratings, one-click interview request, feedback history, docs, magic-link login)

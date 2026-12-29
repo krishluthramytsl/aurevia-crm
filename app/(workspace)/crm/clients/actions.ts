@@ -137,3 +137,32 @@ export async function addClientNote(form: FormData) {
   revalidatePath(`/crm/clients/${d.client_id}`);
   redirect(`/crm/clients/${d.client_id}?status=note-added`);
 }
+
+const termsSchema = z.object({
+  client_id: z.string().uuid(),
+  fee_pct: z.coerce.number().min(0).max(100).optional().or(z.literal("")),
+  payment_terms_days: z.coerce.number().int().min(0).max(365).optional().or(z.literal("")),
+  rebate_scale: z.string().trim().max(500).optional(),
+  terms_note: z.string().trim().max(1000).optional(),
+  preferred_supplier: z.string().optional(),
+});
+
+export async function setClientTerms(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = termsSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/clients?status=error");
+  const d = input.data;
+  const { error } = await db
+    .from("clients")
+    .update({
+      fee_pct: d.fee_pct === "" || d.fee_pct === undefined ? null : d.fee_pct,
+      payment_terms_days: d.payment_terms_days === "" || d.payment_terms_days === undefined ? null : d.payment_terms_days,
+      rebate_scale: d.rebate_scale || null,
+      terms_note: d.terms_note || null,
+      preferred_supplier: d.preferred_supplier === "true",
+    })
+    .eq("id", d.client_id);
+  if (error) redirect(`/crm/clients/${d.client_id}?status=terms-error`);
+  revalidatePath(`/crm/clients/${d.client_id}`);
+  redirect(`/crm/clients/${d.client_id}?status=terms-saved`);
+}

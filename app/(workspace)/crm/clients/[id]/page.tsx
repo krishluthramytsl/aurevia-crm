@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
-import { addContact, addClientNote, setClientKyc, decideClientKyc } from "../actions";
+import { addContact, addClientNote, setClientKyc, decideClientKyc, setClientTerms } from "../actions";
 
 const KYC_PILL: Record<string, string> = {
   verified: "completed",
@@ -37,7 +37,7 @@ export default async function ClientDetail({
 
   const { data: client } = await db
     .from("clients")
-    .select("id,name,industry,website,status,location,notes,owner,created_at,gstin,pan,cin,kyc_status,kyc_note")
+    .select("id,name,industry,website,status,location,notes,owner,created_at,gstin,pan,cin,kyc_status,kyc_note,fee_pct,payment_terms_days,rebate_scale,preferred_supplier,terms_note")
     .eq("id", id)
     .maybeSingle();
 
@@ -92,6 +92,8 @@ export default async function ClientDetail({
       {query.status === "kyc-cin" && <div className="notice err" role="alert">That CIN is not a valid format.</div>}
       {query.status === "kyc-mismatch" && <div className="notice err" role="alert">The PAN does not match the PAN embedded in the GSTIN.</div>}
       {query.status === "kyc-error" && <div className="notice err" role="alert">Could not save KYC.</div>}
+      {query.status === "terms-saved" && <div className="notice ok" role="status">Terms of business saved.</div>}
+      {query.status === "terms-error" && <div className="notice err" role="alert">Could not save terms.</div>}
 
       <div className="panel">
         <h2>KYC & verification</h2>
@@ -121,6 +123,31 @@ export default async function ClientDetail({
           </label>
           <Button type="submit" name="decision" value="verified">Mark verified</Button>
           <Button type="submit" name="decision" value="rejected" className="ghost">Reject</Button>
+        </form>
+      </div>
+
+      <div className="panel">
+        <h2>Terms of business
+          {client.preferred_supplier && <span className="pill active" style={{ marginLeft: "0.5rem" }}>Preferred supplier</span>}
+        </h2>
+        <p style={{ color: "var(--ws-muted)", marginTop: 0, fontSize: "0.9rem" }}>
+          {client.fee_pct != null ? `Fee ${client.fee_pct}%` : "Fee —"}
+          {client.payment_terms_days != null ? ` · ${client.payment_terms_days}-day terms` : ""}
+          {client.rebate_scale ? ` · Rebate: ${client.rebate_scale}` : ""}
+        </p>
+        <form className="form" action={setClientTerms}>
+          <input type="hidden" name="client_id" value={id} />
+          <div className="form two">
+            <label>Placement fee %<input name="fee_pct" type="number" min={0} max={100} step={0.01} defaultValue={client.fee_pct ?? ""} /></label>
+            <label>Payment terms (days)<input name="payment_terms_days" type="number" min={0} max={365} defaultValue={client.payment_terms_days ?? ""} /></label>
+          </div>
+          <label>Rebate scale<input name="rebate_scale" maxLength={500} defaultValue={client.rebate_scale || ""} placeholder="e.g. 100% under 4wk, 50% under 8wk, 25% under 12wk" /></label>
+          <label>Terms note<textarea name="terms_note" rows={2} maxLength={1000} defaultValue={client.terms_note || ""} /></label>
+          <label className="ws-check">
+            <input name="preferred_supplier" type="checkbox" value="true" defaultChecked={!!client.preferred_supplier} />
+            Preferred supplier agreement in place
+          </label>
+          <div className="ws-btn-row"><Button type="submit">Save terms</Button></div>
         </form>
       </div>
 
