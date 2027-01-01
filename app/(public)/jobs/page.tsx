@@ -33,6 +33,8 @@ async function apply(form: FormData) {
 }
 
 type Job = { id:string; title:string; location:string|null; employment_type:string; openings:number; summary:string; featured?:boolean };
+import { cityTier, TIER_LABEL } from "@/lib/citytier";
+
 export default async function Jobs({searchParams}:{searchParams:Promise<Record<string,string>>}) {
   const [db, profile, params, locale] = await Promise.all([database(), optionalProfile(), searchParams, getLocale()]);
   const tr = translator(locale);
@@ -40,24 +42,31 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
   const q=clean(params.q), location=clean(params.location), jobId=clean(params.job);
   const types = {fulltime:"Full-time",contract:"Contract",contract_to_hire:"Contract to hire"};
   const type=Object.hasOwn(types,params.type)?params.type:"";
+  const tiers={remote:1,metro:1,tier1:1,tier2:1,other:1};
+  const tier=Object.hasOwn(tiers,params.tier)?params.tier:"";
   const page=Math.max(1,Math.min(100000,parseInt(params.page,10)||1));
-  const href=(n:number)=>"/jobs?"+new URLSearchParams({q,location,type,page:String(n)});
+  const href=(n:number)=>"/jobs?"+new URLSearchParams({q,location,type,tier,page:String(n)});
   const pattern=(v:string)=>"%"+v.replace(/[\\%_*]/g,"\\$&")+"%";
   let query=db.rpc("list_open_jobs");
   if(jobId) query=query.eq("id",jobId);
   if(q) query=query.ilike("title",pattern(q));
   if(location) query=query.ilike("location",pattern(location));
   if(type) query=query.eq("employment_type",type);
-  const jobs=await query.range((page-1)*12,page*12);
-  const rows=((jobs.data??[]) as Job[]).slice(0,12);
+  // Tier is a computed classification of `location`, so it can't be a SQL filter:
+  // fetch a wide window and filter + paginate in JS. Without a tier, paginate in SQL.
+  const jobs=tier ? await query.range(0,199) : await query.range((page-1)*12,page*12);
+  const fetched=((jobs.data??[]) as Job[]);
+  const matched=tier ? fetched.filter(j=>cityTier(j.location)===tier) : fetched;
+  const rows=tier ? matched.slice((page-1)*12,(page-1)*12+12) : matched.slice(0,12);
+  const hasNext=tier ? matched.length>page*12 : (jobs.data?.length??0)>12;
   // Samples appear only while no real job is published (or the job list is not set up yet).
   let useSamples=!!jobs.error;
   if(!jobs.error && !rows.length && !jobId) {
-    const any=q||location||type||page>1 ? await db.rpc("list_open_jobs").limit(1) : jobs;
+    const any=q||location||type||tier||page>1 ? await db.rpc("list_open_jobs").limit(1) : jobs;
     useSamples=!any.error && !any.data?.length;
   }
   const has=(text:string,part:string)=>text.toLowerCase().includes(part.toLowerCase());
-  const samples=useSamples ? sampleJobs.filter(j=>has(j.title,q)&&has(j.location,location)&&(!type||j.employment_type===type)) : [];
+  const samples=useSamples ? sampleJobs.filter(j=>has(j.title,q)&&has(j.location,location)&&(!type||j.employment_type===type)&&(!tier||cityTier(j.location)===tier)) : [];
   const ids=rows.map(j=>j.id);
   const candidate=profile?.role==="user";
   const [own,saved]=candidate && ids.length ? await Promise.all([
@@ -101,6 +110,9 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
       <label>Employment type<select name="type" defaultValue={type}><option value="">All types</option>
         {Object.entries(types).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
+      <label>City tier<select name="tier" defaultValue={tier}><option value="">All locations</option>
+        {Object.keys(tiers).map(key=><option key={key} value={key}>{TIER_LABEL[key as keyof typeof TIER_LABEL]}</option>)}
+      </select></label>
       {candidate && <Link href="/portal/saved-jobs">Saved jobs</Link>}
       <Button>{tr("jobs.search")}</Button><Link href="/jobs">{tr("jobs.clear")}</Link><Link href="/companies">Explore companies</Link><Link href="/quick-apply">No CV? Quick apply</Link></form>
     {candidate && !jobId && (q || location || type) && <form action={changeAlert}>
@@ -115,7 +127,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
       <p className="notice">These are sample listings that show how roles appear here. Tell us your goals and we&apos;ll contact you about live openings.</p>
       {samples.length ? samples.map(job=><SampleJobCard key={job.id} job={job}/>) : <p>No matching positions.</p>}
     </> : own.error ? <p role="alert">Open positions are temporarily unavailable.</p> :
-      !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||page>1?"No matching positions.":tr("jobs.none")}</p> :
+      !rows.length ? <p>{jobId?"This position is no longer listed.":q||location||type||tier||page>1?"No matching positions.":tr("jobs.none")}</p> :
       rows.map(job=><article key={job.id} style={{borderTop:"1px solid var(--border-strong)",paddingBlock:"2rem"}}>
         {job.featured && <span className="pill qualified" style={{marginBottom:"0.5rem",display:"inline-block"}}>Featured</span>}
         <h2>{job.title}</h2>
@@ -136,7 +148,7 @@ export default async function Jobs({searchParams}:{searchParams:Promise<Record<s
       </article>)}
     <nav className="sourcing" aria-label="Job pages">
       {page>1 && <Link href={href(page-1)}>Previous</Link>}
-      {jobs.data?.length>12 && <Link href={href(page+1)}>Next</Link>}
+      {hasNext && <Link href={href(page+1)}>Next</Link>}
     </nav>
     </section>
   </main>;
