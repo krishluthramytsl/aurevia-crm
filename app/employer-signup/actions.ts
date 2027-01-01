@@ -28,6 +28,14 @@ export async function employerSignUp(form: FormData) {
   const { url } = config();
   const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 
+  // Fraud: refuse sign-ups from a blocklisted email or email domain.
+  const domain = email.split("@")[1] ?? "";
+  const [emailBlock, domainBlock] = await Promise.all([
+    admin.rpc("is_blocked", { p_kind: "email", p_value: email }),
+    admin.rpc("is_blocked", { p_kind: "domain", p_value: domain }),
+  ]);
+  if (emailBlock.data === true || domainBlock.data === true) redirect("/employer-signup?status=blocked");
+
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,

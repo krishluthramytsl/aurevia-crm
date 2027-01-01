@@ -11,9 +11,13 @@ export const metadata = {
 async function submit(form: FormData) {
   "use server";
   const db = await database();
+  const phone = String(form.get("phone") ?? "");
+  // Fraud: refuse a blocklisted phone number before recording the lead.
+  const { data: blocked } = await db.rpc("is_blocked", { p_kind: "phone", p_value: phone });
+  if (blocked === true) redirect("/quick-apply?err=1");
   const { error } = await db.rpc("submit_quick_apply", {
     p_name: String(form.get("name") ?? ""),
-    p_phone: String(form.get("phone") ?? ""),
+    p_phone: phone,
     p_role: String(form.get("role") ?? ""),
     p_city: String(form.get("city") ?? ""),
     p_skills: String(form.get("skills") ?? ""),

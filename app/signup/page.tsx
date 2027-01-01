@@ -35,6 +35,7 @@ export default async function Signup({
         {status === "weak" && <div className="notice err" role="alert">{passwordRules}</div>}
         {status === "consent" && <div className="notice err" role="alert">Please accept the privacy notice to create your account.</div>}
         {status === "disposable" && <div className="notice err" role="alert">Please use a permanent email address — disposable inboxes are not accepted.</div>}
+        {status === "blocked" && <div className="notice err" role="alert">We are unable to create an account with these details. Please contact support.</div>}
         {status === "error" && <div className="notice err" role="alert">Please check your details and try again.</div>}
         <form className="form" action={signUp} style={{ marginTop: "1rem" }}>
           {picked && <input type="hidden" name="service" value={picked.slug} />}

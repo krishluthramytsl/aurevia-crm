@@ -116,7 +116,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 11. Platform admin, trust & safety
 - [~] Admin console — `/crm/users` (directory + roles) + `/crm/audit` + job-moderation queue `/crm/job-moderation` (flag/remove jobs with note; migration 202612230046_job_moderation.sql local: job_orders.moderation + set_job_moderation RPC) + taxonomy editor `/crm/taxonomy`. Missing: impersonate(logged), verification queue, report queue, billing console, feature flags/A-B, health
-- [~] Fraud & abuse controls — staff blocklist (email/phone/domain/ip) at `/crm/blocklist` + `is_blocked` helper (migration 202612190023_blocklist.sql, local; not yet wired into signup/apply because those run on the live DB and the migration is local). Missing: automated scam-job detection, bot/takeover signals, review moderation
+- [x] Fraud & abuse controls — staff blocklist (email/phone/domain/ip) at `/crm/blocklist` + `is_blocked` helper, now **wired live** into signup + employer-signup (email + domain) and quick-apply (phone); scam-job detection (`lib/scam.ts` → `/crm/job-moderation`); bot/takeover signals (disposable-email block + blocklist + global sign-out at `/portal/security`); review moderation (company reviews `/crm/company-pages`, salaries `/crm/salaries`).
 - [~] Support — ticketing: candidate raises at `/portal/support`, staff queue `/crm/support` with status/internal notes, threads + notifications (migration 202612190019_support.sql, local); SLA metrics `/crm/support-metrics`; public help centre `/help` + staff authoring `/crm/help` (migration 202612190026_help.sql). Missing: chat widget, event linking, status page, SLA timers
 
 ## 12. Monetisation

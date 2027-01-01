@@ -11,6 +11,7 @@ const MSG: Record<string, string> = {
   error: "Something went wrong. Check the form and try again.",
   weak: "Choose a stronger password (8+ chars, mixed).",
   disposable: "Use a company email, not a disposable address.",
+  blocked: "We are unable to create an account with these details. Please contact support.",
   consent: "Please accept the privacy notice to continue.",
   taken: "An account with that email already exists. Try logging in.",
 };
