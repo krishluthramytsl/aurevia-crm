@@ -68,7 +68,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Interview management — schedule + status tracking + candidate notification done at `/crm/interviews`; hidden staff scorecards (rating + recommendation + strengths/concerns) at `/crm/scorecards` (migration 202612190027_scorecards.sql, local). Missing: interviewer calendars/slots, interview kit, debrief, no-show auto-reschedule
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
 - [~] Offer & onboarding — offer send/respond (`/crm/offers`), joining tracking (`/crm/joining`), and onboarding checklist per joining at `/crm/onboarding` (seed India-standard steps via `seed_onboarding` RPC, tick to complete; migration 202612230035_onboarding_tasks.sql local). Missing: offer builder/versions, approval chain, e-sign, references automation, Aadhaar/PAN+BGV capture, payroll handoff, auto-close job
-- [~] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
+- [x] Employer brand — public company page `/companies/[id]` (about/culture/benefits + moderated reviews) with **verified-employer** badge (KYC) and **response-rate** badge (share of submissions the client has decided on, shown once ≥5), via `company_badges` definer RPC (migration 202701010071). Careers widget / custom subdomain deferred (needs the multi-tenant/white-label layer).
 - [x] Team/billing/settings — users & roles (`/crm/users`) + audit log shipped. SSO (external IdP), billing (payments epic) and third-party integrations all deferred — each needs an external provider not wired in this build.
 
 ## 6. Agency flows (CRM + client portal)

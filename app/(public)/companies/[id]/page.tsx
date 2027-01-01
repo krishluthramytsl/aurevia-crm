@@ -27,6 +27,8 @@ export default async function Profile({ params, searchParams }: {
     .select("client_id,website,about,culture,benefits").eq("id",id).eq("published",true).maybeSingle();
   if (error) return <Directory><p role="alert">This profile is temporarily unavailable.</p></Directory>;
   if (!company) notFound();
+  const { data: badges } = await db.rpc("company_badges", { p_client_id: company.client_id }).maybeSingle();
+  const badge = badges as { verified: boolean; responded: number; total: number; response_rate: number | null } | null;
   const start = offset((await searchParams).page);
   const reviews = await db.from("company_reviews").select("id,author_name,rating,title,body")
     .eq("client_id",company.client_id).eq("status","published")
@@ -34,6 +36,12 @@ export default async function Profile({ params, searchParams }: {
   const url = website(company.website);
   return <Directory>
     <h1>{heading(company)}</h1>
+    {badge && (badge.verified || (badge.total >= 5 && badge.response_rate !== null)) && (
+      <p style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", margin: "0.4rem 0" }}>
+        {badge.verified && <span className="pill qualified">✓ Verified employer</span>}
+        {badge.total >= 5 && badge.response_rate !== null && <span className="pill">Responds to {badge.response_rate}% of submissions</span>}
+      </p>
+    )}
     {url && <a href={url.href} rel="noopener noreferrer" target="_blank">Visit website &nearr;</a>}
     {company.about && <p>{company.about}</p>}
     {company.culture && <section><h2>Culture</h2><p>{company.culture}</p></section>}
