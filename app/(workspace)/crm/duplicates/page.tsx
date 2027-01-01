@@ -1,4 +1,6 @@
 import { requireRole } from "@/lib/access";
+import { Button } from "@/components/ui/button";
+import { mergeCandidates } from "./actions";
 
 type Candidate = { id: string; name: string; email: string | null; contact: string | null; created_at: string };
 
@@ -10,8 +12,8 @@ function normPhone(p: string | null) {
   return d.length >= 10 ? d.slice(-10) : "";
 }
 
-export default async function Duplicates() {
-  const { db } = await requireRole(["super_admin", "admin"]);
+export default async function Duplicates({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const [{ db }, { status }] = await Promise.all([requireRole(["super_admin", "admin"]), searchParams]);
   const { data } = await db.from("candidates").select("id,name,email,contact,created_at").limit(100000);
   const cands = (data as Candidate[]) ?? [];
 
@@ -31,13 +33,21 @@ export default async function Duplicates() {
       <h2>Same {label} ({groups.length} group{groups.length === 1 ? "" : "s"})</h2>
       {groups.length ? (
         <table>
-          <thead><tr><th>{label}</th><th>Candidates</th><th>Created</th></tr></thead>
+          <thead><tr><th>{label}</th><th>Candidates</th><th>Merge</th></tr></thead>
           <tbody>
             {groups.map(([key, v]) => (
               <tr key={key}>
                 <td>{key}</td>
-                <td>{v.map((c) => c.name).join(", ")}</td>
-                <td>{v.map((c) => new Date(c.created_at).toLocaleDateString()).join(", ")}</td>
+                <td>{v.map((c) => `${c.name} (${new Date(c.created_at).toLocaleDateString()})`).join(", ")}</td>
+                <td>
+                  <form action={mergeCandidates} style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
+                    <input type="hidden" name="ids" value={v.map((c) => c.id).join(",")} />
+                    <select name="into" defaultValue={v[0].id} aria-label="Keep this record">
+                      {v.map((c) => <option key={c.id} value={c.id}>Keep: {c.name}</option>)}
+                    </select>
+                    <Button type="submit" className="ghost">Merge rest in</Button>
+                  </form>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -53,9 +63,11 @@ export default async function Duplicates() {
       <div className="ws-head">
         <div>
           <h1>Duplicate candidates</h1>
-          <p>Records sharing an email or phone. Review and merge manually.</p>
+          <p>Records sharing an email or phone. Pick the record to keep and merge the rest in — submissions, placements, documents and talent-pool tags move to the survivor.</p>
         </div>
       </div>
+      {status === "merged" && <div className="notice ok" role="status">Candidates merged.</div>}
+      {status === "error" && <div className="notice err" role="alert">Merge failed. Try again.</div>}
       <Group label="email" groups={emailDupes} />
       <Group label="phone" groups={phoneDupes} />
     </>
