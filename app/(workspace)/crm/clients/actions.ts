@@ -117,6 +117,23 @@ export async function decideClientKyc(form: FormData) {
   redirect(`/crm/clients/${d.client_id}?status=kyc-${d.decision}`);
 }
 
+const bdSchema = z.object({
+  client_id: idSchema,
+  stage: z.enum(["lead", "contacted", "pitched", "negotiation", "won", "lost"]),
+  next: z.string().trim().max(10).optional().or(z.literal("")),
+});
+
+export async function setBdStage(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = bdSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/bd?status=error");
+  const d = input.data;
+  const { error } = await db.rpc("set_bd_stage", { p_id: d.client_id, p_stage: d.stage, p_next: d.next || null });
+  if (error) redirect("/crm/bd?status=error");
+  revalidatePath("/crm/bd");
+  redirect("/crm/bd?status=moved");
+}
+
 const noteSchema = z.object({
   client_id: idSchema,
   body: z.string().trim().min(1).max(4000),
