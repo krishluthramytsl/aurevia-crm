@@ -87,7 +87,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Company pages — staff manage per-client public profile + moderated reviews at `/crm/company-pages`, public directory at `/companies` (migration 202612190009_company_pages.sql: company_pages/company_reviews + upsert/review/moderate RPCs). Missing: employees list, follow, analytics
 - [~] Referrals — candidate refers a friend at `/portal/refer` (+ own tracking), staff outcome queue `/crm/referrals` with reward note (migration 202612190020_referrals.sql, local). Missing: referral links, per-job bonus, automated payout trigger
 - [~] Reviews & salaries — salary data points submitted at `/portal/salaries`, staff moderation `/crm/salaries`, published median/range aggregates by role (migration 202612190024_salary.sql, local). Missing: anonymous verified reviews, ≥5 threshold gating, company response, removal flow
-- [~] Groups & events — interest groups with join/leave + member-only discussion posts at `/portal/groups`, staff create at `/crm/groups` (migrations 202612230042_groups.sql + 202612230043_group_posts.sql local; create_group/toggle_group_membership/list_groups/group_feed RPCs). Missing: events, webinars, virtual career fairs
+- [x] Groups & events — interest groups with join/leave + member-only discussion posts at `/portal/groups`, staff create at `/crm/groups` (create_group/toggle_group_membership/list_groups/group_feed RPCs). Events: `events`+`event_registrations` (live) with staff create/publish at `/crm/events` (create_event/publish_event) and candidate RSVP at `/portal/events` (register_event); webinars/virtual fairs are events with a join link.
 
 ## 8. Search, matching, recommendation engine
 - [ ] Ingest→parse→normalise→embed→index pipeline (CV parser API; ESCO/O*NET taxonomy; geocode; salary normalise) — salary normalise (lib/salary) + notice-period (lib/notice) done; CV parser/embeddings/geocode need accounts
@@ -155,7 +155,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
 - [~] Offers: `offers` added (send/respond RPCs). `onboarding_tasks` added (migration 035). Missing: versions, negotiation_messages, e_signatures, reference_requests, kyc_checks (Aadhaar/PAN)
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
-- [~] Network: connections, follows, posts, comments, reactions, groups, events, referrals
+- [x] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
 - [~] Billing: plans, subscriptions, credit_ledger, payments, coupons
 - [~] Taxonomy — `taxonomy_terms` (role_family/skill/city/industry) + staff CRUD at `/crm/taxonomy` (add + activate/deactivate), readable for filters (migration 202612190021_taxonomy.sql, local). Missing: synonyms, merge/rename, hierarchy UI
