@@ -56,3 +56,24 @@ export async function postRole(form: FormData) {
   revalidatePath("/employer");
   redirect("/employer/post?status=submitted");
 }
+
+export async function reviewSubmission(form: FormData) {
+  const { db } = await requireRole(["employer"]);
+  const d = z
+    .object({
+      id: z.string().uuid(),
+      decision: z.enum(["pending", "shortlisted", "interview", "declined"]),
+      rating: z.coerce.number().int().min(0).max(5).optional(),
+      feedback: z.string().trim().max(2000).optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!d.success) redirect("/employer/submissions?status=error");
+  const { error } = await db.rpc("employer_review_submission", {
+    p_id: d.data.id,
+    p_decision: d.data.decision,
+    p_rating: d.data.rating ?? 0,
+    p_feedback: d.data.feedback ?? "",
+  });
+  revalidatePath("/employer/submissions");
+  redirect("/employer/submissions?status=" + (error ? "error" : "saved"));
+}

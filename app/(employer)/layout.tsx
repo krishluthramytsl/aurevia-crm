@@ -14,6 +14,7 @@ export default async function EmployerLayout({ children }: { children: React.Rea
         <nav style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
           <Link href="/employer" style={{ fontWeight: 700 }}>Employer</Link>
           <Link className="text-link" href="/employer/post">Post a role</Link>
+          <Link className="text-link" href="/employer/submissions">Submitted</Link>
           <Link className="text-link" href="/employer/applicants">Applicants</Link>
         </nav>
         <form action={signOut}>
