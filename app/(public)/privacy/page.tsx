@@ -14,7 +14,15 @@ const SECTIONS = [
   },
   {
     h: "Your choices",
-    p: "You can change your marketing and discoverability choices at any time from your account, and you can set cookie preferences from the banner. You can ask us to access, correct or delete your data, subject to records we must keep by law.",
+    p: "You can change your marketing and discoverability choices at any time from your account, and you can set cookie preferences from the banner. You can ask us to access, correct or delete your data, subject to records we must keep by law. Each consent decision is recorded with the version of this notice in force at the time.",
+  },
+  {
+    h: "Children's data",
+    p: "Our services are intended for people aged 18 and over. We do not knowingly create accounts for, or process the personal data of, children. If we learn that we hold a child's data without a verifiable lawful basis, we will delete it.",
+  },
+  {
+    h: "Grievance officer",
+    p: "Under the Digital Personal Data Protection Act 2023 you may raise a grievance with our Grievance Officer, who will respond within statutory timelines. Use the contact email below and mark your message for the Grievance Officer.",
   },
 ];
 
