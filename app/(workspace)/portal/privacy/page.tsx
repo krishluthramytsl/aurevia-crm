@@ -11,6 +11,12 @@ export default async function PrivacyCentre({
   const [{ db }, { status }] = await Promise.all([requireRole(["user"]), searchParams]);
   const { data } = await db.auth.getUser();
   const meta = (data.user?.user_metadata ?? {}) as { marketing_opt_in?: boolean; discoverable?: boolean };
+  const { data: consent } = await db
+    .from("consent_events")
+    .select("kind,version,granted,created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const events = (consent as { kind: string; version: string; granted: boolean; created_at: string }[]) ?? [];
 
   return (
     <>
@@ -41,6 +47,27 @@ export default async function PrivacyCentre({
           <Link href="/portal/delete-account">request account deletion</Link>. For a correction, raise a{" "}
           <Link href="/portal/support">support ticket</Link>.
         </p>
+      </section>
+
+      <section className="panel scroll">
+        <h2 style={{ marginTop: 0 }}>Consent history</h2>
+        {events.length ? (
+          <table>
+            <thead><tr><th>When</th><th>Consent</th><th>Notice version</th><th>Decision</th></tr></thead>
+            <tbody>
+              {events.map((e, i) => (
+                <tr key={i}>
+                  <td>{new Date(e.created_at).toLocaleString()}</td>
+                  <td>{e.kind}</td>
+                  <td>{e.version}</td>
+                  <td>{e.granted ? "Granted" : "Withdrawn"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p style={{ fontSize: "0.9rem", color: "var(--ws-muted)" }}>No consent changes recorded yet.</p>
+        )}
       </section>
     </>
   );

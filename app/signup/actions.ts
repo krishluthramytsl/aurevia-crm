@@ -4,6 +4,7 @@ import { database, config } from "@/lib/supabase";
 import { createClient } from "@supabase/supabase-js";
 import { isStrongPassword } from "@/lib/password";
 import { isDisposableEmail } from "@/lib/trust";
+import { CONSENT_VERSION } from "@/lib/consent";
 import { z } from "zod";
 
 const schema = z.object({
@@ -52,6 +53,13 @@ export async function signUp(form: FormData) {
     redirect("/signup?status=error");
   }
   await admin.from("profiles").update({ full_name }).eq("id", data.user.id);
+
+  // DPDP: record each consent decision against the privacy-notice version in force.
+  await admin.from("consent_events").insert([
+    { profile_id: data.user.id, kind: "privacy", version: CONSENT_VERSION, granted: true },
+    { profile_id: data.user.id, kind: "marketing", version: CONSENT_VERSION, granted: marketing_opt_in },
+    { profile_id: data.user.id, kind: "discoverable", version: CONSENT_VERSION, granted: discoverable },
+  ]);
 
   // Establish the session for the new account.
   const db = await database();
