@@ -14,13 +14,14 @@ export function AccountMenu({
   role,
 }: {
   name: string | null;
-  role: "super_admin" | "admin" | "user";
+  role: "super_admin" | "admin" | "user" | "employer";
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const isStaff = role === "admin" || role === "super_admin";
-  const dash = isStaff ? "/crm" : "/portal";
-  const profileHref = isStaff ? "/crm/profile" : "/portal/profile";
+  const isEmployer = role === "employer";
+  const dash = isStaff ? "/crm" : isEmployer ? "/employer" : "/portal";
+  const profileHref = isStaff ? "/crm/profile" : isEmployer ? "/employer" : "/portal/profile";
 
   useEffect(() => {
     if (!open) return;

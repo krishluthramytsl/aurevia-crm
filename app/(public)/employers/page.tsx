@@ -37,8 +37,8 @@ export default function Employers() {
                         Request talent <Arrow />
                       </Link>
                     </Magnetic>
-                    <Link className="button ghost lg" href="/services/employer-solutions" data-cursor>
-                      Employer solutions
+                    <Link className="button ghost lg" href="/employer-signup" data-cursor>
+                      Post a role
                     </Link>
                   </div>
                 </Reveal>

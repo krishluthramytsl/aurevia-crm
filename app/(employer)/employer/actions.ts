@@ -1,0 +1,58 @@
+"use server";
+import { requireRole } from "@/lib/access";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+async function myClientId(db: Awaited<ReturnType<typeof requireRole>>["db"], uid: string) {
+  const { data } = await db.from("clients").select("id").eq("employer_profile", uid).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}
+
+export async function updateCompany(form: FormData) {
+  const { db, profile } = await requireRole(["employer"]);
+  const d = z
+    .object({ name: z.string().trim().min(1).max(160), website: z.string().trim().max(200).optional(), location: z.string().trim().max(160).optional() })
+    .safeParse(Object.fromEntries(form));
+  if (!d.success) redirect("/employer?status=error");
+  const { error } = await db
+    .from("clients")
+    .update({ name: d.data.name, website: d.data.website || null, location: d.data.location || null })
+    .eq("employer_profile", profile.id);
+  redirect("/employer?status=" + (error ? "error" : "company-saved"));
+}
+
+export async function postRole(form: FormData) {
+  const { db, profile } = await requireRole(["employer"]);
+  const d = z
+    .object({
+      title: z.string().trim().min(1).max(200),
+      description: z.string().trim().max(8000).optional(),
+      openings: z.coerce.number().int().min(1).max(9999).default(1),
+      employment_type: z.enum(["fulltime", "contract", "contract_to_hire"]).default("fulltime"),
+      seniority: z.string().trim().max(60).optional(),
+      work_mode: z.enum(["onsite", "hybrid", "remote"]).optional().or(z.literal("")),
+      must_haves: z.string().trim().max(2000).optional(),
+      target_budget: z.string().trim().max(120).optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!d.success) redirect("/employer/post?status=error");
+  const clientId = await myClientId(db, profile.id);
+  if (!clientId) redirect("/employer/post?status=error");
+  const v = d.data;
+  const { error } = await db.from("job_requests").insert({
+    client_id: clientId,
+    title: v.title,
+    description: v.description || null,
+    openings: v.openings,
+    employment_type: v.employment_type,
+    seniority: v.seniority || null,
+    work_mode: v.work_mode || null,
+    must_haves: v.must_haves || null,
+    target_budget: v.target_budget || null,
+    requested_by: profile.id,
+  });
+  if (error) redirect("/employer/post?status=error");
+  revalidatePath("/employer");
+  redirect("/employer/post?status=submitted");
+}

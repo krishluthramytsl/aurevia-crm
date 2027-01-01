@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { database } from "@/lib/supabase";
-export type Role = "super_admin" | "admin" | "user";
+export type Role = "super_admin" | "admin" | "user" | "employer";
 export type Profile = { id: string; role: Role; active: boolean; full_name: string | null };
 
 // Loads the session's auth claims + profile exactly once per request.

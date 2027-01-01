@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountMenu } from "@/components/account-menu";
 import { Arrow } from "@/components/icons";
 
-type Account = { name: string | null; role: "super_admin" | "admin" | "user" } | null;
+type Account = { name: string | null; role: "super_admin" | "admin" | "user" | "employer" } | null;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
