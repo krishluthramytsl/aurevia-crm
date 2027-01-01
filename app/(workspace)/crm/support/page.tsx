@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/access";
 
-type Ticket = { id: string; subject: string; status: string; category: string; priority: string; updated_at: string };
+type Ticket = { id: string; subject: string; status: string; category: string; priority: string; updated_at: string; created_at: string };
 
 const FILTERS = ["open", "pending", "resolved", "closed", "all"] as const;
+
+// SLA resolution target in hours by priority. Open/pending tickets past target are overdue.
+const SLA_HOURS: Record<string, number> = { urgent: 24, high: 48, normal: 72, low: 168 };
+
+function ageHours(iso: string): number {
+  return (Date.now() - new Date(iso).getTime()) / 3600000;
+}
+function fmtAge(h: number): string {
+  return h < 24 ? `${Math.floor(h)}h` : `${Math.floor(h / 24)}d`;
+}
 
 export default async function SupportInbox({
   searchParams,
@@ -15,7 +25,7 @@ export default async function SupportInbox({
 
   let query = db
     .from("support_tickets")
-    .select("id,subject,status,category,priority,updated_at")
+    .select("id,subject,status,category,priority,updated_at,created_at")
     .order("updated_at", { ascending: false })
     .limit(200);
   if (filter !== "all") query = query.eq("status", filter);
@@ -42,17 +52,24 @@ export default async function SupportInbox({
       <div className="panel scroll">
         {tickets.length ? (
           <table>
-            <thead><tr><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+            <thead><tr><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Age</th><th>SLA</th></tr></thead>
             <tbody>
-              {tickets.map((t) => (
+              {tickets.map((t) => {
+                const h = ageHours(t.created_at);
+                const target = SLA_HOURS[t.priority] ?? 72;
+                const openState = t.status === "open" || t.status === "pending";
+                const overdue = openState && h > target;
+                return (
                 <tr key={t.id}>
                   <td><Link href={`/crm/support/${t.id}`}>{t.subject}</Link></td>
                   <td>{t.category}</td>
                   <td>{t.priority}</td>
                   <td><span className={`pill ${t.status}`}>{t.status}</span></td>
-                  <td>{new Date(t.updated_at).toLocaleDateString()}</td>
+                  <td>{fmtAge(h)}</td>
+                  <td>{!openState ? "—" : overdue ? <span className="pill" style={{ background: "var(--danger,#c0392b)", color: "#fff" }}>Overdue</span> : <span className="pill active">{Math.max(0, Math.floor(target - h))}h left</span>}</td>
                 </tr>
-              ))}
+              );
+              })}
             </tbody>
           </table>
         ) : (

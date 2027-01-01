@@ -2,7 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { staffReply, setStatus } from "../actions";
+import { staffReply, setStatus, linkTicket } from "../actions";
+
+const LINK_KINDS = ["candidate", "job", "placement", "client"] as const;
+function linkHref(kind: string | null, relatedId: string | null): string {
+  if (!kind || !relatedId) return "#";
+  if (kind === "job") return `/crm/jobs/${relatedId}`;
+  if (kind === "client") return `/crm/clients/${relatedId}`;
+  if (kind === "placement") return "/crm/placements";
+  return "/crm/candidates";
+}
 
 type Msg = { id: string; body: string; author: string | null; internal: boolean; created_at: string };
 
@@ -28,7 +37,7 @@ export default async function StaffTicket({
 
   const { data: ticket } = await db
     .from("support_tickets")
-    .select("id,subject,status,category,priority")
+    .select("id,subject,status,category,priority,related_kind,related_id")
     .eq("id", id)
     .maybeSingle();
   if (!ticket) notFound();
@@ -60,7 +69,26 @@ export default async function StaffTicket({
       </div>
       {status === "sent" && <div className="notice ok" role="status">Reply added.</div>}
       {status === "moved" && <div className="notice ok" role="status">Status updated.</div>}
+      {status === "linked" && <div className="notice ok" role="status">Linked record updated.</div>}
       {status === "error" && <div className="notice err" role="alert">Action failed. Try again.</div>}
+
+      <section className="panel">
+        <h2 style={{ marginTop: 0 }}>Linked record</h2>
+        {ticket.related_kind && ticket.related_id ? (
+          <p>This ticket is linked to a <strong>{ticket.related_kind}</strong> — <Link href={linkHref(ticket.related_kind, ticket.related_id)}>open record</Link>.</p>
+        ) : (
+          <p style={{ color: "var(--ws-muted)" }}>Not linked to a record yet.</p>
+        )}
+        <form action={linkTicket} style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "flex-end" }}>
+          <input type="hidden" name="id" value={ticket.id} />
+          <label>Kind<select name="kind" defaultValue={ticket.related_kind ?? ""}>
+            <option value="">— none —</option>
+            {LINK_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+          </select></label>
+          <label>Record ID<input name="related_id" defaultValue={ticket.related_id ?? ""} maxLength={36} placeholder="uuid" style={{ width: "20rem" }} /></label>
+          <SubmitButton className="ghost" pendingLabel="Saving…">Save link</SubmitButton>
+        </form>
+      </section>
 
       <section className="panel">
         {messages.map((m) => (
