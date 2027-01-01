@@ -45,7 +45,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Candidate onboarding: profile basics and private job preferences exist. Missing: CV upload+parser prefill, work eligibility, visibility modes, alert prefs, first-matches screen, completeness meter
 - [ ] Employer onboarding (company details, GSTIN/CIN/PAN, verification, team invite, plan+pay, guided first job)
 - [ ] Agency onboarding (agency reg, consultants/teams/desks, first client, CSV/ATS import wizard)
-- [ ] Edge cases: dual candidate+employer email, agency-invited candidate claims record, 30-day delete grace
+- [~] Edge cases: 30-day delete grace done — `deletion_requests.purge_after` (created_at+30d) + `purge_due_deletions()` RPC anonymises profile + scrubs applicant names once grace passes (migration 202701010057, live); grace date shown on `/portal/delete-account`. Still [ ]: dual candidate+employer email, agency-invited candidate claims record
 
 ## 4. Candidate flows
 - [~] Profile (LinkedIn side): basic profile + document vault exist. Missing: experience/education/skills(taxonomy)/certs/languages/projects/portfolio, 5 CV versions, video intro, private salary/notice, strength score, open-to-work modes, LinkedIn/Indeed import

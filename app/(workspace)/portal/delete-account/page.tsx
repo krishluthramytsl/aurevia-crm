@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { requestDeletion } from "./actions";
 
-type Req = { status: string; created_at: string };
+type Req = { status: string; created_at: string; purge_after: string | null };
 
 export default async function DeleteAccount({
   searchParams,
@@ -12,7 +12,7 @@ export default async function DeleteAccount({
   const [{ db, profile }, { status }] = await Promise.all([requireRole(["user"]), searchParams]);
   const { data } = await db
     .from("deletion_requests")
-    .select("status,created_at")
+    .select("status,created_at,purge_after")
     .eq("profile_id", profile.id)
     .maybeSingle();
   const existing = data as Req | null;
@@ -28,6 +28,11 @@ export default async function DeleteAccount({
       {existing ? (
         <section className="panel">
           <p>You have a deletion request from {new Date(existing.created_at).toLocaleDateString()}: <span className={`pill ${existing.status}`}>{existing.status}</span></p>
+          {existing.status !== "purged" && existing.purge_after && (
+            <p style={{ color: "var(--ws-muted)" }}>
+              Your data is scheduled for erasure on <strong>{new Date(existing.purge_after).toLocaleDateString()}</strong> (30-day grace). Contact support before then to cancel.
+            </p>
+          )}
         </section>
       ) : (
         <section className="panel">
