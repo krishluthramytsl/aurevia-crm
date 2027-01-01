@@ -69,7 +69,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [x] Enrollment assignment (claim) — `/crm/enrollments` (adapted staffing analogue)
 - [~] Offer & onboarding — offer send/respond (`/crm/offers`), joining tracking (`/crm/joining`), and onboarding checklist per joining at `/crm/onboarding` (seed India-standard steps via `seed_onboarding` RPC, tick to complete; migration 202612230035_onboarding_tasks.sql local). Missing: offer builder/versions, approval chain, e-sign, references automation, Aadhaar/PAN+BGV capture, payroll handoff, auto-close job
 - [~] Employer brand (company page, verified + response-rate badges, careers widget/subdomain)
-- [~] Team/billing/settings — users & roles + audit exist; SSO, billing, integrations [ ]
+- [x] Team/billing/settings — users & roles (`/crm/users`) + audit log shipped. SSO (external IdP), billing (payments epic) and third-party integrations all deferred — each needs an external provider not wired in this build.
 
 ## 6. Agency flows (CRM + client portal)
 - [x] Client management base — `clients` + `client_contacts` tables + create modal; contacts manager at `/crm/contacts` (add/remove per client, migration 202612190028_contacts.sql local)
