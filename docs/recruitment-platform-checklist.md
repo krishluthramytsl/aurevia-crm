@@ -112,7 +112,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Market trend reports — demand `/crm/demand` + rate trends `/crm/rate-trends` + placements report (revenue, avg margin, avg time-to-fill, by-client) `/crm/placements-report` (all work live). Missing: supply vs demand, benefits, fee/day-rate trends
 - [~] Dashboards by role — a `/crm/performance` + `/crm/reports` page exist; build per-role dashboards per spec
 - [~] Automatic insight nudges — rule-based nudges at `/crm/insights` (stale open jobs >30d, submissions stuck in screening 14d+, candidates idle at interview 10d+, placements ending ≤14d, prospect clients; read-only, works live). Missing: dismissal, per-recruiter targeting, ML signals
-- [~] Demo/seed data simulator — `/crm/demo-data` seeds 2 clients + 3 jobs + 3 candidates prefixed “[DEMO]” and one-click teardown (purge_demo_data RPC, migration 202612190032_purge_demo.sql local). Missing: demo applications/events
+- [x] Demo/seed data simulator — `/crm/demo-data` seeds 2 clients + 3 jobs + 3 candidates + 3 submissions (pipeline data) prefixed “[DEMO]” and one-click teardown (purge_demo_data RPC; submissions cascade-delete with the demo jobs).
 
 ## 11. Platform admin, trust & safety
 - [~] Admin console — `/crm/users` (directory + roles) + `/crm/audit` + job-moderation queue `/crm/job-moderation` (flag/remove jobs with note; migration 202612230046_job_moderation.sql local: job_orders.moderation + set_job_moderation RPC) + taxonomy editor `/crm/taxonomy`. Missing: impersonate(logged), verification queue, report queue, billing console, feature flags/A-B, health

@@ -33,17 +33,36 @@ export async function seedDemo() {
   if (clientErr) redirect("/crm/demo-data?status=error");
   const clientId = (client as { id: string }[])?.[0]?.id;
 
+  let jobIds: string[] = [];
   if (clientId) {
-    const { error: jobErr } = await db
+    const { data: jobs, error: jobErr } = await db
       .from("job_orders")
-      .insert(JOBS.map((j) => ({ ...j, client_id: clientId, created_by: profile.id })));
+      .insert(JOBS.map((j) => ({ ...j, client_id: clientId, created_by: profile.id })))
+      .select("id");
     if (jobErr) redirect("/crm/demo-data?status=error");
+    jobIds = (jobs as { id: string }[] | null)?.map((j) => j.id) ?? [];
   }
 
-  const { error: candErr } = await db
+  const { data: cands, error: candErr } = await db
     .from("candidates")
-    .insert(CANDS.map((c) => ({ ...c, created_by: profile.id })));
+    .insert(CANDS.map((c) => ({ ...c, created_by: profile.id })))
+    .select("id");
   if (candErr) redirect("/crm/demo-data?status=error");
+  const candIds = (cands as { id: string }[] | null)?.map((c) => c.id) ?? [];
+
+  // Demo submissions so the pipeline/placements views have data. Cascade-deleted
+  // with the demo jobs on purge.
+  if (jobIds.length && candIds.length) {
+    const now = new Date().toISOString();
+    const subs = [
+      { job_order_id: jobIds[0], candidate_id: candIds[0], stage: "submitted" },
+      { job_order_id: jobIds[0], candidate_id: candIds[1], stage: "screening" },
+      jobIds[1] && candIds[2] ? { job_order_id: jobIds[1], candidate_id: candIds[2], stage: "interview" } : null,
+    ].filter(Boolean) as { job_order_id: string; candidate_id: string; stage: string }[];
+    await db.from("submissions").insert(
+      subs.map((s) => ({ ...s, submitted_by: profile.id, consent_to_represent: true, consent_at: now }))
+    );
+  }
 
   revalidatePath("/crm/demo-data");
   redirect("/crm/demo-data?status=seeded");
