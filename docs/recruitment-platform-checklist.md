@@ -158,7 +158,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [x] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
 - [~] Billing: plans, subscriptions, credit_ledger, payments, coupons
-- [~] Taxonomy — `taxonomy_terms` (role_family/skill/city/industry) + staff CRUD at `/crm/taxonomy` (add + activate/deactivate), readable for filters (migration 202612190021_taxonomy.sql, local). Missing: synonyms, merge/rename, hierarchy UI
+- [x] Taxonomy — `taxonomy_terms` (role_family/skill/city/industry) + staff CRUD at `/crm/taxonomy`: add (with **parent** picker → hierarchy), activate/deactivate, **rename** (rename_term), **synonyms** (set_term_synonyms, text[]), **merge** (merge_term — reparents children, folds synonyms, deactivates source). Migration 202701010062_taxonomy_ops.sql.
 - [~] Analytics: `activities`, `audit_events`. Missing: raw events + daily_*_stats + market_stats
 - [x] Admin: `audit_events`. Missing: reports, moderation_actions, feature_flags
 - [~] Rules: append-only application events done (`application_events` table + immutability guard trigger + status-change log triggers on `job_applications`, migration 202612290055, live; RLS: staff + own). Still [ ]: soft-delete + purge job, tenant column + RLS everywhere, encrypt candidate email/phone/salary
