@@ -13,7 +13,8 @@ async function savePreferences(form: FormData) {
     candidate:profile.id, title:field("title"), location:field("location"),
     employment_type:field("employment_type"), work_mode:field("work_mode"),
     annual_ctc:field("annual_ctc")||null, notice_days:field("notice_days")||null,
-    relocate:form.has("relocate")
+    relocate:form.has("relocate"),
+    work_eligibility:["citizen","work_permit","need_sponsorship","other"].includes(field("work_eligibility"))?field("work_eligibility"):null
   });
   revalidatePath("/portal/profile");
   redirect("/portal/profile?status="+(error?"preferences-error":"preferences")+"#preferences");
@@ -95,6 +96,13 @@ export default async function PortalProfile({
           </select></label>
           <label>Expected annual CTC (INR)<input type="number" min={0} max={9999999999} name="annual_ctc" defaultValue={p?.annual_ctc??""}/></label>
           <label>Notice period in days<input type="number" min={0} max={365} name="notice_days" defaultValue={p?.notice_days??""}/></label>
+          <label>Work eligibility<select name="work_eligibility" defaultValue={p?.work_eligibility??""}>
+            <option value="">Prefer not to say</option>
+            <option value="citizen">Citizen / permanent resident</option>
+            <option value="work_permit">Have a work permit / visa</option>
+            <option value="need_sponsorship">Need sponsorship</option>
+            <option value="other">Other</option>
+          </select></label>
           <label><input type="checkbox" name="relocate" defaultChecked={p?.relocate}/> Open to relocation</label>
           <div><Button>Save preferences</Button></div>
           {p && <Link className="text-link" href={"/jobs?"+new URLSearchParams({q:p.title,location:p.location,type:p.employment_type})}>Search jobs with saved preferences</Link>}
