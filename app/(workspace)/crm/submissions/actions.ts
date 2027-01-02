@@ -19,6 +19,25 @@ const advanceSchema = z.object({
   stage: z.enum(STAGES),
 });
 
+const shareDocSchema = z.object({
+  submission_id: z.string().uuid(),
+  label: z.string().trim().min(1).max(200),
+  url: z.string().trim().url().max(2000),
+});
+
+// Staff shares a document link with the client on a submission (definer RPC
+// resolves the client and writes submission_shared_docs).
+export async function shareDoc(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = shareDocSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/submissions?status=error");
+  const { submission_id, label, url } = input.data;
+  const { error } = await db.rpc("share_submission_doc", { p_submission: submission_id, p_label: label, p_url: url });
+  if (error) redirect(`/crm/submissions/history?id=${submission_id}&status=docerror`);
+  revalidatePath("/crm/submissions/history");
+  redirect(`/crm/submissions/history?id=${submission_id}&status=shared`);
+}
+
 // Supabase embedded to-one resources may arrive as an object or a 1-element array.
 function one<T>(v: T | T[] | null | undefined): T | undefined {
   return Array.isArray(v) ? v[0] : v ?? undefined;

@@ -20,6 +20,23 @@ export default async function EmployerSubmissions({ searchParams }: { searchPara
     .order("created_at", { ascending: false })
     .limit(300);
   const rows = data ?? [];
+  const ids = rows.map((r) => r.id as string);
+
+  // Feedback timeline + agency-shared documents for these submissions (RLS
+  // restricts both to the employer's own company).
+  type Fb = { submission_id: string; decision: string; rating: number | null; feedback: string | null; created_at: string };
+  type Doc = { submission_id: string; label: string; url: string; created_at: string };
+  const [fbRes, docRes] = ids.length
+    ? await Promise.all([
+        db.from("submission_feedback").select("submission_id,decision,rating,feedback,created_at").in("submission_id", ids).order("created_at", { ascending: false }),
+        db.from("submission_shared_docs").select("submission_id,label,url,created_at").in("submission_id", ids).order("created_at", { ascending: false }),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const fbBy = new Map<string, Fb[]>();
+  for (const f of ((fbRes.data as Fb[]) ?? [])) (fbBy.get(f.submission_id) ?? fbBy.set(f.submission_id, []).get(f.submission_id)!).push(f);
+  const docBy = new Map<string, Doc[]>();
+  for (const d of ((docRes.data as Doc[]) ?? [])) (docBy.get(d.submission_id) ?? docBy.set(d.submission_id, []).get(d.submission_id)!).push(d);
+  const DEC_LABEL: Record<string, string> = { pending: "Pending", shortlisted: "Shortlisted", interview: "Interview requested", declined: "Declined" };
 
   return (
     <>
@@ -36,7 +53,7 @@ export default async function EmployerSubmissions({ searchParams }: { searchPara
       <section className="panel scroll">
         {rows.length ? (
           <table>
-            <thead><tr><th>Candidate</th><th>Role</th><th>Your decision</th><th>Review</th></tr></thead>
+            <thead><tr><th>Candidate</th><th>Role</th><th>Your decision</th><th>Review</th><th>History &amp; docs</th></tr></thead>
             <tbody>
               {rows.map((r) => {
                 const cand = one<{ name?: string; domain?: string | null }>(r.candidate);
@@ -70,6 +87,38 @@ export default async function EmployerSubmissions({ searchParams }: { searchPara
                         <input name="feedback" maxLength={2000} placeholder="Feedback" defaultValue={(r.client_feedback as string) ?? ""} style={{ width: "10rem" }} />
                         <Button type="submit" className="ghost">Save</Button>
                       </form>
+                    </td>
+                    <td>
+                      {(() => {
+                        const fb = fbBy.get(r.id as string) ?? [];
+                        const dl = docBy.get(r.id as string) ?? [];
+                        if (!fb.length && !dl.length) return <span style={{ color: "var(--ws-muted)" }}>—</span>;
+                        return (
+                          <details>
+                            <summary>{fb.length} update{fb.length === 1 ? "" : "s"} · {dl.length} doc{dl.length === 1 ? "" : "s"}</summary>
+                            {fb.length > 0 && (
+                              <ol style={{ margin: "0.4rem 0", paddingLeft: "1.1rem" }}>
+                                {fb.map((f, i) => (
+                                  <li key={i} style={{ fontSize: "0.82rem" }}>
+                                    <strong>{DEC_LABEL[f.decision] ?? f.decision}</strong>{f.rating != null ? ` · ${f.rating}/5` : ""}
+                                    {" "}<time dateTime={f.created_at} style={{ color: "var(--ws-muted)" }}>{new Date(f.created_at).toLocaleDateString()}</time>
+                                    {f.feedback ? <div style={{ color: "var(--ws-muted)" }}>{f.feedback}</div> : null}
+                                  </li>
+                                ))}
+                              </ol>
+                            )}
+                            {dl.length > 0 && (
+                              <ul style={{ margin: "0.4rem 0", paddingLeft: "1.1rem" }}>
+                                {dl.map((d, i) => (
+                                  <li key={i} style={{ fontSize: "0.82rem" }}>
+                                    <a href={d.url} target="_blank" rel="noopener noreferrer">{d.label}</a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </details>
+                        );
+                      })()}
                     </td>
                   </tr>
                 );
