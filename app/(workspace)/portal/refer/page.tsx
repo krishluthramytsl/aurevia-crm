@@ -1,8 +1,10 @@
+import { headers } from "next/headers";
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { referFriend } from "./actions";
 
 type Referral = { id: string; friend_name: string; role_interest: string | null; status: string; created_at: string };
+type BonusJob = { id: string; title: string; referral_bonus: number };
 
 const STATUS_LABEL: Record<string, string> = {
   new: "Submitted",
@@ -16,13 +18,18 @@ export default async function Refer({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  const [{ db }, { status }] = await Promise.all([requireRole(["user"]), searchParams]);
-  const { data } = await db
-    .from("referrals")
-    .select("id,friend_name,role_interest,status,created_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [{ db, profile }, { status }, h] = await Promise.all([requireRole(["user"]), searchParams, headers()]);
+  const [{ data }, { data: me }, { data: bonusRows }] = await Promise.all([
+    db.from("referrals").select("id,friend_name,role_interest,status,created_at").order("created_at", { ascending: false }).limit(100),
+    db.from("profiles").select("referral_code").eq("id", profile.id).maybeSingle(),
+    db.from("job_orders").select("id,title,referral_bonus").eq("status", "open").not("referral_bonus", "is", null).gt("referral_bonus", 0).order("referral_bonus", { ascending: false }).limit(50),
+  ]);
   const referrals = (data as Referral[]) ?? [];
+  const code = (me as { referral_code: string | null } | null)?.referral_code ?? null;
+  const bonusJobs = (bonusRows as BonusJob[]) ?? [];
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  const host = h.get("host") ?? "";
+  const link = code ? `${proto}://${host}/r/${code}` : null;
 
   return (
     <>
@@ -30,6 +37,25 @@ export default async function Refer({
       <p>Know someone looking for a role? Refer them and track the outcome here.</p>
       {status === "sent" && <div className="notice ok" role="status">Referral submitted. Thank you!</div>}
       {status === "error" && <div className="notice err" role="alert">Could not submit. Check the details and try again.</div>}
+
+      {link && (
+        <section className="panel">
+          <h2 style={{ marginTop: 0 }}>Your referral link</h2>
+          <p>Share this link. Anyone who fills it in is credited to you automatically.</p>
+          <p><a href={link}>{link}</a></p>
+        </section>
+      )}
+
+      {bonusJobs.length > 0 && (
+        <section className="panel">
+          <h2 style={{ marginTop: 0 }}>Roles with a referral bonus</h2>
+          <ul>
+            {bonusJobs.map((j) => (
+              <li key={j.id}>{j.title} — <strong>₹{j.referral_bonus.toLocaleString("en-IN")}</strong> on a successful join</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="panel">
         <h2 style={{ marginTop: 0 }}>New referral</h2>

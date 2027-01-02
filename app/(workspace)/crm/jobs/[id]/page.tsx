@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { money } from "../../shared";
 import { scoreMatch } from "@/lib/match";
 import { ApplicationReview } from "../../applications/review";
-import { publishJob, updateJobStatus, setJobQuestions, setJobFeatured, setJobConfidential } from "../actions";
+import { publishJob, updateJobStatus, setJobQuestions, setJobFeatured, setJobConfidential, setReferralBonus } from "../actions";
 
 const STATUS_PILL: Record<string, string> = {
   open: "qualified",
@@ -54,7 +54,7 @@ export default async function JobDetail({
 
   const { data: job } = await db
     .from("job_orders")
-    .select("id,client_id,title,location,employment_type,openings,min_rate,max_rate,status,description,priority,created_at,screening_questions,featured,confidential")
+    .select("id,client_id,title,location,employment_type,openings,min_rate,max_rate,status,description,priority,created_at,screening_questions,featured,confidential,referral_bonus")
     .eq("id", id)
     .maybeSingle();
 
@@ -149,6 +149,12 @@ export default async function JobDetail({
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="on" value={job.confidential ? "0" : "1"} />
           <Button type="submit" className="ghost">{job.confidential ? "Reveal title on board" : "Post confidentially (mask title)"}</Button>
+        </form>
+        {query.status === "bonus-saved" && <p role="status">Referral bonus updated.</p>}
+        <form className="form inline" action={setReferralBonus} style={{ marginTop: "0.5rem", display: "flex", gap: "0.4rem", alignItems: "flex-end" }}>
+          <input type="hidden" name="id" value={id} />
+          <label>Referral bonus (₹)<input name="bonus" type="number" min={0} max={100000000} step={500} defaultValue={(job.referral_bonus as number | null) ?? 0} /></label>
+          <Button type="submit" className="ghost">Save bonus</Button>
         </form>
       </div>
 

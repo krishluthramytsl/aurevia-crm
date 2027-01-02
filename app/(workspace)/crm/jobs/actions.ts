@@ -83,6 +83,19 @@ export async function setJobConfidential(form: FormData) {
   redirect(`/crm/jobs/${id}?status=` + (error ? "status-error" : "confidential-saved"));
 }
 
+export async function setReferralBonus(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = z
+    .object({ id: idSchema, bonus: z.coerce.number().int().min(0).max(100000000) })
+    .safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/jobs?status=error");
+  const { error } = await db.from("job_orders").update({ referral_bonus: input.data.bonus || null }).eq("id", input.data.id);
+  if (error) redirect(`/crm/jobs/${input.data.id}?status=status-error`);
+  revalidatePath(`/crm/jobs/${input.data.id}`);
+  revalidatePath("/jobs");
+  redirect(`/crm/jobs/${input.data.id}?status=bonus-saved`);
+}
+
 export async function updateJobStatus(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);
   const input = z
