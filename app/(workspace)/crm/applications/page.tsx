@@ -6,6 +6,15 @@ import { stages as reviewStages } from "./stages";
 
 const stages = [...reviewStages, "Withdrawn"];
 
+// SLA: an application sitting in an early stage past this many days is overdue
+// for a recruiter touch (in-app nudge; automated delivery needs a cron runner).
+const SLA_DAYS = 3;
+const SLA_STAGES = ["Received", "Reviewing"];
+function slaOverdue(status: string, created_at: string): boolean {
+  if (!SLA_STAGES.includes(status)) return false;
+  return Date.now() - new Date(created_at).getTime() > SLA_DAYS * 86400000;
+}
+
 export default async function Applications({searchParams}:{searchParams:Promise<Record<string,string>>}) {
   const {db} = await requireRole(["admin","super_admin"]);
   const params = await searchParams;
@@ -38,10 +47,12 @@ export default async function Applications({searchParams}:{searchParams:Promise<
     {params.status==="reviewed" && <p role="status">Update sent.</p>}
     {params.status==="review-error" && <p role="alert">Update failed. Check the latest review and try again.</p>}
     {error ? <p role="alert">Applications unavailable. Please retry.</p> : <>
-      <p>{count} applications</p>
+      <p>{count} applications{(() => { const n = data.filter(a=>slaOverdue(a.status,a.created_at)).length; return n ? ` · ${n} overdue SLA on this page` : ""; })()}</p>
       {!data.length && <p>No applications on this page.</p>}
       {data.map(a=><section className="panel" key={a.job_id+a.applicant+a.revision}>
-        <h2><Link href={"/crm/jobs/"+a.job_id}>{a.job_title}</Link></h2>
+        <h2><Link href={"/crm/jobs/"+a.job_id}>{a.job_title}</Link>
+          {slaOverdue(a.status,a.created_at) && <span className="pill rejected" style={{marginLeft:"0.5rem"}}>⚠ SLA overdue ({Math.floor((Date.now()-new Date(a.created_at).getTime())/86400000)}d)</span>}
+        </h2>
         <ApplicationReview application={a} inbox={filters}/>
       </section>)}
       <nav className="ws-toolbar" aria-label="Application pages">
