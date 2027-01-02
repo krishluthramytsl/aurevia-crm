@@ -1,4 +1,5 @@
 import { database } from "@/lib/supabase";
+import { logEvent } from "@/lib/events";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Kinetic } from "@/components/fx";
@@ -23,6 +24,7 @@ async function submit(form: FormData) {
     p_skills: String(form.get("skills") ?? ""),
     p_work_auth: String(form.get("work_auth") ?? ""),
   });
+  if (!error) await logEvent(db, "apply", "quick_apply.submitted", null);
   redirect("/quick-apply?" + (error ? "err=1" : "sent=1"));
 }
 

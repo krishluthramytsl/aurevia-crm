@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logEvent } from "@/lib/events";
 
 const STAGES = ["submitted", "screening", "interview", "offer", "rejected", "placed"] as const;
 
@@ -65,6 +66,7 @@ export async function createSubmission(form: FormData) {
     if ((error as { code?: string }).code === "23505") redirect("/crm/submissions?status=dupe");
     redirect("/crm/submissions?status=error");
   }
+  await logEvent(db, "pipeline", "submission.created", d.candidate_id, { job_order_id: d.job_order_id });
   revalidatePath("/crm/analytics");
   revalidatePath("/crm/submissions");
   redirect("/crm/submissions?status=created");
@@ -78,6 +80,7 @@ export async function advanceStage(form: FormData) {
 
   const { error: upErr } = await db.from("submissions").update({ stage }).eq("id", id);
   if (upErr) redirect("/crm/submissions?status=error");
+  await logEvent(db, "pipeline", "pipeline.stage_changed", id, { stage });
 
   if (stage === "placed") {
     // Pull the submission + its job's client so we can seed an active placement.
@@ -104,6 +107,7 @@ export async function advanceStage(form: FormData) {
           bill_rate: sub.rate ?? null,
           created_by: profile.id,
         });
+        await logEvent(db, "revenue", "placement.created", id, { job_order_id: sub.job_order_id });
       }
       revalidatePath("/crm/placements");
     }

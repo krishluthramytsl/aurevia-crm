@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logEvent } from "@/lib/events";
 
 const uuidOrEmpty = z.union([z.string().uuid(), z.literal("")]).optional();
 
@@ -36,6 +37,7 @@ export async function sendStaffMessage(form: FormData) {
     job_order_id: job,
   });
   if (error) redirect(`/crm/messages/${candidate_id}?status=error${qs}`);
+  await logEvent(db, "messaging", "messaging.sent", candidate_id, job ? { job_order_id: job } : {});
   revalidatePath(`/crm/messages/${candidate_id}`);
   redirect(`/crm/messages/${candidate_id}?status=sent${qs}`);
 }

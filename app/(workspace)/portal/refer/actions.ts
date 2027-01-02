@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logEvent } from "@/lib/events";
 
 const schema = z.object({
   friend_name: z.string().trim().min(1).max(160),
@@ -25,6 +26,7 @@ export async function referFriend(form: FormData) {
     p_note: d.note ?? "",
   });
   if (error) redirect("/portal/refer?status=error");
+  await logEvent(db, "retention", "referral.created", null);
   revalidatePath("/portal/refer");
   redirect("/portal/refer?status=sent");
 }

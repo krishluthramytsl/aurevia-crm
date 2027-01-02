@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logEvent } from "@/lib/events";
 
 const scheduleSchema = z.object({
   candidate: z.string().uuid(),
@@ -25,6 +26,7 @@ export async function scheduleInterview(form: FormData) {
     p_location: d.location ?? "",
   });
   if (error) redirect("/crm/interviews?status=error");
+  await logEvent(db, "interview", "interview.scheduled", d.candidate, { mode: d.mode });
   revalidatePath("/crm/interviews");
   redirect("/crm/interviews?status=scheduled");
 }

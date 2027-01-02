@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logEvent } from "@/lib/events";
 
 const STAGES = ["submitted", "screening", "interview", "offer", "placed", "rejected"] as const;
 
@@ -28,6 +29,7 @@ export async function moveStage(form: FormData) {
   }
   const { error } = await db.from("submissions").update(patch).eq("id", id);
   if (error) redirect("/crm/pipeline?status=error");
+  await logEvent(db, "pipeline", "pipeline.stage_changed", id, { stage });
   revalidatePath("/crm/pipeline");
   redirect("/crm/pipeline?status=moved");
 }
