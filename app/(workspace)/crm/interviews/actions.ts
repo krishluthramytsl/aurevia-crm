@@ -84,3 +84,22 @@ export async function setInterviewStatus(form: FormData) {
   revalidatePath("/crm/interviews");
   redirect("/crm/interviews?status=updated");
 }
+
+export async function addPanelist(form: FormData) {
+  const { db } = await requireRole(["super_admin", "admin"]);
+  const id = z.string().uuid().parse(form.get("id"));
+  const member = z.string().uuid().parse(form.get("member"));
+  const panel_role = z.enum(["lead", "panelist", "observer"]).catch("panelist").parse(form.get("panel_role"));
+  await db.from("interview_panel").upsert({ interview_id: id, member, panel_role });
+  revalidatePath("/crm/interviews");
+  redirect("/crm/interviews?status=updated");
+}
+
+export async function removePanelist(form: FormData) {
+  const { db } = await requireRole(["super_admin", "admin"]);
+  const id = z.string().uuid().parse(form.get("id"));
+  const member = z.string().uuid().parse(form.get("member"));
+  await db.from("interview_panel").delete().eq("interview_id", id).eq("member", member);
+  revalidatePath("/crm/interviews");
+  redirect("/crm/interviews?status=updated");
+}

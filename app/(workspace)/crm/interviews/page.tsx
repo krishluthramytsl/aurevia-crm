@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { scheduleInterview, setInterviewStatus, setInterviewKit, recordDebrief, proposeSlots } from "./actions";
+import { scheduleInterview, setInterviewStatus, setInterviewKit, recordDebrief, proposeSlots, addPanelist, removePanelist } from "./actions";
 
 const MODES = ["phone", "video", "onsite", "panel"] as const;
 const STATUSES = ["scheduled", "completed", "cancelled", "no_show"] as const;
@@ -20,6 +20,7 @@ type Interview = {
   outcome: string | null;
 };
 type Slot = { id: string; interview_id: string; slot_at: string; chosen: boolean };
+type Panelist = { interview_id: string; member: string; panel_role: string };
 
 export default async function Interviews({
   searchParams,
@@ -39,9 +40,17 @@ export default async function Interviews({
   const nameOf = new Map(candidates.map((c) => [c.id, c.full_name || c.email]));
   const ivIds = interviews.map((i) => i.id);
   const slotsBy = new Map<string, Slot[]>();
+  const panelBy = new Map<string, Panelist[]>();
+  const { data: staffData } = await db.from("profiles").select("id,full_name").in("role", ["admin", "super_admin"]).limit(200);
+  const staff = (staffData as { id: string; full_name: string | null }[]) ?? [];
+  const staffName = new Map(staff.map((s) => [s.id, s.full_name || s.id.slice(0, 8)]));
   if (ivIds.length) {
-    const { data: slotData } = await db.from("interview_slots").select("id,interview_id,slot_at,chosen").in("interview_id", ivIds).order("slot_at");
+    const [{ data: slotData }, { data: panelData }] = await Promise.all([
+      db.from("interview_slots").select("id,interview_id,slot_at,chosen").in("interview_id", ivIds).order("slot_at"),
+      db.from("interview_panel").select("interview_id,member,panel_role").in("interview_id", ivIds),
+    ]);
     for (const s of ((slotData as Slot[]) ?? [])) (slotsBy.get(s.interview_id) ?? slotsBy.set(s.interview_id, []).get(s.interview_id)!).push(s);
+    for (const p of ((panelData as Panelist[]) ?? [])) (panelBy.get(p.interview_id) ?? panelBy.set(p.interview_id, []).get(p.interview_id)!).push(p);
   }
 
   return (
@@ -148,6 +157,25 @@ export default async function Interviews({
                             </ul>
                           )}
                         </form>
+
+                        <div className="form">
+                          <label>Interview panel</label>
+                          {(panelBy.get(i.id) ?? []).length > 0 && (
+                            <ul style={{ fontSize: "0.82rem", margin: "0.2rem 0" }}>
+                              {(panelBy.get(i.id) ?? []).map((p) => (
+                                <li key={p.member}>{staffName.get(p.member) || p.member.slice(0, 8)} · {p.panel_role}
+                                  {" "}<form style={{ display: "inline" }} action={removePanelist}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="member" value={p.member} /><button className="text-link" type="submit">×</button></form>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          <form className="form inline" action={addPanelist} style={{ display: "flex", gap: "0.4rem", alignItems: "flex-end", flexWrap: "wrap" }}>
+                            <input type="hidden" name="id" value={i.id} />
+                            <label>Member<select name="member" required defaultValue=""><option value="" disabled>Choose staff</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.full_name || s.id.slice(0, 8)}</option>)}</select></label>
+                            <label>Role<select name="panel_role" defaultValue="panelist"><option value="lead">Lead</option><option value="panelist">Panelist</option><option value="observer">Observer</option></select></label>
+                            <SubmitButton className="ghost" pendingLabel="…">Add</SubmitButton>
+                          </form>
+                        </div>
                       </div>
                     </details>
                   </td>

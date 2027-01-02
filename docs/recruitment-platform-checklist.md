@@ -152,7 +152,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Agency: `clients`+contacts. Missing: agencies, agency_clients, client_terms, consultants, teams
 - [x] Jobs: `job_orders` (+ `screening_questions` column = screening_questions, `featured` column = job_boosts, `job_requests` table). Now also `job_skills` (→ `taxonomy_terms`, weight + required), `hiring_team` (members + team_role), and `job_versions` (edit history captured by a `before update` trigger with `changed_by`) — all staff-managed with RLS, managed on `/crm/jobs/[id]`. Migration 202701020085; RLS + version trigger verified by SQL impersonation.
 - [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
-- [~] Interviews: `interviews` added. Missing: slots, interviewers, calendar_connections, video_rooms, recordings
+- [x] Interviews: `interviews`, `interview_slots` (slots), `interview_scorecards`, and now `interview_panel` (interviewers — member + lead/panelist/observer role), staff-managed with RLS and wired into `/crm/interviews`. Migration 202701020086; RLS verified by SQL impersonation. Deferred: calendar_connections, video_rooms, recordings (external calendar / video infra).
 - [~] Offers: `offers` added (send/respond RPCs). `onboarding_tasks` added (migration 035). Missing: versions, negotiation_messages, e_signatures, reference_requests, kyc_checks (Aadhaar/PAN)
 - [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
 - [x] Network: connections, follows, posts, comments, reactions, groups, events, referrals
