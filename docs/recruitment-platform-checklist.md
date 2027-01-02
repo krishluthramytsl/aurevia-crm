@@ -48,7 +48,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Edge cases: 30-day delete grace done — `deletion_requests.purge_after` (created_at+30d) + `purge_due_deletions()` RPC anonymises profile + scrubs applicant names once grace passes (migration 202701010057, live); grace date shown on `/portal/delete-account`. Still [ ]: dual candidate+employer email, agency-invited candidate claims record
 
 ## 4. Candidate flows
-- [~] Profile (LinkedIn side): basic profile + document vault exist. Missing: experience/education/skills(taxonomy)/certs/languages/projects/portfolio, 5 CV versions, video intro, private salary/notice, strength score, open-to-work modes, LinkedIn/Indeed import
+- [~] Profile (LinkedIn side): basic profile + document vault, strength score (`/portal/profile-score`), private salary/notice (`job_preferences`), and now experience / education / skills (taxonomy) / certs / languages on `/portal/profile` (migration 202701020084). Missing: projects/portfolio, 5 CV versions, video intro, open-to-work modes, LinkedIn/Indeed import
 - [~] Job search (filters, sort, match-score badge, job detail "how you match", save-search alerts, commute check, hide/report)
 - [~] Apply: easy apply (<30s), full apply (autosave), external apply tracking, referral apply, duplicate guard
 - [x] Application tracker — status ladder (Received→Reviewing→Shortlisted→Declined/Withdrawn) on `/portal/applications`; **withdraw** (`withdraw_application`, permanent, revision-guarded); **mandatory rejection reason** enforced at the DB (CHECK: `Declined` requires non-empty feedback); **similar jobs** surfaced on declined applications (`similarJobs()` shared-term match); **SLA nudges** — staff `/crm/applications` flags early-stage applications older than 3 days with an "⚠ SLA overdue" pill + a per-page overdue count, plus the existing age filter. Deferred: automated nudge *delivery* (needs a nightly cron runner).
@@ -147,7 +147,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 
 ## 14. Data model (key tables)
 - [x] Identity: `profiles` + roles + `auth.users` (+ `create_profile` trigger). Missing: `consents`, `auth_providers`, session table
-- [~] Candidate: `candidates`, `candidate_documents`. Missing: experiences, educations, skills+taxonomy, preferences, visibility, blocked_companies, embedding
+- [x] Candidate: `candidates`, `candidate_documents`, `job_preferences` (preferences). Now also `candidate_experiences`, `candidate_educations`, `candidate_skills` (→ `taxonomy_terms`), `candidate_languages`, `candidate_certifications`, `blocked_companies`, and a `job_preferences.visibility` flag (listed/hidden) — all candidate-owned with own-row RLS + staff read, editable on `/portal/profile` (migration 202701020084; RLS verified by SQL impersonation). Deferred: embedding/pgvector (deferred).
 - [~] Employer: `clients`, `client_contacts`. Missing: company_members, verifications, company_pages, reviews, salary_submissions
 - [~] Agency: `clients`+contacts. Missing: agencies, agency_clients, client_terms, consultants, teams
 - [~] Jobs: `job_orders`. Missing: job_versions, job_skills, screening_questions, job_boosts, hiring_team, job_requests
