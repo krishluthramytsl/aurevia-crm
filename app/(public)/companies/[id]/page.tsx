@@ -5,6 +5,7 @@ import { SampleJobCard } from "@/components/sample-job";
 import { sampleCompany, sampleJobs } from "@/lib/sample-listings";
 import { publicDb, heading, offset, website } from "../data";
 import { submitReview } from "./review-action";
+import { toggleFollow } from "./follow-action";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 // against a single review skewing a company's reputation.
 const REVIEW_THRESHOLD = 5;
 export default async function Profile({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ page?: string; review?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ page?: string; review?: string; follow?: string }>;
 }) {
   const { id } = await params;
   const sample = sampleCompany(id);
@@ -33,6 +34,7 @@ export default async function Profile({ params, searchParams }: {
   if (error) return <Directory><p role="alert">This profile is temporarily unavailable.</p></Directory>;
   if (!company) notFound();
   const { data: badges } = await db.rpc("company_badges", { p_client_id: company.client_id }).maybeSingle();
+  const { data: followerCount } = await db.rpc("company_follower_count", { p_client: company.client_id });
   const badge = badges as { verified: boolean; responded: number; total: number; response_rate: number | null } | null;
   const sp = await searchParams;
   const start = offset(sp.page);
@@ -55,6 +57,16 @@ export default async function Profile({ params, searchParams }: {
       </p>
     )}
     {url && <a href={url.href} rel="noopener noreferrer" target="_blank">Visit website &nearr;</a>}
+    <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap", margin: "0.5rem 0" }}>
+      <span style={{ color: "var(--ws-muted)" }}>{Number(followerCount ?? 0)} follower{Number(followerCount ?? 0) === 1 ? "" : "s"}</span>
+      <form action={toggleFollow}>
+        <input type="hidden" name="page_id" value={id} />
+        <input type="hidden" name="client_id" value={company.client_id} />
+        <SubmitButton className="ghost" pendingLabel="…">Follow / Unfollow</SubmitButton>
+      </form>
+    </div>
+    {sp.follow === "on" && <p className="notice ok" role="status">You&apos;re now following this company.</p>}
+    {sp.follow === "off" && <p className="notice ok" role="status">You&apos;ve unfollowed this company.</p>}
     {company.about && <p>{company.about}</p>}
     {company.culture && <section><h2>Culture</h2><p>{company.culture}</p></section>}
     {company.benefits && <section><h2>Benefits</h2><p>{company.benefits}</p></section>}
