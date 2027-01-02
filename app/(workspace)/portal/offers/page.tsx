@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { respondToOffer } from "../actions";
+import { counterOffer } from "./actions";
 
 type Offer = {
   id: string;
@@ -12,12 +13,14 @@ type Offer = {
   status: string;
   expires_at: string | null;
 };
+type Counter = { id: string; offer_id: string; party: string; compensation: string | null; note: string | null; created_at: string };
 
 const STATUS_LABEL: Record<string, string> = {
   sent: "Awaiting your response",
   accepted: "Accepted",
   declined: "Declined",
   expired: "Expired",
+  countered: "Counter sent — awaiting recruiter",
 };
 
 export default async function MyOffers({
@@ -36,6 +39,12 @@ export default async function MyOffers({
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) return <p role="alert">Offers unavailable. Please retry.</p>;
+  const offerIds = ((data as Offer[]) ?? []).map((o) => o.id);
+  const countersBy = new Map<string, Counter[]>();
+  if (offerIds.length) {
+    const { data: cData } = await db.from("offer_counters").select("id,offer_id,party,compensation,note,created_at").in("offer_id", offerIds).order("created_at");
+    for (const c of ((cData as Counter[]) ?? [])) (countersBy.get(c.offer_id) ?? countersBy.set(c.offer_id, []).get(c.offer_id)!).push(c);
+  }
   const today = new Date().toISOString().slice(0,10);
   const offers = ((data as Offer[]) ?? []).map(o =>
     o.status==="sent" && o.expires_at && o.expires_at<today ? {...o,status:"expired"} : o);
@@ -48,6 +57,7 @@ export default async function MyOffers({
       <p>Review and respond to offers from your advisor.</p>
       {status === "accepted" && <div className="notice ok" role="status">Offer accepted. Congratulations!</div>}
       {status === "declined" && <div className="notice" role="status">Offer declined.</div>}
+      {status === "countered" && <div className="notice ok" role="status">Counter sent. Your recruiter will respond.</div>}
       {status === "error" && <div className="notice err" role="alert">Could not record your response. Try again.</div>}
 
       {current.length>1 && <section className="panel scroll">
@@ -74,6 +84,16 @@ export default async function MyOffers({
               {o.expires_at && <span><strong>Respond by:</strong> {new Date(o.expires_at).toLocaleDateString()}</span>}
             </div>
             {o.details && <p style={{ marginTop: "0.6rem", whiteSpace: "pre-wrap" }}>{o.details}</p>}
+            {(countersBy.get(o.id) ?? []).length > 0 && (
+              <div style={{ marginTop: "0.6rem", borderTop: "1px solid var(--ws-border,#eee)", paddingTop: "0.5rem" }}>
+                <strong style={{ fontSize: "0.85rem" }}>Negotiation</strong>
+                <ul style={{ fontSize: "0.83rem", margin: "0.3rem 0" }}>
+                  {(countersBy.get(o.id) ?? []).map((c) => (
+                    <li key={c.id}><strong>{c.party === "candidate" ? "You" : "Recruiter"}:</strong> {c.compensation ? `proposed ${c.compensation}. ` : ""}{c.note ?? ""}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {o.status === "sent" && (
               <div style={{ display: "flex", gap: "0.6rem", marginTop: "0.8rem", flexWrap: "wrap", alignItems: "flex-start" }}>
                 <form action={respondToOffer}>
@@ -88,6 +108,14 @@ export default async function MyOffers({
                   <SubmitButton className="ghost" pendingLabel="…">Decline</SubmitButton>
                 </form>
               </div>
+            )}
+            {(o.status === "sent" || o.status === "countered") && (
+              <form action={counterOffer} style={{ marginTop: "0.6rem", display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "flex-end" }}>
+                <input type="hidden" name="id" value={o.id} />
+                <label style={{ fontSize: "0.8rem" }}>Counter — desired comp<input name="compensation" maxLength={120} placeholder="e.g. 18 LPA" /></label>
+                <input name="note" maxLength={2000} placeholder="Note (optional)" aria-label="Counter note" style={{ flex: 1, minWidth: "8rem" }} />
+                <SubmitButton className="ghost" pendingLabel="…">Send counter</SubmitButton>
+              </form>
             )}
           </section>
         ))

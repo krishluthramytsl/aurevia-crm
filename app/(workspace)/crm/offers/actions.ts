@@ -32,3 +32,23 @@ export async function sendOffer(form: FormData) {
   revalidatePath("/crm/offers");
   redirect("/crm/offers?status=sent");
 }
+
+export async function respondCounter(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = z.object({
+    id: z.string().uuid(),
+    action: z.enum(["revise", "decline"]),
+    compensation: z.string().trim().max(120).optional(),
+    note: z.string().trim().max(2000).optional(),
+  }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/offers?status=error");
+  const { error } = await db.rpc("respond_counter", {
+    p_offer: input.data.id,
+    p_action: input.data.action,
+    p_comp: input.data.compensation ?? "",
+    p_note: input.data.note ?? "",
+  });
+  if (error) redirect("/crm/offers?status=error");
+  revalidatePath("/crm/offers");
+  redirect("/crm/offers?status=counter-handled");
+}
