@@ -5,12 +5,17 @@ type Ev = { id: number; occurred_at: string; category: string; event: string; su
 
 export default async function EventLog() {
   const { db } = await requireRole(["super_admin", "admin"]);
-  const { data } = await db
-    .from("app_events")
-    .select("id,occurred_at,category,event,subject_id")
-    .order("occurred_at", { ascending: false })
-    .limit(500);
+  const [{ data }, { data: market }, { data: daily }] = await Promise.all([
+    db.from("app_events").select("id,occurred_at,category,event,subject_id").order("occurred_at", { ascending: false }).limit(500),
+    db.rpc("market_stats"),
+    db.rpc("daily_event_stats", { p_days: 14 }),
+  ]);
   const rows = (data as Ev[]) ?? [];
+  const marketRows = (market as { metric: string; label: string; n: number }[]) ?? [];
+  const dailyRows = (daily as { day: string; category: string; n: number }[]) ?? [];
+  const dayTotals = new Map<string, number>();
+  for (const d of dailyRows) dayTotals.set(d.day, (dayTotals.get(d.day) ?? 0) + Number(d.n));
+  const days = [...dayTotals.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
 
   const byCat = new Map<string, number>();
   for (const c of EVENT_CATEGORIES) byCat.set(c, 0);
@@ -33,6 +38,24 @@ export default async function EventLog() {
           </div>
         ))}
       </div>
+
+      <section className="panel">
+        <h2 style={{ marginTop: 0 }}>Market snapshot</h2>
+        {marketRows.length ? (
+          <ul>
+            {marketRows.map((m, i) => <li key={i}><strong>{m.label.replace(/_/g, " ")}</strong> ({m.metric.replace(/_/g, " ")}): {m.n}</li>)}
+          </ul>
+        ) : <p>No market data.</p>}
+      </section>
+
+      <section className="panel">
+        <h2 style={{ marginTop: 0 }}>Daily events (14d)</h2>
+        {days.length ? (
+          <ul style={{ columns: 2 }}>
+            {days.map(([d, n]) => <li key={d}>{d}: {n}</li>)}
+          </ul>
+        ) : <p>No events in the window yet.</p>}
+      </section>
 
       <section className="panel scroll">
         <h2>Recent events (latest {rows.length})</h2>
