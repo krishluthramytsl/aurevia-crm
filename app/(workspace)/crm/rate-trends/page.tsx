@@ -7,10 +7,23 @@ type Agg = { title: string; n: number; sum: number; min: number; max: number };
 
 export default async function RateTrends() {
   const { db } = await requireRole(["super_admin", "admin"]);
-  const [{ data: subs }, { data: jobs }] = await Promise.all([
+  const [{ data: subs }, { data: jobs }, { data: placed }] = await Promise.all([
     db.from("submissions").select("job_order_id,rate").not("rate", "is", null).limit(100000),
     db.from("job_orders").select("id,title").limit(100000),
+    db.from("placements").select("bill_rate,pay_rate,created_at").not("bill_rate", "is", null).limit(100000),
   ]);
+  // Fee / day-rate trend by month from actual placements (bill - pay margin).
+  const feeByMonth = new Map<string, { n: number; bill: number; margin: number }>();
+  for (const p of (placed as { bill_rate: number | null; pay_rate: number | null; created_at: string }[]) ?? []) {
+    if (p.bill_rate == null) continue;
+    const m = p.created_at.slice(0, 7);
+    const a = feeByMonth.get(m) ?? { n: 0, bill: 0, margin: 0 };
+    a.n += 1;
+    a.bill += p.bill_rate;
+    a.margin += p.bill_rate - (p.pay_rate ?? 0);
+    feeByMonth.set(m, a);
+  }
+  const feeMonths = [...feeByMonth.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 12);
   const titleOf = new Map(((jobs as Job[]) ?? []).map((j) => [j.id, j.title]));
 
   const byTitle = new Map<string, Agg>();
@@ -47,6 +60,20 @@ export default async function RateTrends() {
           <div className="metric"><span>Distinct roles</span><strong>{rows.length}</strong></div>
         </section>
       )}
+
+      <section className="panel scroll">
+        <h2>Placed fee / day-rate trend by month</h2>
+        {feeMonths.length ? (
+          <table>
+            <thead><tr><th>Month</th><th>Placements</th><th>Avg bill rate</th><th>Avg margin</th></tr></thead>
+            <tbody>
+              {feeMonths.map(([m, a]) => (
+                <tr key={m}><td>{m}</td><td>{a.n}</td><td>{fmt(a.bill / a.n)}</td><td>{fmt(a.margin / a.n)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <p>No placements with a bill rate yet.</p>}
+      </section>
 
       <section className="panel scroll">
         <h2>By role</h2>

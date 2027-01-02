@@ -8,11 +8,12 @@ function topN(map: Map<string, number>, n: number) {
 
 export default async function Demand() {
   const { db } = await requireRole(["super_admin", "admin"]);
-  const { data } = await db
-    .from("job_orders")
-    .select("title,location,status,openings,employment_type")
-    .limit(100000);
+  const [{ data }, { data: candData }] = await Promise.all([
+    db.from("job_orders").select("title,location,status,openings,employment_type").limit(100000),
+    db.from("candidates").select("domain,status").limit(100000),
+  ]);
   const jobs = (data as Job[]) ?? [];
+  const cands = (candData as { domain: string | null; status: string | null }[]) ?? [];
   const open = jobs.filter((j) => j.status === "open");
 
   const byTitle = new Map<string, number>();
@@ -29,6 +30,17 @@ export default async function Demand() {
     openSeats += j.openings || 1;
   }
 
+  // Supply vs demand: per top-demand title, approx candidate supply by matching
+  // a significant title token against candidate domain.
+  const domains = cands.map((c) => (c.domain || "").toLowerCase());
+  const supplyFor = (title: string) => {
+    const tokens = title.toLowerCase().split(/[^a-z0-9+#.]+/).filter((t) => t.length >= 4);
+    if (!tokens.length) return 0;
+    return domains.filter((d) => d && tokens.some((t) => d.includes(t))).length;
+  };
+  const supplyDemand = topN(byTitle, 12).map(([title, seats]) => ({ title, seats, supply: supplyFor(title) }));
+  const candCount = cands.length;
+
   return (
     <>
       <div className="ws-head">
@@ -42,6 +54,26 @@ export default async function Demand() {
         {[...byStatus.entries()].map(([s, n]) => (
           <div className="metric" key={s}><span>{s.replace("_", " ")}</span><strong>{n}</strong></div>
         ))}
+      </section>
+
+      <section className="metric-grid">
+        <div className="metric"><span>Open seats (demand)</span><strong>{openSeats}</strong></div>
+        <div className="metric"><span>Candidates (supply)</span><strong>{candCount}</strong></div>
+        <div className="metric"><span>Supply : demand</span><strong>{openSeats ? (candCount / openSeats).toFixed(1) : "—"}×</strong></div>
+      </section>
+
+      <section className="panel scroll">
+        <h2>Supply vs demand by role (approx)</h2>
+        {supplyDemand.length ? (
+          <table>
+            <thead><tr><th>Title</th><th>Open seats</th><th>Candidate supply</th><th>Gap</th></tr></thead>
+            <tbody>{supplyDemand.map((r) => (
+              <tr key={r.title}><td>{r.title}</td><td>{r.seats}</td><td>{r.supply}</td>
+                <td>{r.supply - r.seats >= 0 ? <span className="pill qualified">+{r.supply - r.seats}</span> : <span className="pill rejected">{r.supply - r.seats}</span>}</td></tr>
+            ))}</tbody>
+          </table>
+        ) : <p>No open roles.</p>}
+        <p style={{ fontSize: "0.78rem", color: "var(--ws-muted)" }}>Supply approximated by matching role keywords against candidate domain.</p>
       </section>
 
       <section className="panel scroll">
