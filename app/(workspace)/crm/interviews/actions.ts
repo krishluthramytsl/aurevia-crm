@@ -29,6 +29,48 @@ export async function scheduleInterview(form: FormData) {
   redirect("/crm/interviews?status=scheduled");
 }
 
+export async function setInterviewKit(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = z.object({ id: z.string().uuid(), kit: z.string().trim().max(4000).optional() }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/interviews?status=error");
+  const { error } = await db.rpc("set_interview_kit", { p_id: input.data.id, p_kit: input.data.kit ?? "" });
+  if (error) redirect("/crm/interviews?status=error");
+  revalidatePath("/crm/interviews");
+  redirect("/crm/interviews?status=updated");
+}
+
+export async function recordDebrief(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const input = z.object({
+    id: z.string().uuid(),
+    debrief: z.string().trim().max(4000).optional(),
+    outcome: z.union([z.enum(["proceed", "hold", "reject"]), z.literal("")]).optional(),
+  }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/crm/interviews?status=error");
+  const { error } = await db.rpc("record_debrief", { p_id: input.data.id, p_debrief: input.data.debrief ?? "", p_outcome: input.data.outcome ?? "" });
+  if (error) redirect("/crm/interviews?status=error");
+  revalidatePath("/crm/interviews");
+  redirect("/crm/interviews?status=updated");
+}
+
+export async function proposeSlots(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = z.string().uuid().safeParse(form.get("id"));
+  if (!id.success) redirect("/crm/interviews?status=error");
+  // Collect the datetime-local slot inputs, keep valid ones as ISO strings.
+  const times = form.getAll("slot")
+    .map((v) => String(v).trim())
+    .filter(Boolean)
+    .map((v) => new Date(v))
+    .filter((d) => !Number.isNaN(d.getTime()))
+    .map((d) => d.toISOString());
+  if (!times.length) redirect("/crm/interviews?status=error");
+  const { error } = await db.rpc("propose_interview_slots", { p_interview: id.data, p_times: times });
+  if (error) redirect("/crm/interviews?status=error");
+  revalidatePath("/crm/interviews");
+  redirect("/crm/interviews?status=slots");
+}
+
 export async function setInterviewStatus(form: FormData) {
   const { db } = await requireRole(["admin", "super_admin"]);
   const input = z

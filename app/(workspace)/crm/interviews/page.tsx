@@ -1,6 +1,7 @@
+import { Fragment } from "react";
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { scheduleInterview, setInterviewStatus } from "./actions";
+import { scheduleInterview, setInterviewStatus, setInterviewKit, recordDebrief, proposeSlots } from "./actions";
 
 const MODES = ["phone", "video", "onsite", "panel"] as const;
 const STATUSES = ["scheduled", "completed", "cancelled", "no_show"] as const;
@@ -14,7 +15,11 @@ type Interview = {
   scheduled_at: string;
   location: string | null;
   status: string;
+  kit: string | null;
+  debrief: string | null;
+  outcome: string | null;
 };
+type Slot = { id: string; interview_id: string; slot_at: string; chosen: boolean };
 
 export default async function Interviews({
   searchParams,
@@ -27,11 +32,17 @@ export default async function Interviews({
   ]);
   const [{ data: cands }, { data: rows }] = await Promise.all([
     db.rpc("staff_list_candidates"),
-    db.from("interviews").select("id,candidate_id,title,mode,scheduled_at,location,status").order("scheduled_at", { ascending: false }).limit(100),
+    db.from("interviews").select("id,candidate_id,title,mode,scheduled_at,location,status,kit,debrief,outcome").order("scheduled_at", { ascending: false }).limit(100),
   ]);
   const candidates = (cands as Candidate[]) ?? [];
   const interviews = (rows as Interview[]) ?? [];
   const nameOf = new Map(candidates.map((c) => [c.id, c.full_name || c.email]));
+  const ivIds = interviews.map((i) => i.id);
+  const slotsBy = new Map<string, Slot[]>();
+  if (ivIds.length) {
+    const { data: slotData } = await db.from("interview_slots").select("id,interview_id,slot_at,chosen").in("interview_id", ivIds).order("slot_at");
+    for (const s of ((slotData as Slot[]) ?? [])) (slotsBy.get(s.interview_id) ?? slotsBy.set(s.interview_id, []).get(s.interview_id)!).push(s);
+  }
 
   return (
     <>
@@ -39,6 +50,7 @@ export default async function Interviews({
       <p>Schedule candidate interviews and track outcomes. The candidate is notified in their portal.</p>
       {status === "scheduled" && <div className="notice ok" role="status">Interview scheduled.</div>}
       {status === "updated" && <div className="notice ok" role="status">Interview updated.</div>}
+      {status === "slots" && <div className="notice ok" role="status">Slots offered. The candidate can pick one in their portal.</div>}
       {status === "error" && <div className="notice err" role="alert">The action was rejected. Check the fields.</div>}
 
       <div className="panel">
@@ -75,7 +87,8 @@ export default async function Interviews({
             <thead><tr><th>Candidate</th><th>Title</th><th>Mode</th><th>When</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {interviews.map((i) => (
-                <tr key={i.id}>
+                <Fragment key={i.id}>
+                <tr>
                   <td>{nameOf.get(i.candidate_id) || "—"}</td>
                   <td>{i.title}{i.location ? <div style={{ fontSize: "0.8rem", color: "#8a8373" }}>{i.location}</div> : null}</td>
                   <td>{i.mode}</td>
@@ -91,6 +104,55 @@ export default async function Interviews({
                     </form>
                   </td>
                 </tr>
+                <tr>
+                  <td colSpan={6} style={{ background: "var(--ws-surface,#fafafa)" }}>
+                    <details>
+                      <summary>Kit · debrief · slots{i.outcome ? ` — outcome: ${i.outcome}` : ""}</summary>
+                      <div style={{ display: "grid", gap: "0.8rem", marginTop: "0.6rem" }}>
+                        <form className="form" action={setInterviewKit}>
+                          <input type="hidden" name="id" value={i.id} />
+                          <label>Interview kit (focus areas / questions)
+                            <textarea name="kit" rows={3} maxLength={4000} defaultValue={i.kit ?? ""} placeholder="What to cover, questions to ask…" />
+                          </label>
+                          <div><SubmitButton className="ghost" pendingLabel="…">Save kit</SubmitButton></div>
+                        </form>
+
+                        <form className="form" action={recordDebrief}>
+                          <input type="hidden" name="id" value={i.id} />
+                          <label>Debrief<textarea name="debrief" rows={2} maxLength={4000} defaultValue={i.debrief ?? ""} placeholder="How it went…" /></label>
+                          <label>Recommendation
+                            <select name="outcome" defaultValue={i.outcome ?? ""}>
+                              <option value="">—</option>
+                              <option value="proceed">Proceed</option>
+                              <option value="hold">Hold</option>
+                              <option value="reject">Reject</option>
+                            </select>
+                          </label>
+                          <div><SubmitButton className="ghost" pendingLabel="…">Save debrief</SubmitButton></div>
+                        </form>
+
+                        <form className="form" action={proposeSlots}>
+                          <input type="hidden" name="id" value={i.id} />
+                          <label>Offer time slots (candidate picks one)</label>
+                          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                            <input type="datetime-local" name="slot" aria-label="Slot 1" />
+                            <input type="datetime-local" name="slot" aria-label="Slot 2" />
+                            <input type="datetime-local" name="slot" aria-label="Slot 3" />
+                          </div>
+                          <div><SubmitButton className="ghost" pendingLabel="…">Offer slots</SubmitButton></div>
+                          {(slotsBy.get(i.id) ?? []).length > 0 && (
+                            <ul style={{ fontSize: "0.82rem", margin: "0.3rem 0" }}>
+                              {(slotsBy.get(i.id) ?? []).map((s) => (
+                                <li key={s.id}>{new Date(s.slot_at).toLocaleString()}{s.chosen ? " ✓ chosen" : ""}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </form>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>
