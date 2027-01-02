@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { upsertCompanyPage, addCompanyReview, setReviewStatus } from "./actions";
+import { setReviewResponse } from "../_actions/reviews";
 
 type Client = { id: string; name: string };
 type CompanyPage = {
@@ -22,6 +23,8 @@ type Review = {
   body: string | null;
   status: string;
   created_at: string;
+  response: string | null;
+  verified: boolean;
 };
 
 export default async function CompanyPages({
@@ -55,7 +58,7 @@ export default async function CompanyPages({
         .maybeSingle(),
       db
         .from("company_reviews")
-        .select("id,client_id,author_name,rating,title,body,status,created_at")
+        .select("id,client_id,author_name,rating,title,body,status,created_at,response,verified")
         .eq("client_id", selectedId)
         .order("created_at", { ascending: false })
         .limit(500),
@@ -78,6 +81,7 @@ export default async function CompanyPages({
       {status === "saved" && <div className="notice ok" role="status">Company page saved.</div>}
       {status === "reviewed" && <div className="notice ok" role="status">Review added as pending. Publish it when ready.</div>}
       {status === "moderated" && <div className="notice ok" role="status">Review status updated.</div>}
+      {status === "responded" && <div className="notice ok" role="status">Company response saved.</div>}
       {status === "error" && <div className="notice err" role="alert">Something was rejected. Check the fields.</div>}
 
       <div className="panel">
@@ -156,7 +160,10 @@ export default async function CompanyPages({
                 <section key={r.id} style={{ borderTop: "1px solid var(--border, #e5e7eb)", paddingTop: "0.8rem", marginTop: "0.8rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.6rem" }}>
                     <h3 style={{ margin: 0 }}>{r.title || `${r.rating} ★ review`}</h3>
-                    <span className={`pill ${r.status}`}>{r.status}</span>
+                    <span style={{ display: "flex", gap: "0.4rem" }}>
+                      {r.verified && <span className="pill qualified">✓ Verified employee</span>}
+                      <span className={`pill ${r.status}`}>{r.status}</span>
+                    </span>
                   </div>
                   <div style={{ marginTop: "0.4rem", display: "grid", gap: "0.2rem" }}>
                     <span><strong>Author:</strong> {r.author_name}</span>
@@ -173,6 +180,14 @@ export default async function CompanyPages({
                       </form>
                     ))}
                   </div>
+                  <form action={setReviewResponse} className="form" style={{ marginTop: "0.6rem" }}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="client_id" value={selected.id} />
+                    <label>Company response (shown publicly)
+                      <textarea name="response" rows={2} maxLength={2000} defaultValue={r.response ?? ""} placeholder="Reply on behalf of the company…" />
+                    </label>
+                    <div><SubmitButton className="ghost" pendingLabel="Saving…">{r.response ? "Update response" : "Add response"}</SubmitButton></div>
+                  </form>
                 </section>
               ))
             ) : (
