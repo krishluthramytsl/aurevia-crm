@@ -76,3 +76,17 @@ export async function deleteRow(form: FormData) {
   else if (table === "language") await db.from("candidate_languages").delete().eq("name", s(form, "id")).eq("candidate", profile.id);
   revalidatePath(back);
 }
+
+export async function saveNotificationPrefs(form: FormData) {
+  const { db, profile } = await requireRole(["user"]);
+  await db.from("notification_prefs").upsert({
+    profile_id: profile.id,
+    email_enabled: form.has("email_enabled"),
+    in_app_enabled: form.has("in_app_enabled"),
+    job_alerts: form.has("job_alerts"),
+    application_updates: form.has("application_updates"),
+    message_alerts: form.has("message_alerts"),
+    updated_at: new Date().toISOString(),
+  });
+  revalidatePath("/portal/profile");
+}

@@ -154,7 +154,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 - [~] Applications: `submissions`, `enrollments`, `tasks`, `audit_events`. Missing: application_answers/events, stage_templates, stages, scorecards, tags, SLA fields
 - [x] Interviews: `interviews`, `interview_slots` (slots), `interview_scorecards`, and now `interview_panel` (interviewers — member + lead/panelist/observer role), staff-managed with RLS and wired into `/crm/interviews`. Migration 202701020086; RLS verified by SQL impersonation. Deferred: calendar_connections, video_rooms, recordings (external calendar / video infra).
 - [~] Offers: `offers` added (send/respond RPCs). `onboarding_tasks` added (migration 035). Missing: versions, negotiation_messages, e_signatures, reference_requests, kyc_checks (Aadhaar/PAN)
-- [~] Messaging: `messages`, `notifications`. Missing: threads, attachments, notification_prefs, outreach_sequences
+- [x] Messaging: `messages`, `message_templates`, `notifications`. Now also `message_threads` (one per candidate+job, `messages.thread_id` auto-assigned by a before-insert trigger, existing rows backfilled), `message_attachments` (label+url, staff attach when sending on `/crm/messages`, shown inline both sides), and `notification_prefs` (per-profile in-app/email + category toggles, editable on `/portal/profile`). Migration 202701020087; RLS + thread trigger verified by SQL impersonation. Deferred: outreach_sequences (drip automation — needs cron).
 - [x] Network: connections, follows, posts, comments, reactions, groups, events, referrals
 - [~] Agency money: `placements`. Missing: invoices, invoice_lines, timesheets, rate_cards, commissions, rebates
 - [~] Billing: plans, subscriptions, credit_ledger, payments, coupons

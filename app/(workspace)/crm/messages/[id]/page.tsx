@@ -31,6 +31,12 @@ export default async function Thread({
     db.from("message_templates").select("id,title").order("title").limit(200),
   ]);
   const allRows = (msgData as Msg[] | null) ?? [];
+  const attachBy = new Map<string, { id: string; label: string; url: string }[]>();
+  if (allRows.length) {
+    const { data: att } = await db.from("message_attachments").select("id,message_id,label,url").in("message_id", allRows.map((m) => m.id));
+    for (const a of ((att as { id: string; message_id: string; label: string; url: string }[] | null) ?? []))
+      (attachBy.get(a.message_id) ?? attachBy.set(a.message_id, []).get(a.message_id)!).push({ id: a.id, label: a.label, url: a.url });
+  }
   const candidates = (candData as Cand[] | null) ?? [];
   const cand = candidates.find((c) => c.id === id);
   const name = cand ? cand.full_name || cand.email : "Candidate";
@@ -78,6 +84,9 @@ export default async function Thread({
               return (
                 <div key={m.id} className={`ws-bubble${mine ? " mine" : ""}`}>
                   <span className="ws-bubble-body">{m.body}</span>
+                  {(attachBy.get(m.id) ?? []).map((a) => (
+                    <a key={a.id} className="ws-bubble-body" href={a.url} target="_blank" rel="noreferrer" style={{ display: "block", fontSize: "0.82rem", textDecoration: "underline" }}>📎 {a.label}</a>
+                  ))}
                   <span className="ws-bubble-time">
                     {m.job_order_id && jobTitle.get(m.job_order_id) ? `[${jobTitle.get(m.job_order_id)}] · ` : ""}
                     {new Date(m.created_at).toLocaleString()}
@@ -106,6 +115,10 @@ export default async function Thread({
             </label>
           </div>
           <label>Reply<textarea name="body" rows={3} maxLength={4000} placeholder="Type your reply, or leave blank to send the chosen template…" /></label>
+          <div className="form two">
+            <label>Attachment label<input name="attach_label" maxLength={200} placeholder="e.g. Offer letter" /></label>
+            <label>Attachment URL<input name="attach_url" type="url" maxLength={1000} placeholder="https://…" /></label>
+          </div>
           <div><Button type="submit">Send</Button></div>
         </form>
         <p style={{ fontSize: "0.8rem", color: "var(--ws-muted)" }}><Link href="/crm/message-templates">Manage templates</Link></p>

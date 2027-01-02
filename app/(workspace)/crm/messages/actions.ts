@@ -12,6 +12,8 @@ const schema = z.object({
   body: z.string().trim().max(4000).optional(),
   job_order_id: uuidOrEmpty,
   template_id: uuidOrEmpty,
+  attach_label: z.string().trim().max(200).optional(),
+  attach_url: z.string().trim().max(1000).optional(),
 });
 
 export async function sendStaffMessage(form: FormData) {
@@ -30,13 +32,20 @@ export async function sendStaffMessage(form: FormData) {
   }
   if (!body) redirect(`/crm/messages/${candidate_id}?status=error${qs}`);
 
-  const { error } = await db.from("messages").insert({
+  const { data: inserted, error } = await db.from("messages").insert({
     candidate_id,
     sender_id: profile.id,
     body,
     job_order_id: job,
-  });
+  }).select("id").single();
   if (error) redirect(`/crm/messages/${candidate_id}?status=error${qs}`);
+
+  // Optional attachment (label + url) rides along with the message.
+  const label = input.data.attach_label?.trim();
+  const url = input.data.attach_url?.trim();
+  if (label && url && inserted?.id) {
+    await db.from("message_attachments").insert({ message_id: inserted.id, label, url });
+  }
   await logEvent(db, "messaging", "messaging.sent", candidate_id, job ? { job_order_id: job } : {});
   revalidatePath(`/crm/messages/${candidate_id}`);
   redirect(`/crm/messages/${candidate_id}?status=sent${qs}`);

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { setMyName } from "../actions";
-import { addExperience, addEducation, addSkill, addLanguage, addCertification, deleteRow } from "./background";
+import { addExperience, addEducation, addSkill, addLanguage, addCertification, deleteRow, saveNotificationPrefs } from "./background";
 
 type Exp = { id: string; company: string; title: string; start_date: string | null; end_date: string | null; is_current: boolean; summary: string | null };
 type Edu = { id: string; institution: string; degree: string | null; field: string | null; start_year: number | null; end_year: number | null; grade: string | null };
@@ -55,6 +55,9 @@ export default async function PortalProfile({
   ]);
   const exps=(expData as Exp[])??[], edus=(eduData as Edu[])??[], skls=(sklData as Skl[])??[];
   const lngs=(lngData as Lng[])??[], crts=(crtData as Crt[])??[], terms=(termData as Term[])??[];
+  const {data:npData}=await db.from("notification_prefs").select("*").eq("profile_id",profile.id).maybeSingle();
+  const np=(npData as Record<string,boolean>|null);
+  const npOn=(k:string)=>np?Boolean(np[k]):true;
   const email = ((claims?.claims as Record<string, unknown> | undefined)?.email as string | undefined) ?? "—";
   const empId = `EMP-${profile.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
   const initials = (profile.full_name || "You").trim().slice(0, 1).toUpperCase();
@@ -224,6 +227,18 @@ export default async function PortalProfile({
           <label>Year<input type="number" name="year" min={1950} max={2100}/></label>
           <label>URL<input name="url" maxLength={500} type="url"/></label>
           <div><Button>Add certification</Button></div>
+        </form>
+      </section>
+
+      <section className="panel">
+        <h2>Notification preferences</h2>
+        <form className="form" action={saveNotificationPrefs}>
+          <label><input type="checkbox" name="in_app_enabled" defaultChecked={npOn("in_app_enabled")}/> In-app notifications</label>
+          <label><input type="checkbox" name="email_enabled" defaultChecked={npOn("email_enabled")}/> Email notifications</label>
+          <label><input type="checkbox" name="job_alerts" defaultChecked={npOn("job_alerts")}/> Job alerts</label>
+          <label><input type="checkbox" name="application_updates" defaultChecked={npOn("application_updates")}/> Application updates</label>
+          <label><input type="checkbox" name="message_alerts" defaultChecked={npOn("message_alerts")}/> Message alerts</label>
+          <div><Button>Save preferences</Button></div>
         </form>
       </section>
     </>
