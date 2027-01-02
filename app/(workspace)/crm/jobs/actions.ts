@@ -139,3 +139,41 @@ export async function reviewApplication(form: FormData) {
   }
   redirect("/crm/jobs/"+d.job+"?status="+status);
 }
+
+export async function setJobSkill(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.parse(form.get("id"));
+  const term_id = idSchema.parse(form.get("term_id"));
+  const weight = z.coerce.number().int().min(1).max(5).catch(1).parse(form.get("weight"));
+  await db.from("job_skills").upsert({ job_order_id: id, term_id, weight, required: form.get("required") === "1" });
+  revalidatePath(`/crm/jobs/${id}`);
+  redirect(`/crm/jobs/${id}?status=skill-saved`);
+}
+
+export async function removeJobSkill(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.parse(form.get("id"));
+  const term_id = idSchema.parse(form.get("term_id"));
+  await db.from("job_skills").delete().eq("job_order_id", id).eq("term_id", term_id);
+  revalidatePath(`/crm/jobs/${id}`);
+  redirect(`/crm/jobs/${id}?status=skill-saved`);
+}
+
+export async function addTeamMember(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.parse(form.get("id"));
+  const member = idSchema.parse(form.get("member"));
+  const team_role = z.enum(["owner", "recruiter", "coordinator", "hiring_manager"]).catch("recruiter").parse(form.get("team_role"));
+  await db.from("hiring_team").upsert({ job_order_id: id, member, team_role });
+  revalidatePath(`/crm/jobs/${id}`);
+  redirect(`/crm/jobs/${id}?status=team-saved`);
+}
+
+export async function removeTeamMember(form: FormData) {
+  const { db } = await requireRole(["admin", "super_admin"]);
+  const id = idSchema.parse(form.get("id"));
+  const member = idSchema.parse(form.get("member"));
+  await db.from("hiring_team").delete().eq("job_order_id", id).eq("member", member);
+  revalidatePath(`/crm/jobs/${id}`);
+  redirect(`/crm/jobs/${id}?status=team-saved`);
+}
