@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/access";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { chooseSlot } from "./actions";
+import { chooseSlot, rateInterview } from "./actions";
 
 type Slot = { id: string; interview_id: string; slot_at: string; chosen: boolean };
 type Interview = {
@@ -10,6 +10,7 @@ type Interview = {
   scheduled_at: string;
   location: string | null;
   status: string;
+  exp_rating: number | null;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -23,7 +24,7 @@ export default async function MyInterviews({ searchParams }: { searchParams: Pro
   const [{ db, profile }, sp] = await Promise.all([requireRole(["user"]), searchParams]);
   const { data } = await db
     .from("interviews")
-    .select("id,title,mode,scheduled_at,location,status")
+    .select("id,title,mode,scheduled_at,location,status,exp_rating")
     .eq("candidate_id",profile.id)
     .order("scheduled_at", { ascending: false })
     .limit(100);
@@ -69,6 +70,20 @@ export default async function MyInterviews({ searchParams }: { searchParams: Pro
           </div>
         );
       })()}
+      {i.status === "completed" && (
+        i.exp_rating != null
+          ? <p style={{ margin: "0.5rem 0 0", color: "var(--ws-muted)" }}>Your rating: {"★".repeat(i.exp_rating)}</p>
+          : (
+            <form action={rateInterview} style={{ marginTop: "0.6rem", display: "flex", gap: "0.4rem", alignItems: "flex-end", flexWrap: "wrap" }}>
+              <input type="hidden" name="id" value={i.id} />
+              <label>Rate your experience
+                <select name="rating" defaultValue="5" aria-label="Experience rating">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
+              </label>
+              <input name="comment" maxLength={2000} placeholder="Optional comment" style={{ flex: 1, minWidth: "8rem" }} />
+              <SubmitButton className="ghost" pendingLabel="…">Submit</SubmitButton>
+            </form>
+          )
+      )}
     </section>
   );
 
@@ -77,7 +92,8 @@ export default async function MyInterviews({ searchParams }: { searchParams: Pro
       <h1>My Interviews</h1>
       <p>Your scheduled interviews and past outcomes.</p>
       {sp.status === "chosen" && <div className="notice ok" role="status">Time confirmed. See you then.</div>}
-      {sp.status === "error" && <div className="notice err" role="alert">Could not confirm that slot.</div>}
+      {sp.status === "rated" && <div className="notice ok" role="status">Thanks for rating your interview experience.</div>}
+      {sp.status === "error" && <div className="notice err" role="alert">That action could not be completed.</div>}
 
       <h2 style={{ marginTop: "1.4rem" }}>Upcoming</h2>
       {upcoming.length ? upcoming.map((i) => <Card i={i} key={i.id} />) : <div className="panel"><p>No upcoming interviews.</p></div>}
