@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/access";
 import { Button } from "@/components/ui/button";
-import { updateCompany } from "./actions";
+import { updateCompany, inviteMember, removeMember } from "./actions";
+
+type Member = { member: string; company_role: string; profiles: { full_name: string | null } | { full_name: string | null }[] | null };
+function oneOf<T>(v: T | T[] | null | undefined): T | undefined { return Array.isArray(v) ? v[0] : (v ?? undefined); }
 
 export const metadata = { title: "Employer dashboard" };
 
@@ -22,6 +25,10 @@ export default async function EmployerHome({ searchParams }: { searchParams: Pro
   ]);
   const jobs = jobsRes.data ?? [];
   const reqs = reqsRes.data ?? [];
+  const { data: memData } = company
+    ? await db.from("company_members").select("member,company_role,profiles(full_name)").eq("client_id", company.id)
+    : { data: [] };
+  const members = (memData as Member[]) ?? [];
 
   return (
     <>
@@ -33,6 +40,8 @@ export default async function EmployerHome({ searchParams }: { searchParams: Pro
         <Button asChild><Link href="/employer/post">Post a role</Link></Button>
       </div>
       {q.status === "company-saved" && <div className="notice ok" role="status">Company details saved.</div>}
+      {q.status === "invite-sent" && <div className="notice ok" role="status">Team updated.</div>}
+      {q.status === "invite-unknown" && <div className="notice err" role="alert">No account found for that email. They must sign up first.</div>}
       {q.status === "error" && <div className="notice err" role="alert">Something went wrong.</div>}
 
       <section className="panel">
@@ -48,6 +57,20 @@ export default async function EmployerHome({ searchParams }: { searchParams: Pro
           <div className="ws-btn-row"><Button type="submit">Save</Button></div>
         </form>
       </section>
+
+      {company && <section className="panel">
+        <h2>Team</h2>
+        {members.length ? <ul>{members.map((m) => (
+          <li key={m.member}>{oneOf(m.profiles)?.full_name ?? m.member.slice(0, 8)} · {m.company_role}
+            {" "}<form style={{ display: "inline" }} action={removeMember}><input type="hidden" name="member" value={m.member} /><button className="text-link" type="submit">×</button></form>
+          </li>))}</ul> : <p>No teammates yet.</p>}
+        <form className="form inline" action={inviteMember} style={{ display: "flex", gap: "0.4rem", alignItems: "flex-end", flexWrap: "wrap" }}>
+          <label>Invite by email<input name="email" type="email" required maxLength={200} placeholder="teammate@company.com" /></label>
+          <label>Role<select name="company_role" defaultValue="recruiter"><option value="admin">Admin</option><option value="recruiter">Recruiter</option><option value="viewer">Viewer</option></select></label>
+          <Button type="submit" className="ghost">Invite</Button>
+        </form>
+        <p style={{ fontSize: "0.8rem", color: "var(--ws-muted)" }}>The teammate must already have an account.</p>
+      </section>}
 
       <section className="panel scroll">
         <h2>Your roles</h2>

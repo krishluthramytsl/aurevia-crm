@@ -77,3 +77,24 @@ export async function reviewSubmission(form: FormData) {
   revalidatePath("/employer/submissions");
   redirect("/employer/submissions?status=" + (error ? "error" : "saved"));
 }
+
+export async function inviteMember(form: FormData) {
+  const { db } = await requireRole(["employer"]);
+  const d = z.object({
+    email: z.string().trim().email().max(200),
+    company_role: z.enum(["admin", "recruiter", "viewer"]).default("recruiter"),
+  }).safeParse(Object.fromEntries(form));
+  if (!d.success) redirect("/employer?status=error");
+  const { data, error } = await db.rpc("invite_company_member", { p_email: d.data.email, p_role: d.data.company_role });
+  revalidatePath("/employer");
+  redirect("/employer?status=" + (error ? "error" : data === false ? "invite-unknown" : "invite-sent"));
+}
+
+export async function removeMember(form: FormData) {
+  const { db, profile } = await requireRole(["employer"]);
+  const member = z.string().uuid().parse(form.get("member"));
+  const clientId = await myClientId(db, profile.id);
+  if (clientId) await db.from("company_members").delete().eq("client_id", clientId).eq("member", member);
+  revalidatePath("/employer");
+  redirect("/employer?status=invite-sent");
+}
