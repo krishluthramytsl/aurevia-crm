@@ -20,7 +20,7 @@ Legend: `[x]` built in Aurevia today · `[~]` partial / schema exists but no UI 
 ## 2. India market realities
 - [ ] Mobile-first candidate app + low-data mode (apply < 30s) — DEFERRED
 - [ ] Phone-number identity; phone OTP login; WhatsApp channel — DEFERRED
-- [~] CTC in LPA — `lib/format.ts` (`lpa`/`inr`) + salary insights shows ₹ and LPA. Missing: current/expected + fixed/variable split, notice period, buyout flag on candidate/job records
+- [x] CTC in LPA — `lib/format.ts` (`lpa`/`inr`) + salary insights shows ₹ and LPA. Candidate record (`job_preferences`) now captures **current CTC**, **expected CTC** (`annual_ctc`), **fixed/variable split** (`fixed_ctc`/`variable_ctc`), **notice period** (`notice_days`), and a **notice-buyout** flag — all editable on `/portal/profile`. Jobs already carry a pay band (`min_rate`/`max_rate`). Migration 202701020083.
 - [~] Blue-collar quick-hire flow — public `/quick-apply` (no CV, no account: name/phone/role/city/skills/work-auth → `submit_quick_apply`, rate-limited 3/phone/hr) + staff queue `/crm/quick-apply` with status (migration 202612280050_quick_apply.sql, live). Missing: voice profile, walk-in drive scheduling
 - [~] Campus / bulk fresher hiring — bulk CSV candidate import at `/crm/bulk-import` (`lib/csv.ts` parser, 8 tests in `lib/csv.test.mjs`; name/email/phone/skills/visa aliases, up to 500 rows; works live). Missing: dedicated campus-drive scheduling (walk-in events exist), result/offer batch actions
 - [~] Multi-language UI (English, Hindi, regional), job-post translation, voice input — lib/i18n (en/hi dictionary + t()), footer LanguageSwitcher, /jobs labels translated; full-site strings + job-post translation + voice input outstanding

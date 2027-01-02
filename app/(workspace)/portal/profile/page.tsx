@@ -13,6 +13,9 @@ async function savePreferences(form: FormData) {
     candidate:profile.id, title:field("title"), location:field("location"),
     employment_type:field("employment_type"), work_mode:field("work_mode"),
     annual_ctc:field("annual_ctc")||null, notice_days:field("notice_days")||null,
+    current_ctc:field("current_ctc")||null,
+    fixed_ctc:field("fixed_ctc")||null, variable_ctc:field("variable_ctc")||null,
+    buyout:form.has("buyout"),
     relocate:form.has("relocate"),
     work_eligibility:["citizen","work_permit","need_sponsorship","other"].includes(field("work_eligibility"))?field("work_eligibility"):null
   });
@@ -95,7 +98,11 @@ export default async function PortalProfile({
             <option value="">Any</option><option>Remote</option><option>Hybrid</option><option>On-site</option>
           </select></label>
           <label>Expected annual CTC (INR)<input type="number" min={0} max={9999999999} name="annual_ctc" defaultValue={p?.annual_ctc??""}/></label>
+          <label>Current CTC (INR)<input type="number" min={0} max={9999999999} name="current_ctc" defaultValue={p?.current_ctc??""}/></label>
+          <label>Expected — fixed (INR)<input type="number" min={0} max={9999999999} name="fixed_ctc" defaultValue={p?.fixed_ctc??""}/></label>
+          <label>Expected — variable (INR)<input type="number" min={0} max={9999999999} name="variable_ctc" defaultValue={p?.variable_ctc??""}/></label>
           <label>Notice period in days<input type="number" min={0} max={365} name="notice_days" defaultValue={p?.notice_days??""}/></label>
+          <label style={{display:"flex",flexDirection:"row",gap:"0.5rem",alignItems:"center"}}><input type="checkbox" style={{width:"auto"}} name="buyout" defaultChecked={p?.buyout??false}/> Notice buyout available</label>
           <label>Work eligibility<select name="work_eligibility" defaultValue={p?.work_eligibility??""}>
             <option value="">Prefer not to say</option>
             <option value="citizen">Citizen / permanent resident</option>
